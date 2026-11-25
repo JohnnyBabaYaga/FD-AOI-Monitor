@@ -483,7 +483,17 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .po-b{border:0;background:none;cursor:pointer;font:inherit;font-size:11px;color:var(--sub);padding:2px 6px;border-radius:5px;line-height:1.4;}
 .po-b:hover{background:var(--surf2);} .po-b.on{background:#eceff3;color:#5b6573;font-weight:700;}
 .mt.tp tr.pv-r td{border-top:1px solid #edf1f6;padding:4px;font-size:12px;} .mt.tp tr.pv-r td:first-child{font-weight:600;color:var(--text);}
-.mt.tp tr.pv-r .vr-v{height:24px;width:72px;font-family:Consolas,ui-monospace,monospace;font-size:11px;text-align:center;padding:0 4px;}
+.mt.tp tr.pv-r .vr-w{position:relative;}
+.mt.tp tr.pv-r .vr-d{display:block;width:100%;min-height:24px;padding:3px 1px;border:1px solid transparent;border-radius:6px;background:none;font-family:Consolas,ui-monospace,monospace;font-size:11px;line-height:1.3;color:var(--text);text-align:center;overflow-wrap:anywhere;cursor:text;}
+.mt.tp tr.pv-r .vr-d:hover:not(:disabled){border-color:var(--border2);background:#fff;}
+.mt.tp tr.pv-r .vr-d.none{color:#a9b3c2;}
+.mt.tp tr.pv-r .vr-d:disabled{cursor:default;}
+.mt.tp tr.pv-r .vr-v{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:6;min-width:100%;height:26px;font-family:Consolas,ui-monospace,monospace;font-size:12px;text-align:center;padding:0 6px;box-shadow:0 4px 14px rgba(15,35,70,.18);}
+.x.dg-h{cursor:grab;touch-action:none;font-size:15px;color:var(--sub);}
+.x.dg-h:hover{background:#eef2f8;color:var(--text);}
+tr.dragging>td{background:#eef4ff!important;}
+tr.dragging .dg-h{color:var(--accent);}
+body.row-dragging,body.row-dragging *{cursor:grabbing!important;user-select:none;}
 .mt.tp .pv-n{font-size:11px;color:var(--sub);} .mt.tp .tn-in{height:28px;font-size:12px;color:var(--sub);} .tcat-h.tc-ver{background:#e8eef8;color:var(--accent-deep);}
 .mt.tp .pfd .dd-b{height:24px;width:64px;font-size:11px;padding:0 6px;text-align:center;margin:0 auto;} .mt.tp .pfd .dd-b.ph{color:var(--sub);}
 .mt.tp .pfd .dd-m{left:50%;transform:translateX(-50%);min-width:130px;text-align:left;} .mt.tp .pfd label.ck{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0;cursor:pointer;white-space:nowrap;}
@@ -1009,7 +1019,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.12', APP_BUILD='2026-11-25', APP_BETA=false, SCHEMA=5, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.13', APP_BUILD='2026-11-25', APP_BETA=false, SCHEMA=5, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines'];
 const STAGES=[
@@ -2498,7 +2508,8 @@ function masterRO(el){ const ro=!isAdmin(); el.classList.toggle('m-ro',ro); cons
 function renderMaster(){
   const el=$('#pg-master'), items=liveSorted('items'), plats=liveSorted('plats'), techs=techsSorted(), forms=liveSorted('forms'), prods=prodsSorted();
   const inp=(c,id,f,v,ph,w,type)=>`<input class="in" ${type?`type="${type}"`:''} ${w?`style="width:${w}"`:''} value="${esc(v??'')}" placeholder="${esc(ph||'')}" onchange="mSet('${c}','${id}','${f}',this.value)">`;
-  const mv=(c,id)=>`<button class="x" title="上移" onclick="mMove('${c}','${id}',-1)">↑</button><button class="x" title="下移" onclick="mMove('${c}','${id}',1)">↓</button><button class="x" title="刪除" onclick="mDel('${c}','${id}')">✕</button>`;
+  const mv=(c,id)=>{ const o=byId(c,id)||{}, g=c==='techs'?tcat(o):c==='steps'?o.stage||'':'';   // g＝只能在同一組內拖（技術能力同分類、PDCA 同階段）
+    return `<button class="x dg-h" data-c="${c}" data-id="${id}" data-g="${esc(g)}" title="按住拖拉調整順序（選到後也可用鍵盤 ↑ ↓）" onpointerdown="rowDragStart(event,this)" onkeydown="if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();mMove('${c}','${id}',event.key==='ArrowUp'?-1:1);}">⠿</button><button class="x" title="刪除" onclick="mDel('${c}','${id}')">✕</button>`; };
   const pcols=platGroups(plats).flatMap(g=>g.ps);   // 軟體版本 × 技術能力：欄位依主版本分組（v4.10 合併兩塊，Johnny 2026-10-31）
   const L=liveLines(), icats=[...new Set(items.map(i=>(i.cat||'').trim()).filter(Boolean))];   // 檢測項目類別：由現有項目整理出來（依項目順序）
   const chips=(arr,on,fn)=>`<div class="reqs">${arr.map(x=>`<button class="chip ${on(x)?'on':''}" onclick="${fn(x)}">${esc(x.name)}</button>`).join('')}</div>`;
@@ -2522,7 +2533,7 @@ function renderMaster(){
       <div class="mt-scroll"><table class="mt tp" style="width:${180+116+80*pcols.length+240+58+92}px;min-width:0;margin:0 auto"><colgroup><col style="width:180px"><col style="width:116px">${pcols.map(()=>'<col style="width:80px">').join('')}<col style="width:240px"><col style="width:58px"><col style="width:92px"></colgroup>
       <thead><tr><th>技術能力</th><th>分類${GI('tcat')}</th>${pcols.map(p=>`<th class="pc ${isPO(p)?'po':''}"><button class="ph-b" onclick="mPlatEdit('${p.id}')" title="${esc(p.name)}${isPO(p)?'（已 Phase out）':''}${p.note?'\n'+esc(p.note):''}\n（點一下編輯名稱、簡稱、說明、排序）">${platHeadShort(p)}</button></th>`).join('')}<th>說明</th><th class="pc">開啟中</th><th></th></tr></thead>
       <tbody class="pv-b">
-        <tr class="pv-r"><td>最新版本號</td><td></td>${pcols.map(p=>`<td class="pc"><input class="in soft vr-v ${p.latest?'':'none'}" value="${esc(p.latest||'')}" placeholder="— 未填" title="${esc(p.name)} 最新版本號，例：2.0.3_20260918" onchange="mSet('plats','${p.id}','latest',this.value)"></td>`).join('')}<td colspan="3"></td></tr>
+        <tr class="pv-r"><td>最新版本號</td><td></td>${pcols.map(p=>`<td class="pc"><div class="vr-w"><button class="vr-d ${p.latest?'':'none'}" title="${esc(p.name)} 最新版本號${p.latest?'：'+esc(p.latest):''}（點一下修改，例：2.0.3_20260918）" onclick="vrEdit(this,'${p.id}')">${p.latest?esc(p.latest).replace(/([._-])/g,'$1<wbr>'):'— 未填'}</button></div></td>`).join('')}<td colspan="3"></td></tr>
         <tr class="pv-r"><td>支援型態</td><td></td>${pcols.map(p=>{ const pf=(p.forms||shapeForms(p.shape)).filter(f=>forms.some(x=>x.id===f));
           return `<td class="pc"><div class="dd pfd ${MPF===p.id?'on':''}" data-pid="${p.id}"><button class="in dd-b ${pf.length?'':'ph'}" onclick="mPfDD(event,'${p.id}')" title="${esc(p.name)} 支援：${esc(pf.map(formName).join('、')||'未設定')}">${pf.length} 種 ▾</button><div class="dd-m">${forms.map(f=>`<label class="ck"><input type="checkbox" ${pf.includes(f.id)?'checked':''} onchange="MPF='${p.id}';mTogglePlatForm('${p.id}','${f.id}')">${esc(f.name)}</label>`).join('')}</div></div></td>`; }).join('')}<td colspan="3"></td></tr>
         <tr class="pv-r"><td>使用中</td><td></td>${pcols.map(p=>{ const n=L.filter(l=>(l.sw||{}).plat===p.id).length; return `<td class="pc">${n?`<button class="lkb" onclick="gotoMatrix({plat:'${p.id}'})" title="到能力矩陣看使用這個版本的產線">${n} 條 ›</button>`:'<span class="muted" style="font-size:11px">0 條</span>'}</td>`; }).join('')}<td colspan="3"></td></tr>
@@ -2596,6 +2607,27 @@ async function mAddSite(){
   const region=(liveSorted('sites').find(s=>s.id.split('-')[0]===id.split('-')[0])||{}).region||id.split('-')[0];
   commit('sites',{id,name:id.split('-').slice(1).join('-')||id,region,owner:'',focus:'',next:'',order:nextOrder('sites')},`新增廠區 ${id}`);
 }
+/** 主檔最新版本號：平常顯示完整版本號（可換行），點一下才變輸入框；Enter／點別處存檔，Esc 取消 */
+function vrEdit(b,pid){ const p=byId('plats',pid); if(!p) return; const i=document.createElement('input'); let done=false;
+  i.className='in vr-v'; i.value=p.latest||''; i.placeholder='例：2.0.3_20260918'; i.style.width=Math.max(14,i.value.length+4)+'ch';
+  const end=save=>{ if(done) return; done=true; const v=i.value; i.remove(); if(save&&v.trim()!==(p.latest||'')) mSet('plats',pid,'latest',v); };
+  i.onkeydown=e=>{ if(e.key==='Enter') end(true); else if(e.key==='Escape') end(false); };
+  i.onblur=()=>end(true); b.parentNode.appendChild(i); i.focus(); i.select(); }
+/** 主檔列表拖拉排序：按住 ⠿ 上下拖，只在同一組內移動（技術能力同分類、PDCA 同階段），放開才存 */
+function rowDragStart(e,h){ if(e.button>0) return; e.preventDefault();
+  const tr=h.closest('tr'), tb=tr.parentNode, c=h.dataset.c, g=h.dataset.g;
+  const rows=()=>[...tb.querySelectorAll('.dg-h')].filter(x=>x.dataset.c===c&&x.dataset.g===g).map(x=>x.closest('tr'));
+  const ids=()=>rows().map(r=>r.querySelector('.dg-h').dataset.id), before=ids().join();
+  let y=e.clientY, raf=0, pid=e.pointerId; tr.classList.add('dragging'); document.body.classList.add('row-dragging');
+  const place=()=>{ const rs=rows().filter(r=>r!==tr); if(!rs.length) return;
+    const nx=rs.find(r=>{ const b=r.getBoundingClientRect(); return y<b.top+b.height/2; });
+    if(nx){ if(tr.nextElementSibling!==nx) nx.before(tr); } else { const last=rs[rs.length-1]; if(last.nextElementSibling!==tr) last.after(tr); } };
+  const tick=()=>{ const m=60, v=y<m?-(m-y)/3:y>innerHeight-m?(y-innerHeight+m)/3:0; if(v){ scrollBy(0,v); place(); } raf=requestAnimationFrame(tick); };   // 拖到畫面上下緣自動捲動
+  const move=ev=>{ if(ev.pointerId!==pid) return; y=ev.clientY; place(); };   // 監聽掛在 document：列在 DOM 裡搬動會讓 pointer capture 失效
+  const up=ev=>{ if(ev.pointerId!==pid) return; cancelAnimationFrame(raf); ['pointermove','pointerup','pointercancel'].forEach((t,k)=>document.removeEventListener(t,k?up:move));
+    tr.classList.remove('dragging'); document.body.classList.remove('row-dragging'); const now=ids(); if(now.join()!==before) mReorder(c,now); };
+  document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); raf=requestAnimationFrame(tick); }
+function mReorder(c,ids){ ids.forEach((id,k)=>{ const x=byId(c,id); if(x&&x.order!==k+1){ const n=clone(x); n.order=k+1; commit(c,n,null); } }); }
 function mMove(c,id,dir){
   // 跟畫面的排列方式一致：PDCA 關卡在同一階段內移動；技術能力在同一分類內移動；產品設定在同一段別內移動（畫面是先分組）
   const pseg=x=>(x.seg||'').trim();
@@ -3098,6 +3130,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.13',d:'2026-11-25',t:['主檔「軟體版本 × 技術能力」的**最新版本號**完整顯示，太長會自動換兩行；點一下就能修改','主檔各清單（技術能力、檢測項目、硬體管理、型態清單、PDCA 關卡）的排序改成**按住 ⠿ 拖拉**，只會在同一分類／階段裡移動；點選 ⠿ 後用鍵盤 ↑ ↓ 也可以']},
   {v:'4.12',d:'2026-11-25',t:['上線後 KPI 的**漏檢率**單位改成 **%**（原本是 ppm），預設目標 0.02%','KPI 記錄的**稼動率**欄改成填**生產 Model**，表格和匯出的 CSV 也一起改；目標稼動率照舊可以設']},
   {v:'4.11',d:'2026-11-24',t:['平台有了自己的 **icon**：瀏覽器分頁、書籤都會顯示，用 AUO 的藍圈、A 和綠色線條組成檢測準星；標題列左上角也換成這個 icon','手機用「加入主畫面」時，桌面上也會是這個 icon','產線編輯換**版本類別**時，**版本號**會自動換成該類別的最新版本號；版本號欄也能從清單挑該類別用過的版本號']},
   {v:'4.10',d:'2026-10-31',t:['**管理員 / 一般使用者分級**：主檔設定只有管理員可以修改；一般使用者照常看得到主檔，但只能查看','用管理員權杖連線時，標題列名字旁邊會出現「**管理員**」；☁ 雲端設定的「測試連線」會告訴你目前是哪一種權杖','產線的更新、新增、刪除、匯入產線，一般使用者都照常可以做','產線編輯的**產品別、型態改成下拉選單**（可複選），兩個放在同一行']},

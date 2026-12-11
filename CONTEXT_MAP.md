@@ -8,4 +8,5 @@
 - 版本類別 × 版本號連動（v4.11）：產線編輯換類別自動帶最新版本號＋版本號清單，見 `notes/2026-11-24_FD-版本類別版本號連動.md`
 - 上線後 KPI（v4.12）：漏檢率單位 %、記錄填過檢率／漏檢率／生產 Model，稼動率只設目標（`KPI_DEF`／`KPI_REC`），見 `notes/2026-11-25_FD-KPI漏檢率與生產Model.md`
 - 主檔排序／版本號（v4.13）：清單用 ⠿ 拖拉排序（`rowDragStart`／`mReorder`，只在同分類／同階段內），最新版本號點一下才編輯（`vrEdit`），見 `notes/2026-11-25_FD-主檔版本號顯示與拖拉排序.md`
+- 蘇州線體（2026-12-11）：雲端 SZ 線體 5 → 223 條，主檔加 NB·PBI、DT·PBI 產品與 3 種相機；13 條待蘇州確認，見 `notes/2026-12-11_FD-蘇州線體匯入.md`
 - 推上線：權杖存 Mac 鑰匙圈，`GIT_ASKPASS=~/.config/fd-aoi-monitor/askpass.sh git -c credential.helper= push`（腳本不在 repo）

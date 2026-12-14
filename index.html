@@ -1019,7 +1019,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.13', APP_BUILD='2026-11-25', APP_BETA=false, SCHEMA=5, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.14', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=5, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines'];
 const STAGES=[
@@ -1047,10 +1047,9 @@ const SHAPES=[{k:'rect',t:'矩形'},{k:'free',t:'異形'}];
 const PSHAPES=[{k:'rect',t:'矩形'},{k:'free',t:'異形'},{k:'both',t:'矩形 + 異形'}];
 const MS_DEF=[{k:'install',name:'機台進廠'},{k:'sat',name:'驗收 SAT'},{k:'golive',name:'量產上線'}];
 const KPI_DEF=[
-  {k:'ok',name:'過檢率',unit:'%',  better:'low', def:1.0},
-  {k:'uk',name:'漏檢率',unit:'%',  better:'low', def:0.02},
-  {k:'up',name:'稼動率',unit:'%',  better:'high',def:95,rec:false}];   // rec:false＝只設目標，KPI 記錄不填（記錄改填生產 Model）
-const KPI_REC=KPI_DEF.filter(d=>d.rec!==false);
+  {k:'ok',name:'過檢率',unit:'%',  better:'low', def:10},
+  {k:'uk',name:'漏檢率',unit:'%',  better:'low', def:5}];   // v4.14 稼動率拿掉（Johnny 2026-12-14「不需要填寫」）；舊資料的 kpiT.up 留著不刪、只是不顯示
+const KPI_REC=KPI_DEF;
 const DEF_SITES=[
   {id:'XM-S11',name:'S11',region:'廈門 XM',order:1},{id:'XM-S17',name:'S17',region:'廈門 XM',order:2},{id:'XM-S19',name:'S19',region:'廈門 XM',order:3},
   {id:'SZ-S01',name:'S01',region:'蘇州 SZ',order:4},{id:'SZ-S02',name:'S02',region:'蘇州 SZ',order:5},{id:'SZ-S06',name:'S06',region:'蘇州 SZ',order:6}];
@@ -1304,7 +1303,7 @@ function capWhy(l){ const r=reqItems(l), u=unsetCombos(lineProds(l),lineForms(l)
   return out.join('；'); }
 function lineCapOk(l){ const r=reqItems(l); if(!r.length||unsetCombos(lineProds(l),lineForms(l)).length) return false; return r.every(i=>itemSt(l,i)==='ok'); }
 /** 燈號（v4.3；v4.10 補 KPI）：綠＝軟體能力達標 + 客戶已 commit（lines.cust='y'）+ KPI 達標；其他都是黃 */
-/** KPI 達標（v4.10 補，Johnny 2026-10-31「小卡是給處級以上主管看的」「過檢 & 漏檢就行」）：最近一筆 KPI 的過檢率、漏檢率都有填且都在目標內；稼動率不列入；沒填不算達標 */
+/** KPI 達標（v4.10 補，Johnny 2026-10-31「小卡是給處級以上主管看的」「過檢 & 漏檢就行」）：最近一筆 KPI 的過檢率、漏檢率都有填且都在目標內；沒填不算達標 */
 const KPI_LIGHT=['ok','uk'];
 function lineKpiOk(l){ const k=kpiLatest(l); if(!k) return false; return KPI_LIGHT.every(x=>k[x]!==undefined&&k[x]!==''&&k[x]!==null&&!kpiBad(l,x,k[x])); }
 const lineLight=l=>lineCapOk(l)&&l.cust==='y'&&lineKpiOk(l)?'g':'y';   // 綠燈＝軟體能力達標 + 客戶 commit + KPI 達標
@@ -1578,7 +1577,7 @@ function segBlock(L,b,mains,cols){
     return `<div class="card sgc ${on?'on':''} ${g.k?'':'nos'}" data-seg="${esc(g.k)}" onclick="ovSegTg(this)" title="${on?'收合':'點一下展開 '+esc(nm)+' 的各台機台'}">
       <div class="sg-h"><span class="code">${esc(nm)}</span>${g.k?'':GI('noseg')}<span class="sg-n"><b>${s.n}</b>台</span></div>
       <div class="sg-lt"><span class="lt g" title="綠燈 ${s.g} 台"><i></i><b>${s.g}</b></span><span class="lt y" title="黃燈 ${s.y} 台"><i></i><b>${s.y}</b></span>${GI('light')}</div>
-      <div class="sg-kk"><span class="sg-k ${s.capOk===s.n?'ok':''}" title="軟體能力達標的台數（綠燈條件之一）：軟體版本的功能可對應所有檢測需求">軟體能力 <b>${s.capOk}</b>/${s.n}</span><span class="sg-k ${s.cu===s.n?'ok':''}" title="客戶已 commit 的台數（綠燈條件之二）：產線編輯 →「上線後 KPI 監控」或能力矩陣「快速編輯」勾選">commit <b>${s.cu}</b>/${s.n}</span><span class="sg-k ${s.kpi===s.n?'ok':''}" title="KPI 達標的台數（綠燈條件之三）：最近一筆上線後 KPI 的過檢率、漏檢率都在目標內（稼動率不列入）；還沒填的不算">KPI <b>${s.kpi}</b>/${s.n}</span></div>
+      <div class="sg-kk"><span class="sg-k ${s.capOk===s.n?'ok':''}" title="軟體能力達標的台數（綠燈條件之一）：軟體版本的功能可對應所有檢測需求">軟體能力 <b>${s.capOk}</b>/${s.n}</span><span class="sg-k ${s.cu===s.n?'ok':''}" title="客戶已 commit 的台數（綠燈條件之二）：產線編輯 →「上線後 KPI 監控」或能力矩陣「快速編輯」勾選">commit <b>${s.cu}</b>/${s.n}</span><span class="sg-k ${s.kpi===s.n?'ok':''}" title="KPI 達標的台數（綠燈條件之三）：最近一筆上線後 KPI 的過檢率、漏檢率都在目標內；還沒填的不算">KPI <b>${s.kpi}</b>/${s.n}</span></div>
       <div class="sg-bar">${s.g?`<i class="g" style="flex:${s.g}"></i>`:''}${s.y?`<i class="y" style="flex:${s.y}"></i>`:''}</div>
       ${on?`${sub}<div class="sg-m"><span>已量產<b>${s.mass}</b></span><span>導入中<b>${s.intro}</b></span></div>`:''}
       <div class="sg-s ${say.length?'bad':s.cap?'warn':'ok'}" title="${s.cap?'能力未達標：有開發中、主檔未設定演算法，或產品別 × 型態還沒設定需求項目':''}">${say.length?'⚠ '+[...say,...(s.cap?[s.cap+' 台能力未達標']:[])].join('、'):s.cap?'● '+s.cap+' 台能力未達標':'✓ 軟體能力全部達標'+(s.cust?'':'，客戶都已 commit')}</div>   <!-- 客戶 commit 改在上面的「commit N/M」顯示，說明列只講要處理的問題（Johnny 2026-10-31） -->
@@ -1994,7 +1993,7 @@ function renderDrawer(){
     <details class="ds" data-sec="kpi" ${ED.open.kpi?'open':''}><summary><h4>上線後 KPI 監控${GI('kpi')} <small>量產後記錄</small><span class="r sumtxt">${w.cust==='y'?'<b style="color:var(--green)">客戶已 commit</b>':'客戶未 commit'}<span class="muted"> · ${kd.length?`${kd.length} 筆紀錄，最新 ${md(kd[kd.length-1])}`:'尚無紀錄'}</span></span></h4></summary>
       <div class="srow cust-r"><span class="n">客戶 commit${GI('light')}<div class="muted" style="font-size:11px">客戶同意採用我們的檢測能力；軟體能力達標 + 客戶已 commit + KPI 達標，總覽才是綠燈</div></span>
         <span class="seg"><button class="v-x ${w.cust==='y'?'':'on'}" data-set="cust" data-v="">未 commit</button><button class="v-on ${w.cust==='y'?'on':''}" data-set="cust" data-v="y">✓ 已 commit</button></span></div>
-      <div class="fg c3">${KPI_DEF.map(d=>`<div class="f"><label>目標 ${d.name}（${d.unit}，${d.better==='low'?'≤':'≥'}）${GI(d.k)}</label><input class="in" type="number" step="any" data-p="kpiT.${d.k}" data-num="1" value="${esc((w.kpiT||{})[d.k]??'')}" placeholder="${d.def}"></div>`).join('')}</div>
+      <div class="fg">${KPI_DEF.map(d=>`<div class="f"><label>目標 ${d.name}（${d.unit}，${d.better==='low'?'≤':'≥'}）${GI(d.k)}</label><input class="in" type="number" step="any" data-p="kpiT.${d.k}" data-num="1" value="${esc((w.kpiT||{})[d.k]??'')}" placeholder="${d.def}"></div>`).join('')}</div>
       <div style="display:flex;gap:6px;align-items:flex-end;margin-top:10px;flex-wrap:wrap">
         <div class="f"><label>日期</label><input class="in" type="date" id="kpi-d" value="${todayStr()}"></div>
         ${KPI_REC.map(d=>`<div class="f" style="width:96px"><label>${d.name}（${d.unit}）</label><input class="in" type="number" step="any" id="kpi-${d.k}"></div>`).join('')}
@@ -3130,6 +3129,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.14',d:'2026-12-14',t:['上線後 KPI 的預設目標改成：**過檢率 10%**、**漏檢率 5%**（產線沒自己設目標的會套用新預設）','拿掉**稼動率**，不用再填目標']},
   {v:'4.13',d:'2026-11-25',t:['主檔「軟體版本 × 技術能力」的**最新版本號**完整顯示，太長會自動換兩行；點一下就能修改','主檔各清單（技術能力、檢測項目、硬體管理、型態清單、PDCA 關卡）的排序改成**按住 ⠿ 拖拉**，只會在同一分類／階段裡移動；點選 ⠿ 後用鍵盤 ↑ ↓ 也可以']},
   {v:'4.12',d:'2026-11-25',t:['上線後 KPI 的**漏檢率**單位改成 **%**（原本是 ppm），預設目標 0.02%','KPI 記錄的**稼動率**欄改成填**生產 Model**，表格和匯出的 CSV 也一起改；目標稼動率照舊可以設']},
   {v:'4.11',d:'2026-11-24',t:['平台有了自己的 **icon**：瀏覽器分頁、書籤都會顯示，用 AUO 的藍圈、A 和綠色線條組成檢測準星；標題列左上角也換成這個 icon','手機用「加入主畫面」時，桌面上也會是這個 icon','產線編輯換**版本類別**時，**版本號**會自動換成該類別的最新版本號；版本號欄也能從清單挑該類別用過的版本號']},
@@ -3279,7 +3279,7 @@ const GL={
   seg:['段別','產品設定每一筆的段別（CT1 / CT2 / PBI1 / PBI2 / SKD / BIM / FD1 / FD2 / Set / EOL，在下拉選單選；選「未設定」清除），同一個產品別在不同段別要檢的項目不一樣，所以各自一筆。<br>產線的段別由它選的產品別帶出；總覽「依段別」每個段別一張卡片。下拉選單最下面「其他（自行輸入）…」可以自己輸入新的段別。'],
   noseg:['未分段','這些機台選的產品別在「主檔設定 → 產品設定」還沒有填段別。到主檔幫該產品別選段別，或在產線改選有段別的產品別。'],
   ext:['外購設備','向外部廠商購買的 AOI 設備，不是用本廠的畫檢軟體。<br>標成<b>外購設備</b>後，這條線<b>不套用軟體版本 → 技術能力的推算</b>，改成在「檢測項目」逐項選<b>可檢 / 不可檢</b>（能力矩陣「快速編輯」也可以直接點格子切換）。<br>燈號規則相同：需求項目都可檢 + 客戶已 commit 才是綠燈。能力矩陣的篩選可以只看外購或本廠。'],
-  light:['綠燈 / 黃燈','<b style="color:#36b37e">綠燈</b>＝<b>軟體能力達標</b> + <b>客戶已 commit</b> + <b>KPI 達標</b>，三個都要。<br>KPI 達標：最近一筆上線後 KPI 的<b>過檢率、漏檢率</b>都有填且在目標內（稼動率不列入）；還沒填的算黃燈。<br>軟體能力達標：這台的需求檢測項目全部做得到（全部已具備；版本支援但這台沒開啟的算缺口）。<br>客戶 commit：在產線編輯 →「上線後 KPI 監控」勾選「✓ 已 commit」。<br><b style="color:#d99400">黃燈</b>：其中一個還沒做到——有未滿足的項目（缺口、開發中、主檔還沒設定演算法）、有<b>待新增需求</b>（「產品別 × 型態」主檔還沒設定、或還沒有需求檢測項目），、客戶還沒 commit，或 KPI 還沒填 / 未達標。'],
+  light:['綠燈 / 黃燈','<b style="color:#36b37e">綠燈</b>＝<b>軟體能力達標</b> + <b>客戶已 commit</b> + <b>KPI 達標</b>，三個都要。<br>KPI 達標：最近一筆上線後 KPI 的<b>過檢率、漏檢率</b>都有填且在目標內；還沒填的算黃燈。<br>軟體能力達標：這台的需求檢測項目全部做得到（全部已具備；版本支援但這台沒開啟的算缺口）。<br>客戶 commit：在產線編輯 →「上線後 KPI 監控」勾選「✓ 已 commit」。<br><b style="color:#d99400">黃燈</b>：其中一個還沒做到——有未滿足的項目（缺口、開發中、主檔還沒設定演算法）、有<b>待新增需求</b>（「產品別 × 型態」主檔還沒設定、或還沒有需求檢測項目），、客戶還沒 commit，或 KPI 還沒填 / 未達標。'],
   floor:['樓層 / 區域','機台所在的樓層或區域，例如 F1、F7、1C、3D，填在「線別」左邊的小格。總覽「依段別」可以用它篩選。<br>沒填時會從線別名稱開頭推測（F7-PBI-10#-3 → F7），存檔時自動帶入，推測錯了直接改掉就好。'],
   req:['需求檢測項目','這條線的「產品別 × 型態」組合在主檔「產品設定」勾選的檢測項目（多個組合取聯集）。矩陣用淡藍底標示，沒具備的就算缺口。'],
   quick:['例行更新（PDCA）','右上角「<b>PDCA 關卡 ▾</b>」勾選這條線要追蹤哪些時間點；沒勾的不顯示，也不算進完成度與時程。<br>每週例行只要做三件事：<b>完成的關卡打勾</b>、<b>更新預計日</b>、<b>有沒有卡關</b>。<br>狀態沒有變化時，按面板最下面的「<b>✓ 無變動</b>」，會重設「待更新」提醒。'],
@@ -3287,10 +3287,9 @@ const GL={
   ms:['里程碑','PDCA 中標「里程碑」的關卡：<b>機台進廠、SAT 驗收、量產上線</b>。勾選完成就是實際日，不用另外填；總覽的「量產上線時程」用的是量產上線這一關。'],
   hw:['硬體（相機）','這條線畫檢設備用的<b>相機型號</b>（例如 151MP、AIL151-55）。清單在「主檔設定 → 硬體管理」維護（品牌、型號、備註）；矩陣可以用「全部硬體」篩選，快速找出用同一款相機的線。'],
   sw:['軟體版本','這條線使用的<b>版本類別</b>與<b>版本號</b>（版本號本身就看得出日期）。版本類別不在這條線（產品別 + 型態）的建議版本內時會標<b style="color:#d99400">黃色</b>，滑鼠移上去可以看缺哪些功能。'],
-  kpi:['上線後 KPI','量產後定期記錄過檢率、漏檢率和當時生產的 Model，看趨勢有沒有變好。稼動率只設目標，不用每次記錄。<b style="color:#e0563f">紅色</b>＝沒達到目標（目標每條線可以自己設）。'],
+  kpi:['上線後 KPI','量產後定期記錄過檢率、漏檢率和當時生產的 Model，看趨勢有沒有變好。<b style="color:#e0563f">紅色</b>＝沒達到目標（目標每條線可以自己設）。'],
   ok:['過檢率','AOI 判 NG、但人工複判其實是 OK 的比例（誤判）。<b>越低越好</b>，太高會增加複判人力。'],
   uk:['漏檢率','真正的不良品被 AOI 放過的比例（%）。<b>越低越好</b>，這是品質風險。'],
-  up:['稼動率','機台實際可用於生產的時間比例。<b>越高越好</b>。只設目標，KPI 記錄不用填。'],
   model:['生產 Model','記錄這筆 KPI 時產線在生產的 Model（機種）。換 Model 後過檢、漏檢有變化時，可以對照是哪個 Model。'],
   verdict:['評估結論','<b style="color:#0F6E56">可直接橫展</b>：必要能力部門都有，照參考產線做<br><b style="color:#854F0B">有條件可行</b>：有項目部門還在開發中<br><b style="color:#A32D2D">需新開發</b>：有項目部門完全沒有'],
   ref:['參考產線','部門內<b>最適合拿來參考</b>的一條線：能力覆蓋最多、已量產、同產品、同廠區優先；卡關的線會往後排。'],

@@ -317,17 +317,11 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .notice{font-size:11px;padding:7px 10px;border-radius:8px;background:#e6effc;color:var(--accent-deep);margin-bottom:10px;}
 
 /* ── 變更管制（功能修改＆測試驗證追蹤；v4.20 起） ── */
-.cr-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
-.cr-top .sec-t{margin:0;}
-.cr-kpi{display:flex;gap:16px;margin-left:auto;align-items:center;}
-.cr-kpi div{font-size:10px;color:var(--sub);font-weight:700;text-align:right;line-height:1.2;}
-.cr-kpi b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums;}
-.cr-kpi .red b{color:var(--gap);}
-.cr-sbar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surf2);margin:10px 0 6px;}
-.cr-sbar i{display:block;height:100%;}
-.cr-sleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);}
-.cr-sleg span{display:inline-flex;align-items:center;gap:4px;cursor:pointer;} .cr-sleg span.on{color:var(--text);font-weight:800;}
-.cr-sleg i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+/* 頁首沿用總覽的摘要列（.ov-top .ov-strip .os-*，v4.21 起）；這裡只放變更管制自己多的部分 */
+.cr-top .os-bar{max-width:520px;}
+.cr-sleg{flex-wrap:wrap;gap:2px 10px;}
+.cr-sleg span{cursor:pointer;white-space:nowrap;} .cr-sleg span.on{color:var(--text);font-weight:800;}
+.oa.on{box-shadow:0 0 0 2px currentColor inset;}
 .cr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px;}
 .cr-bar .in{height:30px;} .cr-bar .cr-q{width:170px;}
 .cr-bar .r{margin-left:auto;display:flex;gap:6px;align-items:center;}
@@ -377,7 +371,6 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-res{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;} .cr-res.pass{background:#36b37e;} .cr-res.cond{background:#d99400;} .cr-res.fail{background:#e0563f;}
 @media (max-width:1100px){ .cr-row{grid-template-columns:26px 70px minmax(0,1fr) 130px 90px;} .cr-row .pgc{display:none;} }
 @media (max-width:760px){
-  .cr-kpi{margin-left:0;width:100%;justify-content:space-between;}
   .cr-row{grid-template-columns:26px minmax(0,1fr) auto;row-gap:4px;}
   .cr-row .no{grid-column:2;grid-row:1;} .cr-row .du{grid-column:3;grid-row:1;}
   .cr-row .main{grid-column:2/-1;grid-row:2;} .cr-row .who{grid-column:2/-1;grid-row:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
@@ -1094,7 +1087,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.20', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.21', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -1991,7 +1984,7 @@ function crRows(){
 }
 function crBody(rows){
   const u=crUI(), pos={}; crList().forEach((x,k)=>pos[x.id]=k+1);
-  if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按右上角「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
+  if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按篩選列右邊的「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
   const due=x=>x.st==='done'&&x.fin?`結案 ${md(x.fin)}`:x.st==='cancel'?'已取消':x.due?(crOver(x)?dueTag(x.due):'預計 '+md(x.due)):'';
   const benH=x=>{ const r=crBen(x), t=(x.ben||{}).t; return r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}" title="${esc(r.txt)}">${r.ok?'✓ 效益達標':'效益未達標'}</div>`:t?`<div class="cr-ben no" title="效益指標">${esc(t)}</div>`:''; };
   if(u.view==='xl') return `<div class="cr-xl-wrap"><table class="cr-xl"><thead><tr><th></th><th>Item</th><th>Priority</th><th>需求者</th><th>Follow item</th><th>版本</th><th>Reason</th><th>Action</th><th>Line</th><th>Status</th><th>Owner</th><th>效益指標</th><th>Due</th><th>Finish</th><th>Remark</th></tr></thead><tbody>${rows.map(x=>{
@@ -2016,17 +2009,20 @@ function renderChanges(bodyOnly){
   const all=crList(), cnt={}; CR_ST.forEach(s=>cnt[s.k]=0); all.forEach(x=>cnt[crSt(x.st).k]++);
   const open=all.filter(x=>!CR_END.includes(x.st)), over=open.filter(crOver), mon=todayStr().slice(0,7), doneM=all.filter(x=>x.st==='done'&&String(x.fin||'').startsWith(mon)).length;
   const usedP=[...new Set(all.map(x=>x.plat).filter(p=>p&&p!=='all1'))], usedM=[...new Set(all.map(x=>x.mod).filter(m=>CR_MOD[m]))];
-  pg.innerHTML=`<div class="card"><div class="cr-top"><div class="sec-t">🔧 變更管制 <small class="muted" style="font-weight:600;font-size:11px">功能修改＆測試驗證追蹤</small></div>
-      <div class="cr-kpi"><div>進行中<b>${open.length}</b></div><div class="${over.length?'red':''}">逾期<b>${over.length}</b></div><div>本月結案<b>${doneM}</b></div></div>
-      <button class="btn pri" data-a="new">＋ 新增項目</button></div>
-    ${all.length?`<div class="cr-sbar">${CR_ST.map(s=>cnt[s.k]?`<i style="background:${s.c};flex:${cnt[s.k]}" title="${s.t} ${cnt[s.k]}"></i>`:'').join('')}</div>`:''}
-    <div class="cr-sleg">${CR_ST.map(s=>`<span class="${u.st===s.k?'on':''}" data-st="${s.k}" title="只看「${s.t}」（再點一次取消）"><i style="background:${s.c}"></i>${s.t} ${cnt[s.k]}</span>`).join('')}</div></div>
+  pg.innerHTML=`<div class="ov-top${window.scrollY>4?' stuck':''}"><div class="card ov-strip cr-top">
+    <div class="os-t" title="功能修改＆測試驗證追蹤">變更管制</div>
+    <div class="os-bar"><div class="sbar">${CR_ST.filter(s=>cnt[s.k]).map(s=>`<i style="flex:${cnt[s.k]};background:${s.c}" title="${s.t}：${cnt[s.k]} 項">${cnt[s.k]}</i>`).join('')}</div>
+      <div class="os-leg cr-sleg">${CR_ST.map(s=>`<span class="${u.st===s.k?'on':''}" data-st="${s.k}" title="只看「${s.t}」（再點一次取消）"><b style="background:${s.c}"></b>${s.t}</span>`).join('')}</div></div>
+    <div class="os-n"><b>${open.length}</b><span>項進行中</span></div>
+    <div class="os-n"><b>${doneM}</b><span>本月結案</span></div>
+    <div class="os-a"><span class="os-at">需要注意</span>${over.length?`<button class="oa amb${u.over?' on':''}" data-tg="over" title="已過預計完成日、還沒結案的項目（點一下只看這些，再點一次取消）">逾期 ${over.length}</button>`:'<span class="oa ok">✓ 沒有</span>'}</div>
+  </div></div>
   <div class="cr-bar"><span class="seg">${[['open','進行中'],['end','已結束'],['all','全部']].map(([k,t])=>`<button data-scope="${k}" class="${!u.st&&u.scope===k?'on':''}">${t}</button>`).join('')}</span>
     <select class="in" data-f="prio"><option value="">全部 Priority</option>${Object.entries(CR_PRIO).map(([k,t])=>`<option value="${k}" ${u.prio===k?'selected':''}>${t}</option>`).join('')}</select>
     <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
     <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.over?'on':''}" data-tg="over">逾期</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span></span></div>
+    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
   <div class="cr-hint">按住 ⠿ 上下拖拉調整順序（大家看到的順序相同）；點項目開啟編輯</div>
   <div id="cr-body">${crBody(rows)}</div>`;
   crFixDupNo();
@@ -3470,6 +3466,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.21',d:'2026-12-14',t:['**變更管制**的頁首改成跟總覽同一種樣式，往下捲時固定在上方','「需要注意」出現**逾期**時點一下就只看逾期的項目','「＋ 新增項目」移到篩選列右邊']},
   {v:'4.20',d:'2026-12-14',t:['新增**變更管制**分頁：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）','按住 ⠿ 上下拖拉調整項目順序，大家看到的順序相同','**結案、取消**限管理員；進度紀錄、驗證紀錄多人同時新增不會互相蓋掉']},
   {v:'4.14',d:'2026-12-14',t:['上線後 KPI 的預設目標改成：**過檢率 10%**、**漏檢率 5%**（產線沒自己設目標的會套用新預設）','拿掉**稼動率**，不用再填目標']},
   {v:'4.13',d:'2026-11-25',t:['主檔「軟體版本 × 技術能力」的**最新版本號**完整顯示，太長會自動換兩行；點一下就能修改','主檔各清單（技術能力、檢測項目、硬體管理、型態清單、PDCA 關卡）的排序改成**按住 ⠿ 拖拉**，只會在同一分類／階段裡移動；點選 ⠿ 後用鍵盤 ↑ ↓ 也可以']},
@@ -3692,9 +3689,8 @@ const GUIDES={
     GD_END],
   changes:[
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
-    {el:gq('#pg-changes .cr-top'),t:'數字與新增',d:'<b>進行中、逾期、本月結案</b>一眼看完。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
-    {el:gq('#pg-changes .cr-sleg'),t:'狀態分佈',d:'色條是各狀態的項目數。點一個狀態<b>只看這個狀態</b>，再點一次取消。'},
-    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>。'},
+    {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」有<b>逾期</b>時才會出現，點一下只看逾期的項目。'},
+    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>；按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
     {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'按住 ⠿ <b>上下拖拉</b>調整項目順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。'},
     {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],

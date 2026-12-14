@@ -267,10 +267,10 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .stg-h b{display:inline-block;width:18px;height:18px;border-radius:5px;color:#fff;text-align:center;line-height:18px;font-size:10px;}
 
 /* ── Drawer ── */
-#dw-ov{position:fixed;inset:0;background:rgba(20,32,56,.32);z-index:80;display:none;backdrop-filter:blur(1.5px);}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);z-index:81;background:#f7f9fc;box-shadow:-8px 0 40px rgba(20,40,80,.25);
+#dw-ov,#cr-ov{position:fixed;inset:0;background:rgba(20,32,56,.32);z-index:80;display:none;backdrop-filter:blur(1.5px);}
+#drawer,#crdw{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);z-index:81;background:#f7f9fc;box-shadow:-8px 0 40px rgba(20,40,80,.25);
   display:none;flex-direction:column;}
-#drawer.on,#dw-ov.on{display:flex;}
+#drawer.on,#dw-ov.on,#crdw.on,#cr-ov.on{display:flex;}
 .dw-h{padding:14px 18px 12px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
 .dw-h .t1{font-size:16px;font-weight:800;}
 .dw-h .t2{font-size:11px;color:var(--sub);margin-top:2px;}
@@ -315,6 +315,76 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .logl .le:last-child{border-bottom:none;}
 .logl .le .m{font-size:10px;color:var(--sub);}
 .notice{font-size:11px;padding:7px 10px;border-radius:8px;background:#e6effc;color:var(--accent-deep);margin-bottom:10px;}
+
+/* ── 變更管制（功能修改＆測試驗證追蹤；v4.20 起） ── */
+.cr-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
+.cr-top .sec-t{margin:0;}
+.cr-kpi{display:flex;gap:16px;margin-left:auto;align-items:center;}
+.cr-kpi div{font-size:10px;color:var(--sub);font-weight:700;text-align:right;line-height:1.2;}
+.cr-kpi b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums;}
+.cr-kpi .red b{color:var(--gap);}
+.cr-sbar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surf2);margin:10px 0 6px;}
+.cr-sbar i{display:block;height:100%;}
+.cr-sleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);}
+.cr-sleg span{display:inline-flex;align-items:center;gap:4px;cursor:pointer;} .cr-sleg span.on{color:var(--text);font-weight:800;}
+.cr-sleg i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+.cr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px;}
+.cr-bar .in{height:30px;} .cr-bar .cr-q{width:170px;}
+.cr-bar .r{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.cr-bar .seg button{padding:5px 10px;font-size:12px;} .cr-bar .seg button.on{background:var(--accent);color:#fff;}
+.cr-hint{font-size:11px;color:var(--sub);margin:0 0 6px;}
+.cr-list{display:flex;flex-direction:column;gap:6px;}
+.cr-row{display:grid;grid-template-columns:26px 74px minmax(0,1fr) 150px 130px 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-left:4px solid var(--c,#8a97ab);border-radius:10px;padding:8px 12px 8px 6px;cursor:pointer;}
+.cr-row:hover{border-color:var(--border2);box-shadow:0 3px 12px rgba(20,40,80,.08);}
+.cr-row .dg-h{width:26px;height:30px;padding:0;}
+.cr-row .no{font-size:10px;color:var(--sub);font-family:Consolas,ui-monospace,monospace;line-height:1.5;}
+.cr-row .no b{display:block;font-size:13px;color:var(--text);font-family:inherit;}
+.cr-row .tt{font-size:13px;font-weight:800;line-height:1.35;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;}
+.cr-row .rs{font-size:11px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cr-row .lg{font-size:11px;color:var(--text);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cr-row .lg em{font-style:normal;color:var(--sub);margin-right:4px;}
+.cr-row .who{font-size:11px;color:var(--sub);line-height:1.5;} .cr-row .who b{color:var(--text);font-size:12px;}
+.cr-row .pg{font-size:11px;color:var(--sub);}
+.cr-row .du{text-align:right;font-size:11px;color:var(--sub);line-height:1.6;}
+.cr-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c,#8a97ab);white-space:nowrap;}
+.cr-pr{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;line-height:16px;}
+.cr-pr.S{background:#e0563f;} .cr-pr.N{background:#36b37e;} .cr-pr.L{background:#2f6fd0;}
+.cr-ty{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#eef2f8;color:var(--sub);}
+.cr-ty.feat{background:#e6effc;color:#1f4e96;} .cr-ty.fix{background:#fdecea;color:#b0563f;} .cr-ty.param{background:#fff4dc;color:#9a6a00;} .cr-ty.optic{background:#e6f6f8;color:#0f7684;} .cr-ty.int{background:#efeafc;color:#5a43b0;}
+.cr-pbar{height:5px;border-radius:3px;background:var(--surf2);overflow:hidden;margin-top:3px;} .cr-pbar i{display:block;height:100%;background:var(--ok);}
+.cr-ben{font-size:11px;} .cr-ben.ok{color:#1d8a5a;font-weight:700;} .cr-ben.no{color:var(--sub);}
+.cr-xl-wrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--border);border-radius:10px;background:#fff;}
+.cr-xl{border-collapse:separate;border-spacing:0;font-size:12px;min-width:1500px;width:100%;}
+.cr-xl th{position:sticky;top:0;z-index:2;background:#24406e;color:#fff;font-size:11px;font-weight:700;text-align:left;padding:7px 8px;white-space:nowrap;}
+.cr-xl td{border-bottom:1px solid #e8edf4;border-right:1px solid #f0f3f7;padding:6px 8px;vertical-align:top;line-height:1.45;background:#fff;}
+.cr-xl tr:hover td{background:#f7faff;cursor:pointer;}
+.cr-xl td.pS{background:#fde4df;} .cr-xl td.pN{background:#e1f5ea;} .cr-xl td.pL{background:#e2ecfb;}
+.cr-xl td .dg-h{width:24px;height:24px;padding:0;}
+.cr-xl .w1{min-width:180px;} .cr-xl .w2{min-width:220px;} .cr-xl .pre{white-space:pre-wrap;}
+.cr-sts{display:flex;flex-wrap:wrap;gap:5px;}
+.cr-sts button{border:1px solid var(--border2);background:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:4px 11px;cursor:pointer;color:var(--sub);}
+.cr-sts button.on{background:var(--c);border-color:var(--c);color:#fff;}
+.cr-sts button:disabled{opacity:.45;cursor:not-allowed;}
+.cr-lk{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:#fff;margin-top:6px;}
+.cr-lk .sg{font-size:10px;font-weight:800;color:var(--sub);margin:6px 0 3px;} .cr-lk .sg:first-child{margin-top:0;}
+.cr-lk label{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin:0 10px 3px 0;cursor:pointer;}
+.cr-lg{display:grid;grid-template-columns:92px minmax(0,1fr) 26px;gap:6px;align-items:start;padding:5px 0;border-bottom:1px dashed #edf1f6;font-size:12px;}
+.cr-lg:last-child{border-bottom:none;} .cr-lg .d{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;} .cr-lg .t{white-space:pre-wrap;} .cr-lg .t small{color:var(--sub);margin-left:6px;}
+.cr-add{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px;margin-top:8px;}
+.cr-vf{width:100%;border-collapse:collapse;font-size:12px;}
+.cr-vf th{font-size:10px;color:var(--sub);text-align:left;padding:3px 4px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.cr-vf td{padding:4px;border-bottom:1px solid #f0f3f7;vertical-align:top;}
+.cr-res{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;} .cr-res.pass{background:#36b37e;} .cr-res.cond{background:#d99400;} .cr-res.fail{background:#e0563f;}
+@media (max-width:1100px){ .cr-row{grid-template-columns:26px 70px minmax(0,1fr) 130px 90px;} .cr-row .pgc{display:none;} }
+@media (max-width:760px){
+  .cr-kpi{margin-left:0;width:100%;justify-content:space-between;}
+  .cr-row{grid-template-columns:26px minmax(0,1fr) auto;row-gap:4px;}
+  .cr-row .no{grid-column:2;grid-row:1;} .cr-row .du{grid-column:3;grid-row:1;}
+  .cr-row .main{grid-column:2/-1;grid-row:2;} .cr-row .who{grid-column:2/-1;grid-row:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .cr-row .dg-h{grid-row:1/span 3;align-self:start;}
+  .cr-bar .cr-q{width:100%;order:9;} .cr-bar .r{margin-left:0;}
+  .cr-add{grid-template-columns:minmax(0,1fr);}
+}
 
 /* ── Modal ── */
 #md-ov{position:fixed;inset:0;background:rgba(20,32,56,.4);z-index:90;display:none;backdrop-filter:blur(2px);}
@@ -383,7 +453,7 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 #about-fab{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.6);cursor:pointer;color:#fff;
   background:linear-gradient(135deg,#3a7be0,#1f4e96);font:italic 700 20px/1 Georgia,serif;box-shadow:0 8px 24px rgba(20,40,80,.3);}
 #about-fab:hover{filter:brightness(1.08);}
-#drawer.on ~ #fab-wrap{bottom:72px;}   /* 編輯面板打開時讓出右下角的「儲存」鍵 */
+#drawer.on ~ #fab-wrap,#crdw.on ~ #fab-wrap{bottom:72px;}   /* 編輯面板打開時讓出右下角的「儲存」鍵 */
 .fab-menu{display:none;position:absolute;right:0;bottom:56px;min-width:170px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-2);padding:5px;}
 .fab-menu.on{display:block;}
 .fab-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font-size:13px;cursor:pointer;white-space:nowrap;}
@@ -491,8 +561,9 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .mt.tp tr.pv-r .vr-v{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:6;min-width:100%;height:26px;font-family:Consolas,ui-monospace,monospace;font-size:12px;text-align:center;padding:0 6px;box-shadow:0 4px 14px rgba(15,35,70,.18);}
 .x.dg-h{cursor:grab;touch-action:none;font-size:15px;color:var(--sub);}
 .x.dg-h:hover{background:#eef2f8;color:var(--text);}
-tr.dragging>td{background:#eef4ff!important;}
-tr.dragging .dg-h{color:var(--accent);}
+tr.dragging>td,.dg-row.dragging{background:#eef4ff!important;}
+.dg-row.dragging{box-shadow:0 6px 20px rgba(20,40,80,.18);position:relative;z-index:3;}
+tr.dragging .dg-h,.dg-row.dragging .dg-h{color:var(--accent);}
 body.row-dragging,body.row-dragging *{cursor:grabbing!important;user-select:none;}
 .mt.tp .pv-n{font-size:11px;color:var(--sub);} .mt.tp .tn-in{height:28px;font-size:12px;color:var(--sub);} .tcat-h.tc-ver{background:#e8eef8;color:var(--accent-deep);}
 .mt.tp .pfd .dd-b{height:24px;width:64px;font-size:11px;padding:0 6px;text-align:center;margin:0 auto;} .mt.tp .pfd .dd-b.ph{color:var(--sub);}
@@ -988,6 +1059,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
     <nav class="nav" id="nav">
       <button data-pg="overview" class="on"><i>📊 </i>總覽</button>
       <button data-pg="matrix"><i>▦ </i><span class="nl">能力矩陣</span><span class="ns">矩陣</span></button>
+      <button data-pg="changes"><i>🔧 </i><span class="nl">變更管制</span><span class="ns">變更</span></button>
       <button data-pg="guide"><i>🧭 </i><span class="nl">導入指引</span><span class="ns">指引</span></button>
       <button data-pg="master"><i>⚙ </i><span class="nl">主檔設定</span><span class="ns">主檔</span></button>
     </nav>
@@ -1003,10 +1075,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
   <section class="page" id="pg-matrix"></section>
   <section class="page" id="pg-guide"></section>
   <section class="page" id="pg-master"></section>
+  <section class="page" id="pg-changes"></section>
 </main>
 
 <div id="dw-ov"></div>
 <aside id="drawer" aria-label="產線編輯"></aside>
+<div id="cr-ov"></div>
+<aside id="crdw" aria-label="變更項目編輯"></aside>
 <div id="md-ov"></div>
 <div id="modal" role="dialog"></div>
 <div id="toast"></div>
@@ -1019,9 +1094,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.14', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=5, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.20', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
-const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines'];
+const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
   {k:'P',name:'規劃',en:'Plan',  desc:'需求確認、架構評估、設備規劃'},
   {k:'D',name:'導入',en:'Do',    desc:'機台安裝、軟體部署、樣本收集與調校'},
@@ -1140,7 +1215,7 @@ let DB=null, DIRTY=null;
 let USER=loadJSON(LS.user)||{name:'',site:''};
 let UI=Object.assign({page:'overview',mf:{sites:[],product:'',form:'',stage:'',plat:'',hw:'',q:'',gapOnly:false,allItems:false,edit:false}},loadJSON(LS.ui)||{});
 
-function emptyDB(){ return {meta:{app:'aoi-monitor',schema:SCHEMA,updated:''},sites:[],products:[],forms:[],plats:[],techs:[],items:[],hws:[],steps:[],lines:[],log:[]}; }
+function emptyDB(){ return {meta:{app:'aoi-monitor',schema:SCHEMA,updated:''},sites:[],products:[],forms:[],plats:[],techs:[],items:[],hws:[],steps:[],lines:[],changes:[],log:[]}; }
 function defaultDB(){
   const db=emptyDB();
   db.sites=DEF_SITES.map(s=>({...s,owner:'',focus:''}));
@@ -1178,7 +1253,7 @@ function dirtyCount(){ return COLLS.reduce((n,c)=>n+Object.keys(DIRTY[c]).length
 const hasDemo=()=>DB.lines.some(l=>l.demo&&!l.deleted)||DB.products.some(p=>p.demo&&!p.deleted);
 
 /** 主檔守門（v4.10，Johnny 2026-10-31）：產線以外的集合（廠區、產品設定、型態、版本、技術能力、檢測項目、相機、PDCA 關卡）只有管理員能改；示範資料不擋 */
-function masterLocked(c,obj){ if(c==='lines'||(obj&&obj.demo)||isAdmin()) return false; toast('主檔設定只有管理員可以修改（目前的權杖是一般使用者）','err',5000); renderAll(); return true; }
+function masterLocked(c,obj){ if(c==='lines'||c==='changes'||(obj&&obj.demo)||isAdmin()) return false; toast('主檔設定只有管理員可以修改（目前的權杖是一般使用者）','err',5000); renderAll(); return true; }
 /** 提交一筆實體的新版本：記錄修改前的版本（3-way merge 的 base）、標記待上傳 */
 function commit(c,obj,msg){
   if(masterLocked(c,obj)) return;
@@ -1861,6 +1936,265 @@ function saveUI(){ saveJSON(LS.ui,UI); }
 // ═══════════════════════════════════════════
 // 產線編輯抽屜
 // ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+// 變更管制（功能修改＆測試驗證追蹤；v4.20 起，規格見 notes/2026-12-12_FD-變更管制表規格草稿.md）
+// 進度紀錄 log、驗證紀錄 vf 都是「id → 一筆」的物件：多人同時新增會逐筆合併，不會互相蓋掉
+// 順序 ord：大家共用；拖拉只改被拖的那一筆（取前後兩筆的中間值），篩選時也不會打亂看不到的項目
+// ═══════════════════════════════════════════
+const CR_ST=[{k:'new',t:'提出',c:'#8a97ab'},{k:'dev',t:'開發',c:'#d99400'},{k:'test',t:'驗證',c:'#2f6fd0'},{k:'ready',t:'待上線',c:'#7b61d9'},{k:'roll',t:'上線推廣',c:'#1497a8'},{k:'done',t:'結案',c:'#36b37e'},{k:'cancel',t:'取消',c:'#b0563f'}];
+const crSt=k=>CR_ST.find(s=>s.k===k)||CR_ST[0], CR_END=['done','cancel'];
+const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'};
+const CR_MOD={main:'主程式',ctrl:'Ctrl',judger:'Judger',tool:'離線工具'}, CR_BEN={ok:'過檢率',uk:'漏檢率',other:'其他'}, CR_RES={pass:'通過',cond:'條件通過',fail:'不通過'};
+function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,over:false,q:'',st:''}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
+const crList=()=>live('changes').sort((a,b)=>(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
+/** 編號＝CR-年月日-流水號（例：CR-261214-03）；已刪除的也算，號碼不重複使用 */
+function crNewNo(d){ const s=(d||todayStr()).replace(/-/g,'').slice(2), pre=`CR-${s}-`;
+  const n=Math.max(0,...DB.changes.map(x=>String(x.no||'')).filter(x=>x.startsWith(pre)).map(x=>+x.slice(pre.length)||0));
+  return pre+pad(n+1); }
+const crPlatLabel=x=>[x.plat==='all1'?'畫檢1.0共用':x.plat?(platName(x.plat)||'(已刪除的版本)'):'',CR_MOD[x.mod]||''].filter(Boolean).join(' · ');
+const crEnt=o=>Object.entries(o||{}).filter(([,v])=>isObj(v)&&!v.deleted).map(([id,v])=>({id,...v})).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.at||'').localeCompare(String(a.at||'')));
+const crLogs=x=>crEnt(x.log), crVfs=x=>crEnt(x.vf);
+const crVfLatest=(x,lid)=>crVfs(x).find(v=>v.line===lid);
+const crLines=x=>(x.lines||[]).filter(id=>{ const l=byId('lines',id); return l&&!l.deleted; });
+const crOver=x=>!!x.due&&x.due<todayStr()&&!CR_END.includes(x.st);
+/** 完成度（規格 §4-1）：排定驗證線裡，最新一筆驗證結果是「通過」的線數 ÷ 排定線數（條件通過不算） */
+function crProg(x){
+  if(x.noLine) return {txt:'不需上線驗證',pct:null};
+  const ls=crLines(x); if(!ls.length) return {txt:'未排驗證線',pct:null};
+  const ok=ls.filter(id=>(crVfLatest(x,id)||{}).res==='pass').length;
+  return {txt:`${ok} / ${ls.length} 線通過`,pct:ok/ls.length*100};
+}
+/** 效益達標（§4-4）：取最新結果為通過／條件通過且有數據的線，前後各取平均；降低型＝前−後 ≥ 目標，上限型＝後 ≤ 目標；「其他」由人工判定 */
+function crBen(x){
+  const b=x.ben||{}; if(!b.k) return null;
+  if(b.k==='other') return x.benMet==='y'?{ok:true,txt:'人工判定：已達標'}:x.benMet==='n'?{ok:false,txt:'人工判定：未達標'}:{ok:null,txt:'尚未判定'};
+  const num=v=>v!==''&&v!=null&&isFinite(+v), k=b.k;
+  const vs=crLines(x).map(id=>crVfLatest(x,id)).filter(v=>v&&(v.res==='pass'||v.res==='cond')&&num(v[k+'0'])&&num(v[k+'1']));
+  if(!vs.length) return {ok:null,txt:'尚無驗證數據'};
+  const avg=a=>a.reduce((s,y)=>s+ +y,0)/a.length, b0=avg(vs.map(v=>v[k+'0'])), b1=avg(vs.map(v=>v[k+'1'])), d=b0-b1, f=n=>+n.toFixed(3);
+  const ok=num(b.v)?(b.m==='le'?b1<=+b.v:d>=+b.v):null;
+  return {ok,txt:`${CR_BEN[k]} ${f(b0)}% → ${f(b1)}%（${d>=0?'−':'+'}${f(Math.abs(d))} 個百分點${b0?`，相對 ${d>=0?'−':'+'}${Math.round(Math.abs(d)/b0*100)}%`:''}）`};
+}
+const crHandle=x=>`<button class="x dg-h" data-c="changes" data-id="${x.id}" data-g="cr" title="按住拖拉調整順序（選到後也可用鍵盤 ↑ ↓）" onpointerdown="rowDragStart(event,this)" onkeydown="if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();crMove('${x.id}',event.key==='ArrowUp'?-1:1)}">⠿</button>`;
+function crRows(){
+  const u=crUI(), me=(USER.name||'').trim(), q=u.q.trim().toLowerCase();
+  return crList().filter(x=>{
+    if(u.st){ if(crSt(x.st).k!==u.st) return false; }
+    else if(u.scope==='open'&&CR_END.includes(x.st)) return false;
+    else if(u.scope==='end'&&!CR_END.includes(x.st)) return false;
+    if(u.prio&&x.prio!==u.prio) return false;
+    if(u.plat&&(u.plat.startsWith('m:')?x.mod!==u.plat.slice(2):x.plat!==u.plat)) return false;
+    if(u.mine&&!(me&&String(x.owner||'').includes(me))) return false;
+    if(u.over&&!crOver(x)) return false;
+    if(q&&![x.no,x.title,x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
+    return true; });
+}
+function crBody(rows){
+  const u=crUI(), pos={}; crList().forEach((x,k)=>pos[x.id]=k+1);
+  if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按右上角「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
+  const due=x=>x.st==='done'&&x.fin?`結案 ${md(x.fin)}`:x.st==='cancel'?'已取消':x.due?(crOver(x)?dueTag(x.due):'預計 '+md(x.due)):'';
+  const benH=x=>{ const r=crBen(x), t=(x.ben||{}).t; return r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}" title="${esc(r.txt)}">${r.ok?'✓ 效益達標':'效益未達標'}</div>`:t?`<div class="cr-ben no" title="效益指標">${esc(t)}</div>`:''; };
+  if(u.view==='xl') return `<div class="cr-xl-wrap"><table class="cr-xl"><thead><tr><th></th><th>Item</th><th>Priority</th><th>需求者</th><th>Follow item</th><th>版本</th><th>Reason</th><th>Action</th><th>Line</th><th>Status</th><th>Owner</th><th>效益指標</th><th>Due</th><th>Finish</th><th>Remark</th></tr></thead><tbody>${rows.map(x=>{
+      const s=crSt(x.st), lg=crLogs(x)[0], r=crBen(x), ln=[x.lnTxt,...crLines(x).map(id=>{ const l=byId('lines',id); return l.site+' '+lineLabel(l); })].filter(Boolean).join('\n');
+      return `<tr data-id="${x.id}"><td>${crHandle(x)}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px">${esc(x.no||'')}</div></td><td class="p${x.prio||''}">${CR_PRIO[x.prio]||''}</td><td>${esc(x.req||'')}</td>
+        <td class="w1"><b>${esc(x.title||'')}</b>${x.type?` <span class="cr-ty ${x.type}">${CR_TYPE[x.type]}</span>`:''}</td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}</td>
+        <td class="w2 pre">${esc(x.reason||'')}</td><td class="w2 pre">${esc(x.action||'')}</td><td class="pre">${esc(ln)}</td>
+        <td class="w1"><span class="cr-st" style="--c:${s.c}">${s.t}</span>${lg?`<div class="pre" style="margin-top:3px">${md(lg.d)} ${esc(lg.t)}</div>`:''}</td><td>${esc(x.owner||'')}</td>
+        <td class="pre">${esc((x.ben||{}).t||'')}${r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}">${r.ok?'✓ 達標':'未達標'}</div>`:''}</td><td>${crOver(x)?dueTag(x.due):md(x.due)}</td><td>${md(x.fin)}</td><td class="w1 pre">${esc(x.remark||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="cr-list">${rows.map(x=>{ const s=crSt(x.st), p=crProg(x), lg=crLogs(x)[0];
+    return `<div class="cr-row dg-row" data-id="${x.id}" style="--c:${s.c}">${crHandle(x)}
+      <div class="no"><b>#${pos[x.id]}</b>${esc(x.no||'')}</div>
+      <div class="main"><div class="tt">${x.prio?`<span class="cr-pr ${x.prio}">${CR_PRIO[x.prio]}</span>`:''}${x.type?`<span class="cr-ty ${x.type}">${CR_TYPE[x.type]}</span>`:''}<span>${esc(x.title||'(未命名)')}</span></div>
+        <div class="rs">${esc([crPlatLabel(x),x.reason].filter(Boolean).join(' · '))}</div>${lg?`<div class="lg"><em>${md(lg.d)}</em>${esc(lg.t)}</div>`:''}</div>
+      <div class="who"><span>負責 <b>${esc(x.owner||'—')}</b></span>${x.req?`<span>需求 ${esc(x.req)}</span>`:''}</div>
+      <div class="pgc"><div class="pg">${p.txt}</div>${p.pct!=null?`<div class="cr-pbar"><i style="width:${p.pct}%"></i></div>`:''}${benH(x)}</div>
+      <div class="du"><span class="cr-st">${s.t}</span><div>${due(x)}</div></div></div>`; }).join('')}</div>`;
+}
+function renderChanges(bodyOnly){
+  const pg=$('#pg-changes'); if(!pg) return; const u=crUI(), rows=crRows();
+  if(bodyOnly&&$('#cr-body',pg)){ $('#cr-body',pg).innerHTML=crBody(rows); $('#cr-n',pg).textContent=rows.length+' 項'; return; }
+  const all=crList(), cnt={}; CR_ST.forEach(s=>cnt[s.k]=0); all.forEach(x=>cnt[crSt(x.st).k]++);
+  const open=all.filter(x=>!CR_END.includes(x.st)), over=open.filter(crOver), mon=todayStr().slice(0,7), doneM=all.filter(x=>x.st==='done'&&String(x.fin||'').startsWith(mon)).length;
+  const usedP=[...new Set(all.map(x=>x.plat).filter(p=>p&&p!=='all1'))], usedM=[...new Set(all.map(x=>x.mod).filter(m=>CR_MOD[m]))];
+  pg.innerHTML=`<div class="card"><div class="cr-top"><div class="sec-t">🔧 變更管制 <small class="muted" style="font-weight:600;font-size:11px">功能修改＆測試驗證追蹤</small></div>
+      <div class="cr-kpi"><div>進行中<b>${open.length}</b></div><div class="${over.length?'red':''}">逾期<b>${over.length}</b></div><div>本月結案<b>${doneM}</b></div></div>
+      <button class="btn pri" data-a="new">＋ 新增項目</button></div>
+    ${all.length?`<div class="cr-sbar">${CR_ST.map(s=>cnt[s.k]?`<i style="background:${s.c};flex:${cnt[s.k]}" title="${s.t} ${cnt[s.k]}"></i>`:'').join('')}</div>`:''}
+    <div class="cr-sleg">${CR_ST.map(s=>`<span class="${u.st===s.k?'on':''}" data-st="${s.k}" title="只看「${s.t}」（再點一次取消）"><i style="background:${s.c}"></i>${s.t} ${cnt[s.k]}</span>`).join('')}</div></div>
+  <div class="cr-bar"><span class="seg">${[['open','進行中'],['end','已結束'],['all','全部']].map(([k,t])=>`<button data-scope="${k}" class="${!u.st&&u.scope===k?'on':''}">${t}</button>`).join('')}</span>
+    <select class="in" data-f="prio"><option value="">全部 Priority</option>${Object.entries(CR_PRIO).map(([k,t])=>`<option value="${k}" ${u.prio===k?'selected':''}>${t}</option>`).join('')}</select>
+    <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
+    <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.over?'on':''}" data-tg="over">逾期</button>
+    <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
+    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span></span></div>
+  <div class="cr-hint">按住 ⠿ 上下拖拉調整順序（大家看到的順序相同）；點項目開啟編輯</div>
+  <div id="cr-body">${crBody(rows)}</div>`;
+  crFixDupNo();
+}
+/** 兩人離線時同一天新增，可能拿到同一個編號：較晚建立的那筆由建立者的電腦自動改號，並寫進度紀錄（§7） */
+let CR_FIXING=false;
+function crFixDupNo(){
+  if(CR_FIXING) return; const seen={}, dup=[];
+  crList().slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))).forEach(x=>{ if(!x.no) return; if(seen[x.no]) dup.push(x); else seen[x.no]=1; });
+  const mine=dup.filter(x=>x.createdBy&&x.createdBy===USER.name); if(!mine.length) return;
+  CR_FIXING=true; setTimeout(()=>{ mine.forEach(x=>{ const n=clone(byId('changes',x.id)), old=n.no; n.no=crNewNo(String(n.createdAt||'').slice(0,10)||todayStr()); n.log=n.log||{}; n.log[uid('g')]={d:todayStr(),at:new Date().toISOString(),by:USER.name,t:`編號與其他項目重複，自動由 ${old} 改為 ${n.no}`}; commit('changes',n,`變更管制：${old} 編號重複，改為 ${n.no}`); }); CR_FIXING=false; },0);
+}
+function onChangesClick(e){
+  const t=e.target, u=crUI();
+  if(t.closest('.dg-h')||Date.now()-DRAG_END<300) return;
+  const b=t.closest('[data-a],[data-st],[data-scope],[data-tg],[data-view]');
+  if(b){ const d=b.dataset;
+    if(d.a==='new'){ newCR(); return; }
+    if(d.st) u.st=u.st===d.st?'':d.st;
+    if(d.scope){ u.scope=d.scope; u.st=''; }
+    if(d.tg) u[d.tg]=!u[d.tg];
+    if(d.view){ u.view=d.view; $('#main').classList.toggle('wide',u.view==='xl'); }
+    saveUI(); renderChanges(); return; }
+  const r=t.closest('[data-id]'); if(r) openCR(r.dataset.id);
+}
+function onChangesInput(e){ const el=e.target.closest('[data-f]'); if(!el) return; const u=crUI(); if(u[el.dataset.f]===el.value) return; u[el.dataset.f]=el.value; saveUI(); renderChanges(el.dataset.f==='q'); }
+/** 拖拉放開：ids＝畫面上看得到的項目新順序，moved＝被拖的那一筆 */
+function crReorder(ids,moved){
+  if(crList().some(x=>typeof x.ord!=='number')) crRenorm(crList().map(x=>x.id));
+  const i=ids.indexOf(moved), pv=i>0?byId('changes',ids[i-1]):null, nx=i<ids.length-1?byId('changes',ids[i+1]):null, me=byId('changes',moved); if(!me) return;
+  if(pv&&nx&&!(nx.ord-pv.ord>1e-6)){ const all=crList().map(x=>x.id).filter(id=>id!==moved); all.splice(all.indexOf(pv.id)+1,0,moved); crRenorm(all); return; }
+  const n=clone(me); n.ord=pv&&nx?(pv.ord+nx.ord)/2:pv?pv.ord+1:nx?nx.ord-1:1;
+  commitQuiet('changes',n);   // 排序不算修改內容：不改最後更新者、不寫最新動態
+}
+function crRenorm(ids){ ids.forEach((id,k)=>{ const x=byId('changes',id); if(x&&x.ord!==k+1){ const n=clone(x); n.ord=k+1; commitQuiet('changes',n); } }); }
+function crMove(id,dir){
+  const ids=$$('#pg-changes .dg-h').map(h=>h.dataset.id), i=ids.indexOf(id), j=i+dir;
+  if(i<0||j<0||j>=ids.length) return; [ids[i],ids[j]]=[ids[j],ids[i]]; crReorder(ids,id);
+  setTimeout(()=>{ const h=$(`#pg-changes .dg-h[data-id="${id}"]`); if(h) h.focus(); },0);
+}
+// ── 編輯抽屜 ──
+let CE=null;
+const ceGet=k=>k.split('.').reduce((o,p)=>o==null?undefined:o[p],CE.w);
+function ceSet(k,v){ const ks=k.split('.'); let o=CE.w; for(let i=0;i<ks.length-1;i++){ if(!isObj(o[ks[i]])) o[ks[i]]={}; o=o[ks[i]]; }
+  const l=ks[ks.length-1]; if(v===''||v==null||v===false) delete o[l]; else o[l]=v;
+  if(ks.length>1&&isObj(CE.w[ks[0]])&&!Object.keys(CE.w[ks[0]]).length&&!isObj(CE.orig[ks[0]])) delete CE.w[ks[0]]; }
+function newCR(){ const x={id:uid('c'),title:'',prio:'N',type:'feat',st:'new',req:USER.name||'',lines:[],log:{},vf:{}}; CE={orig:clone(x),w:x,isNew:true}; crOpenDw(); setTimeout(()=>{ const i=$('#crdw [data-k="title"]'); if(i) i.focus(); },50); }
+function openCR(id){ const x=byId('changes',id); if(!x) return; CE={orig:clone(x),w:clone(x),isNew:false}; crOpenDw(); }
+function crOpenDw(){ $('#crdw').classList.add('on'); $('#cr-ov').classList.add('on'); renderCR(); }
+async function closeCR(force){
+  if(!CE) return; if(!force&&!eq(CE.orig,CE.w)&&!(await confirmBox('有尚未儲存的修改，確定要放棄嗎？','放棄修改'))) return;
+  CE=null; $('#crdw').classList.remove('on'); $('#cr-ov').classList.remove('on');
+}
+function renderCR(){
+  if(!CE) return; const w=CE.w, o=CE.orig, dw=$('#crdw'), body=$('.dw-b',dw), sc=body?body.scrollTop:0, adm=isAdmin(), cur=byId('changes',w.id);
+  const reopenLock=!adm&&!CE.isNew&&CR_END.includes(o.st);
+  const v=k=>esc(ceGet(k)??'');
+  const inp=(lb,k,ph,type,cls)=>`<div class="f ${cls||''}"><label>${lb}</label><input class="in" ${type?`type="${type}"`:''} data-k="${k}" value="${v(k)}" placeholder="${esc(ph||'')}"></div>`;
+  const ta=(lb,k,ph,rows)=>`<div class="f"><label>${lb}</label><textarea class="in" rows="${rows||3}" data-k="${k}" placeholder="${esc(ph||'')}">${v(k)}</textarea></div>`;
+  const sel=(lb,k,opts)=>`<div class="f"><label>${lb}</label><select class="in" data-k="${k}">${opts.map(([val,t])=>`<option value="${esc(val)}" ${String(ceGet(k)??'')===val?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  const plats=[['','(未指定)'],['all1','畫檢1.0共用'],...liveSorted('plats').map(p=>[p.id,platShort(p)])]; if(w.plat&&!plats.some(p=>p[0]===w.plat)) plats.push([w.plat,'(已刪除的版本)']);
+  const b=w.ben||{}, br=crBen(w), p=crProg(w), ls=crLines(w), logs=crLogs(w), vfs=crVfs(w);
+  const bySite={}; liveLines().forEach(l=>(bySite[l.site]=bySite[l.site]||[]).push(l));
+  const sites=Object.keys(bySite).sort(siteCmp);
+  const pick=sites.map(s=>`<div class="sg">${esc(s)}</div>${bySite[s].sort((a,c)=>lineLabel(a).localeCompare(lineLabel(c))).map(l=>`<label><input type="checkbox" data-ln="${l.id}" ${(w.lines||[]).includes(l.id)?'checked':''}>${esc(lineLabel(l))}</label>`).join('')}`).join('');
+  const lnName=id=>{ const l=byId('lines',id); return l?`${l.site} ${lineLabel(l)}`:'(已刪除的產線)'; };
+  const pair=(a,c)=>a||c?`${esc(a||'—')} → ${esc(c||'—')}`:'';
+  dw.innerHTML=`
+  <div class="dw-h"><div><div class="t1">${CE.isNew?'新增變更項目':esc((w.no||'')+' · '+(w.title||'(未命名)'))}</div>
+    <div class="t2">${CE.isNew?'儲存後自動編號（CR-年月日-流水號）':`${w.createdBy?`${esc(w.createdBy)} 建立 · `:''}最後更新 ${relTime(cur&&cur.updatedAt)} · ${esc((cur&&cur.updatedBy)||'')}`}</div></div>
+    <button class="x" data-act="close" aria-label="關閉">✕</button></div>
+  <div class="dw-b">
+    ${!CE.isNew&&cur&&cur.updatedAt!==o.updatedAt?`<div class="notice">⚠ ${esc(cur.updatedBy||'其他同仁')} 剛更新了這個項目；儲存時只會套用你改動的欄位，其他人的修改會保留。</div>`:''}
+    <div class="ds"><h4>狀態 <small>${adm?'點選切換；儲存時自動寫一筆進度紀錄':'點選切換；結案、取消限管理員'}</small></h4>
+      <div class="cr-sts">${CR_ST.map(s=>{ const dis=s.k!==w.st&&(reopenLock||(!adm&&CR_END.includes(s.k))); return `<button style="--c:${s.c}" class="${w.st===s.k?'on':''}" data-stv="${s.k}" ${dis?`disabled title="${reopenLock?'已結束的項目只有管理員可以重新開啟':'結案／取消限管理員'}"`:''}>${s.t}</button>`; }).join('')}</div>
+      ${w.st==='cancel'&&w.cancelWhy?`<div class="muted" style="font-size:11px;margin-top:6px">取消原因：${esc(w.cancelWhy)}</div>`:''}</div>
+    <div class="ds"><h4>基本資料</h4>
+      ${inp('項目名稱（Follow item）＊','title','例：新增某檢測功能')}
+      <div class="fg c3" style="margin-top:8px">${sel('Priority','prio',Object.entries(CR_PRIO))}${sel('類別','type',[['','(未指定)'],...Object.entries(CR_TYPE)])}${inp('需求者','req','')}
+        ${sel('版本','plat',plats)}${sel('模組','mod',[['','(未指定)'],...Object.entries(CR_MOD)])}${inp('負責人（Owner）','owner','')}
+        ${inp('原版本號','fromVer','例：2.0.3')}${inp('新版本號','toVer','例：2.0.4')}<div></div>
+        ${inp('預計完成（Due）','due','','date')}${inp('實際完成（Finish）','fin','','date')}</div></div>
+    <div class="ds"><h4>原因與對策</h4>${ta('Reason（為什麼要改）','reason','例：現行做法造成過檢偏高')}<div style="height:8px"></div>${ta('Action（怎麼改）','action','例：調整演算法流程')}</div>
+    <div class="ds"><h4>效益 <small>${br?esc(br.txt):''}</small>${br&&br.ok!=null?`<span class="r cr-ben ${br.ok?'ok':'no'}">${br.ok?'✓ 達標':'未達標'}</span>`:''}</h4>
+      ${inp('效益指標（說明）','ben.t','例：過檢率降 2 個百分點')}
+      <div class="fg c3" style="margin-top:8px">${sel('用哪個指標判斷達標','ben.k',[['','(不判斷)'],...Object.entries(CR_BEN)])}
+        ${b.k==='ok'||b.k==='uk'?sel('判斷方式','ben.m',[['down','降低至少（百分點）'],['le','降到不超過（%）']])+inp('目標值','ben.v','例：2','number'):b.k==='other'?sel('人工判定','benMet',[['','未判定'],['y','已達標'],['n','未達標']]):''}</div>
+      ${b.k==='ok'||b.k==='uk'?`<div class="muted" style="font-size:11px;margin-top:6px">用驗證線最新一筆「通過／條件通過」的${CR_BEN[b.k]}（前 → 後）平均計算</div>`:''}</div>
+    <div class="ds"><h4>進度紀錄 <small>最新的在上面；按 Enter 新增</small></h4>
+      ${logs.length?logs.map(g=>`<div class="cr-lg"><span class="d">${esc(g.d||'')}</span><span class="t">${esc(g.t||'')}<small>${esc(g.by||'')}</small></span><button class="x" data-dellog="${g.id}" title="刪除這筆">✕</button></div>`).join(''):'<div class="empty">還沒有紀錄</div>'}
+      <div class="cr-add"><input class="in" type="date" id="cr-ld" value="${todayStr()}"><input class="in" id="cr-lt" placeholder="例：已完成修改，排定下週上線驗證" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();crAddLog()}"><button class="btn sm" data-addlog="1">新增</button></div></div>
+    <div class="ds"><h4>驗證線 <small>${esc(p.txt)}</small><label class="r" style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" data-k="noLine" ${w.noLine?'checked':''}>不需上線驗證</label></h4>
+      ${inp('Line（文字說明，選填）','lnTxt','例：某廠某線')}
+      ${w.noLine?'':`<div class="cr-lk">${pick||'<div class="empty">還沒有產線資料</div>'}</div>
+      <h4 style="margin-top:12px">驗證紀錄 <small>每條線以最新一筆結果計算完成度</small></h4>
+      ${vfs.length?`<table class="cr-vf"><thead><tr><th>日期</th><th>產線</th><th>Model／片數</th><th>過檢 前→後</th><th>漏檢 前→後</th><th>結果</th><th></th></tr></thead><tbody>${vfs.map(f=>`<tr><td>${esc(f.d||'')}</td><td>${esc(lnName(f.line))}</td><td>${esc([f.model,f.n?f.n+' 片':''].filter(Boolean).join(' / '))}</td><td>${pair(f.ok0,f.ok1)}</td><td>${pair(f.uk0,f.uk1)}</td><td>${f.res?`<span class="cr-res ${f.res}">${CR_RES[f.res]}</span>`:''}${f.note?`<div class="muted" style="font-size:11px">${esc(f.note)}</div>`:''}</td><td><button class="x" data-delvf="${f.id}" title="刪除這筆">✕</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">還沒有驗證紀錄</div>'}
+      ${ls.length?`<div class="fg c3" style="margin-top:8px">
+        <div class="f"><label>產線</label><select class="in" id="cr-v-line">${ls.map(id=>`<option value="${id}">${esc(lnName(id))}</option>`).join('')}</select></div>
+        <div class="f"><label>日期</label><input class="in" type="date" id="cr-v-d" value="${todayStr()}"></div>
+        <div class="f"><label>結果</label><select class="in" id="cr-v-res">${Object.entries(CR_RES).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
+        <div class="f"><label>Model</label><input class="in" id="cr-v-model"></div><div class="f"><label>片數</label><input class="in" type="number" id="cr-v-n"></div><div></div>
+        <div class="f"><label>過檢率 前（%）</label><input class="in" type="number" step="any" id="cr-v-ok0"></div><div class="f"><label>過檢率 後（%）</label><input class="in" type="number" step="any" id="cr-v-ok1"></div><div></div>
+        <div class="f"><label>漏檢率 前（%）</label><input class="in" type="number" step="any" id="cr-v-uk0"></div><div class="f"><label>漏檢率 後（%）</label><input class="in" type="number" step="any" id="cr-v-uk1"></div><div></div></div>
+        <div class="cr-add" style="grid-template-columns:minmax(0,1fr) auto"><input class="in" id="cr-v-note" placeholder="備註、報告連結（選填）"><button class="btn sm" data-addvf="1">新增驗證紀錄</button></div>`:'<div class="muted" style="font-size:11px;margin-top:6px">先勾選要驗證的產線，才能新增驗證紀錄</div>'}`}</div>
+    <div class="ds"><h4>備註（Remark）</h4>${ta('','remark','',2)}</div>
+  </div>
+  <div class="dw-f">${CE.isNew?'':'<button class="btn danger" data-act="del">🗑 刪除</button>'}
+    <div class="r"><button class="btn" data-act="close">關閉</button><button class="btn pri" data-act="save">💾 儲存</button></div></div>`;
+  $('.dw-b',dw).scrollTop=sc;
+}
+function onCRInput(e){
+  if(!CE) return; const el=e.target;
+  if(el.dataset.ln&&e.type==='change'){ const a=(CE.w.lines||[]).slice(), i=a.indexOf(el.dataset.ln); if(el.checked&&i<0) a.push(el.dataset.ln); if(!el.checked&&i>=0) a.splice(i,1); CE.w.lines=a; renderCR(); return; }
+  const k=el.dataset.k; if(!k) return;
+  ceSet(k,el.type==='checkbox'?el.checked:el.value);
+  if(e.type==='change'&&(el.tagName==='SELECT'||el.type==='checkbox')) renderCR();
+}
+async function onCRClick(e){
+  if(!CE) return; const b=e.target.closest('button'); if(!b) return; const d=b.dataset, w=CE.w;
+  if(d.act==='close') return closeCR(); if(d.act==='save') return saveCR(); if(d.act==='del') return delCR();
+  if(d.stv) return crSetSt(d.stv);
+  if(d.addlog) return crAddLog();
+  if(d.dellog){ if(!(await confirmBox('刪除這筆進度紀錄？（儲存後生效）','刪除'))) return; delete w.log[d.dellog]; renderCR(); return; }
+  if(d.delvf){ if(!(await confirmBox('刪除這筆驗證紀錄？（儲存後生效）','刪除'))) return; delete w.vf[d.delvf]; renderCR(); return; }
+  if(d.addvf){ const g=id=>($('#cr-v-'+id)||{}).value||'', f={line:g('line'),d:g('d')||todayStr(),res:g('res'),at:new Date().toISOString(),by:USER.name||'未具名'};
+    ['model','n','ok0','ok1','uk0','uk1','note'].forEach(k=>{ const v=g(k).trim(); if(v) f[k]=v; });
+    if(!f.line){ toast('請選擇產線','err'); return; }
+    w.vf=isObj(w.vf)?w.vf:{}; w.vf[uid('v')]=f; renderCR(); toast('已加入驗證紀錄，記得按「儲存」','ok'); }
+}
+function crAddLog(){
+  const t=($('#cr-lt')||{}).value||''; if(!t.trim()){ toast('請輸入進度內容','err'); return; }
+  CE.w.log=isObj(CE.w.log)?CE.w.log:{}; CE.w.log[uid('g')]={d:($('#cr-ld')||{}).value||todayStr(),at:new Date().toISOString(),by:USER.name||'未具名',t:t.trim()};
+  renderCR(); setTimeout(()=>{ const i=$('#cr-lt'); if(i) i.focus(); },0);
+}
+async function crSetSt(k){
+  const w=CE.w; if(k===w.st) return;
+  if(CR_END.includes(k)&&!isAdmin()){ toast('結案、取消限管理員','err'); return; }
+  if(k==='cancel'){ const why=await promptBox('取消這個項目','取消原因（會寫進進度紀錄）',''); if(why==null) return; if(!why.trim()){ toast('取消需要填寫原因','err'); return; } w.cancelWhy=why.trim(); }
+  else if(w.cancelWhy&&!CE.orig.cancelWhy) delete w.cancelWhy;
+  if(k==='done'&&!w.fin) w.fin=todayStr();
+  w.st=k; renderCR();
+}
+async function saveCR(){
+  const w=CE.w, o=CE.orig, adm=isAdmin();
+  if(!String(w.title||'').trim()){ toast('請填寫項目名稱','err'); return; }
+  if(!CE.isNew&&eq(o,w)){ closeCR(true); return; }
+  if(w.st!==o.st&&!adm&&(CR_END.includes(w.st)||(!CE.isNew&&CR_END.includes(o.st)))){ toast('結案、取消、重新開啟限管理員','err'); return; }
+  const cur=byId('changes',w.id);
+  if(cur&&cur.deleted&&!CE.isNew){ if(!(await confirmBox(`這個項目已被 ${cur.updatedBy||'其他同仁'} 刪除。\n要還原並套用你的修改嗎？`,'還原並儲存'))) return; }
+  const next=cur&&!CE.isNew?merge3(o,w,cur,'',[]):clone(w); if(cur&&cur.deleted) delete next.deleted;
+  const by=USER.name||'未具名', now=new Date().toISOString();
+  if(CE.isNew){ next.no=crNewNo(); next.ord=Math.max(0,...live('changes').map(x=>typeof x.ord==='number'?x.ord:0))+1; next.createdBy=by; next.createdAt=now; }
+  next.log=isObj(next.log)?next.log:{};
+  const stCh=CE.isNew||w.st!==o.st;
+  if(stCh) next.log[uid('g')]={d:todayStr(),at:now,by,s:next.st,t:CE.isNew?`建立項目（${crSt(next.st).t}）`:`狀態改為「${crSt(next.st).t}」${next.st==='cancel'&&next.cancelWhy?'：'+next.cancelWhy:''}`};
+  const nVf=Object.keys(w.vf||{}).filter(id=>!(o.vf||{})[id]).length;
+  const name=`${next.no} ${next.title}`;
+  const msg=CE.isNew?`變更管制：新增 ${name}`:`變更管制：${name}`+[w.st!==o.st?`狀態改為「${crSt(next.st).t}」`:'',nVf?`新增 ${nVf} 筆驗證紀錄`:''].filter(Boolean).map(s=>'，'+s).join('').replace(/^，/,'：')+(w.st===o.st&&!nVf?'：更新內容':'');
+  CE=null; $('#crdw').classList.remove('on'); $('#cr-ov').classList.remove('on');
+  commit('changes',next,msg);
+  toast('✅ 已儲存'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+}
+async function delCR(){
+  const o=CE.orig; if(!isAdmin()&&o.createdBy&&o.createdBy!==USER.name){ toast('只有建立者或管理員可以刪除','err'); return; }
+  if(!(await confirmBox(`刪除「${o.no} ${o.title}」？\n建議改用「取消」保留紀錄；刪除後 90 天內管理員可從雲端資料還原。`,'刪除'))) return;
+  CE=null; $('#crdw').classList.remove('on'); $('#cr-ov').classList.remove('on');
+  removeEnt('changes',o.id,`變更管制：刪除 ${o.no} ${o.title}`); toast('已刪除','ok');
+}
 let ED=null;
 function openLine(id){ const l=byId('lines',id); if(!l) return; ED={orig:clone(l),w:clone(l),isNew:false}; openDrawer(); }
 function openDrawer(){ $('#drawer').classList.add('on'); $('#dw-ov').classList.add('on'); renderDrawer(); }
@@ -2612,10 +2946,10 @@ function vrEdit(b,pid){ const p=byId('plats',pid); if(!p) return; const i=docume
   const end=save=>{ if(done) return; done=true; const v=i.value; i.remove(); if(save&&v.trim()!==(p.latest||'')) mSet('plats',pid,'latest',v); };
   i.onkeydown=e=>{ if(e.key==='Enter') end(true); else if(e.key==='Escape') end(false); };
   i.onblur=()=>end(true); b.parentNode.appendChild(i); i.focus(); i.select(); }
-/** 主檔列表拖拉排序：按住 ⠿ 上下拖，只在同一組內移動（技術能力同分類、PDCA 同階段），放開才存 */
-function rowDragStart(e,h){ if(e.button>0) return; e.preventDefault();
-  const tr=h.closest('tr'), tb=tr.parentNode, c=h.dataset.c, g=h.dataset.g;
-  const rows=()=>[...tb.querySelectorAll('.dg-h')].filter(x=>x.dataset.c===c&&x.dataset.g===g).map(x=>x.closest('tr'));
+/** 列表拖拉排序：按住 ⠿ 上下拖，只在同一組內移動（技術能力同分類、PDCA 同階段），放開才存。表格列（tr）和卡片列（.dg-row，變更管制）共用 */
+function rowDragStart(e,h){ if(e.button>0) return; e.preventDefault(); e.stopPropagation();
+  const tr=h.closest('tr,.dg-row'), tb=tr.parentNode, c=h.dataset.c, g=h.dataset.g;
+  const rows=()=>[...tb.querySelectorAll('.dg-h')].filter(x=>x.dataset.c===c&&x.dataset.g===g).map(x=>x.closest('tr,.dg-row'));
   const ids=()=>rows().map(r=>r.querySelector('.dg-h').dataset.id), before=ids().join();
   let y=e.clientY, raf=0, pid=e.pointerId; tr.classList.add('dragging'); document.body.classList.add('row-dragging');
   const place=()=>{ const rs=rows().filter(r=>r!==tr); if(!rs.length) return;
@@ -2624,8 +2958,9 @@ function rowDragStart(e,h){ if(e.button>0) return; e.preventDefault();
   const tick=()=>{ const m=60, v=y<m?-(m-y)/3:y>innerHeight-m?(y-innerHeight+m)/3:0; if(v){ scrollBy(0,v); place(); } raf=requestAnimationFrame(tick); };   // 拖到畫面上下緣自動捲動
   const move=ev=>{ if(ev.pointerId!==pid) return; y=ev.clientY; place(); };   // 監聽掛在 document：列在 DOM 裡搬動會讓 pointer capture 失效
   const up=ev=>{ if(ev.pointerId!==pid) return; cancelAnimationFrame(raf); ['pointermove','pointerup','pointercancel'].forEach((t,k)=>document.removeEventListener(t,k?up:move));
-    tr.classList.remove('dragging'); document.body.classList.remove('row-dragging'); const now=ids(); if(now.join()!==before) mReorder(c,now); };
+    tr.classList.remove('dragging'); document.body.classList.remove('row-dragging'); const now=ids(); DRAG_END=Date.now(); if(now.join()!==before) (c==='changes'?crReorder(now,h.dataset.id):mReorder(c,now)); };
   document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); raf=requestAnimationFrame(tick); }
+let DRAG_END=0;   // 剛放開拖拉時不要觸發卡片的點擊（打開編輯）
 function mReorder(c,ids){ ids.forEach((id,k)=>{ const x=byId(c,id); if(x&&x.order!==k+1){ const n=clone(x); n.order=k+1; commit(c,n,null); } }); }
 function mMove(c,id,dir){
   // 跟畫面的排列方式一致：PDCA 關卡在同一階段內移動；技術能力在同一分類內移動；產品設定在同一段別內移動（畫面是先分組）
@@ -2795,7 +3130,7 @@ function exportCSV(all){
 async function importJSON(file){
   let d; try{ d=JSON.parse(await file.text()); }catch(e){ toast('檔案不是有效的 JSON','err'); return; }
   if(!d||!d.meta||d.meta.app!=='aoi-monitor'){ toast('這不是本平台匯出的資料檔','err'); return; }
-  if(!isAdmin()&&COLLS.some(c=>c!=='lines'&&(d[c]||[]).length)){ toast('檔案裡有主檔資料（產品設定、型態…），只有管理員可以匯入','err',6000); return; }
+  if(!isAdmin()&&COLLS.some(c=>c!=='lines'&&c!=='changes'&&(d[c]||[]).length)){ toast('檔案裡有主檔資料（產品設定、型態…），只有管理員可以匯入','err',6000); return; }
   const n=COLLS.reduce((s,c)=>s+((d[c]||[]).length),0);
   if(!(await confirmBox(`匯入 ${n} 筆資料？\n相同 ID 的資料會以檔案內容為準，並同步上傳。`,'匯入'))) return;
   for(const c of COLLS) for(const x of (d[c]||[])){ const i=DB[c].findIndex(y=>y.id===x.id), prev=i>=0?DB[c][i]:undefined;
@@ -2869,6 +3204,7 @@ async function resetLocal(){
 //   與 AOI Calculator 相同：GitHub Contents API + 私有資料 repo + 個人權杖（只存本機）
 //   改良：以「每筆實體」為單位做 3-way merge，衝突自動重試 → 多人同時編輯不互相覆蓋
 // ═══════════════════════════════════════════
+let REMOTE_EXTRA={};   // 雲端文件裡這版不認得的集合（新版才有）
 let GH=loadJSON(LS.gh)||{}, GH_SHA=localStorage.getItem(LS.sha)||null, PUSH_T=null, PUSH_FIRST=0, RENDER_PENDING=false, LOCK=Promise.resolve(), LAST_PULL=0;
 let SYNC={state:'off',msg:''};
 const ghReady=()=>!!(GH&&GH.enabled&&GH.owner&&GH.repo&&GH.path&&GH.token);
@@ -2925,7 +3261,9 @@ function merge3(b,l,r,path,cf){
 function mergeRemote(remote){
   const conflicts=[];
   for(const c of COLLS){
-    if(remote&&!Array.isArray(remote[c])) continue;   // 雲端文件少了這個集合（舊版或檔案異常）→ 保留本機，不當成空的
+    if(remote&&!Array.isArray(remote[c])){   // 雲端文件少了這個集合（舊版把它洗掉、或檔案異常）→ 保留本機，不當成空的，並標成待上傳，下次上傳補回去
+      for(const x of DB[c]) if(!x.demo&&!has(DIRTY[c],x.id)) DIRTY[c][x.id]=null;
+      continue; }
     const rMap=new Map(((remote&&remote[c])||[]).map(x=>[x.id,x])), lMap=new Map(DB[c].map(x=>[x.id,x])), out=[];
     const ids=[...rMap.keys(),...[...lMap.keys()].filter(k=>!rMap.has(k))];
     for(const id of ids){
@@ -2934,13 +3272,14 @@ function mergeRemote(remote){
         if(r===undefined){ out.push(l); continue; }
         if(DIRTY[c][id]===null){ out.push(clone(r)); delete DIRTY[c][id]; continue; }   // 本機預設種子（新建）但雲端已有同 id → 以雲端為準，不讓預設值蓋掉同仁維護的主檔
         const cf=[], m=merge3(DIRTY[c][id]??undefined,l,r,'',cf);
-        if(cf.length) conflicts.push({c,id,by:r.updatedBy,name:c==='lines'?r.site+' '+lineLabel(r):(r.name||r.id),fields:cf});
+        if(cf.length) conflicts.push({c,id,by:r.updatedBy,name:c==='lines'?r.site+' '+lineLabel(r):c==='changes'?`${r.no||''} ${r.title||''}`.trim():(r.name||r.id),fields:cf});
         out.push(m); DIRTY[c][id]=clone(r);
       } else if(r!==undefined) out.push(clone(r));
       else if(!remote) out.push(l);
     }
     DB[c]=out;
   }
+  if(remote){ REMOTE_EXTRA={}; for(const k of Object.keys(remote)) if(k!=='meta'&&k!=='log'&&!COLLS.includes(k)) REMOTE_EXTRA[k]=remote[k]; }   // 新版才有的集合：這版不認得也原樣保留，上傳時寫回去
   const lm=new Map(); for(const e of (remote&&remote.log)||[]) lm.set(e.id,e); for(const e of DB.log) if(!lm.has(e.id)) lm.set(e.id,e);
   DB.log=[...lm.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0).slice(-LOG_CAP);
   if(remote&&remote.meta){ DB.meta=Object.assign({},DB.meta,{updated:remote.meta.updated,updatedBy:remote.meta.updatedBy});
@@ -2956,6 +3295,7 @@ function buildDoc(includeDemo){
   const pubDemo=x=>!x.demo||x.deleted||(x.demoGen&&x.demoGen===DB.meta.demoGen);
   for(const c of COLLS) d[c]=DB[c].filter(x=>(includeDemo||pubDemo(x))&&!(x.deleted&&new Date(x.updatedAt||0).getTime()<cut));
   d.log=DB.log.filter(e=>includeDemo||!e.demo||(e.demoGen&&e.demoGen===DB.meta.demoGen));
+  for(const k of Object.keys(REMOTE_EXTRA)) if(!(k in d)) d[k]=REMOTE_EXTRA[k];
   return d;
 }
 function setSync(state,msg){
@@ -2976,7 +3316,7 @@ function schedulePush(){ if(!ghReady()){ setSync('off'); return; } setSync('dirt
   const now=Date.now(); if(!PUSH_FIRST) PUSH_FIRST=now; clearTimeout(PUSH_T);
   PUSH_T=setTimeout(()=>{ PUSH_T=null; pushNow(); },Math.max(0,Math.min(PUSH_IDLE,PUSH_FIRST+PUSH_MAX-now))); }
 /** 同步完成後重畫畫面；使用者正在輸入時先不重畫（避免打到一半的字被洗掉），離開欄位後再補畫 */
-function syncRender(){ const a=document.activeElement; if(a&&a.closest&&a.closest('.page,#drawer')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ RENDER_PENDING=true; return; } RENDER_PENDING=false; renderAll(); }
+function syncRender(){ const a=document.activeElement; if(a&&a.closest&&a.closest('.page,#drawer,#crdw')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ RENDER_PENDING=true; return; } RENDER_PENDING=false; renderAll(); }
 function pullNow(opts){
   opts=opts||{}; if(!ghReady()){ setSync('off'); return Promise.resolve(); }
   return withLock(async()=>{
@@ -3000,6 +3340,7 @@ function pushNow(opts){
       for(let attempt=0;attempt<5;attempt++){
         setSync('sync','上傳中…');
         const {sha,doc,missing}=await ghGet();
+        if(!missing&&doc&&doc.meta&&doc.meta.schema>SCHEMA){ setSync('err','雲端資料格式比此版本新，請重新整理頁面（修改已保存在本機）'); toast('⚠ 雲端資料格式比此版本新，請重新整理頁面後再上傳','err',9000); return; }   // 舊版不覆寫新版的資料檔
         if(missing){ if(!opts.init){ setSync('ok','雲端尚無資料檔'); offerInit(); return; }
           for(const c of COLLS) for(const x of DB[c]) if(!x.demo&&!has(DIRTY[c],x.id)) DIRTY[c][x.id]=null; }
         if(!missing&&sha===GH_SHA&&!dirtyCount()&&!opts.force){ setSync('ok','已是最新'); return; }
@@ -3129,6 +3470,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.20',d:'2026-12-14',t:['新增**變更管制**分頁：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）','按住 ⠿ 上下拖拉調整項目順序，大家看到的順序相同','**結案、取消**限管理員；進度紀錄、驗證紀錄多人同時新增不會互相蓋掉']},
   {v:'4.14',d:'2026-12-14',t:['上線後 KPI 的預設目標改成：**過檢率 10%**、**漏檢率 5%**（產線沒自己設目標的會套用新預設）','拿掉**稼動率**，不用再填目標']},
   {v:'4.13',d:'2026-11-25',t:['主檔「軟體版本 × 技術能力」的**最新版本號**完整顯示，太長會自動換兩行；點一下就能修改','主檔各清單（技術能力、檢測項目、硬體管理、型態清單、PDCA 關卡）的排序改成**按住 ⠿ 拖拉**，只會在同一分類／階段裡移動；點選 ⠿ 後用鍵盤 ↑ ↓ 也可以']},
   {v:'4.12',d:'2026-11-25',t:['上線後 KPI 的**漏檢率**單位改成 **%**（原本是 ppm），預設目標 0.02%','KPI 記錄的**稼動率**欄改成填**生產 Model**，表格和匯出的 CSV 也一起改；目標稼動率照舊可以設']},
@@ -3312,7 +3654,7 @@ const GUIDES={
     {el:()=>$gd('roadmap'),t:'量產上線時程',d:'每一列是一個廠區，每個圈是一條線的量產上線日：<b style="color:#36b37e">● 已上線</b>、<b style="color:#2f6fd0">○ 計畫中</b>、<b style="color:#e0563f">○ 已過計畫日還沒上線</b>。<br>時間軸是<b>真實比例</b>，紅色虛線是今天。點圈可以打開那條線。'},
     {el:()=>$gd('ov-up'),t:'接下來 30 天 & 逾期',d:'從每條線的「下一步行動」和還沒完成的里程碑整理出來，<b>逾期的排最前面</b>。開週會可以直接看這張。<br>點標題可以和右邊的「最新動態」<b>一起收合</b>；最新動態只顯示最近 7 筆，往下捲看更早的。'},
     {el:()=>$gd('ov-feed'),t:'最新動態',d:'誰在什麼時候改了什麼，全部門共用。想知道其他廠區最近在忙什麼，看這裡。'},
-    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
+    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🔧 變更管制</b>：AOI 功能修改與測試驗證追蹤。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
     {el:()=>[$gd('userBtn'),$gd('syncBtn')],t:'你的名字與雲端同步',d:'<b>👤</b> 是你的名字，會記錄在每一筆變更上。<br>雲朵顏色：<b style="color:#1d7a52">綠</b>＝已同步、<b style="color:#8a5d00">黃</b>＝同步中 / 待上傳、<b style="color:#b8391f">紅 ⚠</b>＝失敗（修改已存在本機，會自動重試）；滑鼠停在雲朵上看詳細狀態。<br>第一次使用請按這裡貼上<b>自己的 GitHub 權杖</b>（找 Johnny 拿設定連結）。'},
     GD_END],
   matrix:[
@@ -3348,6 +3690,14 @@ const GUIDES={
     {el:()=>$gd('m-steps'),t:'PDCA 關卡',d:'8 個關卡，每條線勾選完成、填預計日。標「里程碑」的會畫在總覽時程圖上。<b>改關卡會影響所有線</b>，請謹慎。'},
     {el:()=>$gd('m-data'),t:'資料管理',d:'匯出 JSON 備份、匯出全部產線 CSV、發布 / 清除示範例。<br>就算誤刪也不用怕：GitHub 每次儲存都是一個版本，可以找回。'},
     GD_END],
+  changes:[
+    {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
+    {el:gq('#pg-changes .cr-top'),t:'數字與新增',d:'<b>進行中、逾期、本月結案</b>一眼看完。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
+    {el:gq('#pg-changes .cr-sleg'),t:'狀態分佈',d:'色條是各狀態的項目數。點一個狀態<b>只看這個狀態</b>，再點一次取消。'},
+    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>。'},
+    {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'按住 ⠿ <b>上下拖拉</b>調整項目順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。'},
+    {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
+    GD_END],
   line:[
     {el:gq('#drawer .dw-h'),t:'產線編輯面板',d:'改完按右下「<b>💾 儲存</b>」才會生效並同步。如果你在編輯時有人也改了這條線，<b>只會寫入你改的欄位</b>。<br>狀態沒變化就按左下「<b>✓ 無變動</b>」，會重設「待更新」提醒。'},
     {el:dsBy('例行更新'),t:'例行更新',d:'平常只需要這一區：<b>勾選完成的關卡</b>（自動記完成日）、<b>填預計日</b>、有卡關就勾起來。<br>「下一步」自動就是目前關卡，需要補充才寫說明。'},
@@ -3356,7 +3706,7 @@ const GUIDES={
     {el:dsBy('KPI'),t:'上線後 KPI',d:'量產後記錄過檢率、漏檢率和生產的 Model。'},
     {el:gq('#drawer .dw-f'),t:'儲存',d:'按「<b>💾 儲存</b>」寫入並同步，變更紀錄會記下你改了什麼。'}],
 };
-const GD_NAME={overview:'總覽',matrix:'能力矩陣',guide:'導入指引',master:'主檔設定',line:'產線編輯'};
+const GD_NAME={overview:'總覽',matrix:'能力矩陣',changes:'變更管制',guide:'導入指引',master:'主檔設定',line:'產線編輯'};
 function gdPage(){ return ED&&$('#drawer').classList.contains('on')?'line':UI.page; }
 function gdVis(e){ if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0; }
 function gdEls(st){ if(!st.el) return []; let x=st.el(); x=Array.isArray(x)?x:[x]; return x.filter(gdVis); }
@@ -3462,12 +3812,12 @@ const OFF_PAGES=['quick'];   // quick（快速更新）v3.6 已移除，保留�
 function showPage(pg){
   if(OFF_PAGES.includes(pg)) pg='overview';
   UI.page=pg; saveUI(); $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===pg));
-  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+pg)); $('#main').classList.toggle('wide',pg==='matrix');
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+pg)); $('#main').classList.toggle('wide',pg==='matrix'||(pg==='changes'&&crUI().view==='xl'));
   renderAll(); window.scrollTo(0,0); guideHintSoon();
 }
 function renderAll(){
   $('#userLb').textContent=USER.name||'未設定'; $('#userBtn').classList.toggle('adm',!!GH.token&&isAdmin()); $('#userBtn').title=GH.token&&isAdmin()?'使用者設定（管理員：可以修改主檔設定）':'使用者設定';
-  if(UI.page==='overview') renderOverview(); else if(UI.page==='matrix') renderMatrix(); else if(UI.page==='guide') renderGuide(); else renderMaster();
+  if(UI.page==='overview') renderOverview(); else if(UI.page==='matrix') renderMatrix(); else if(UI.page==='guide') renderGuide(); else if(UI.page==='changes') renderChanges(); else renderMaster();
   stickySoon();
   if(SYNC.state!=='sync') setSync(ghReady()?(SYNC.state==='off'?'ok':SYNC.state==='ok'&&dirtyCount()?'dirty':SYNC.state==='dirty'&&!dirtyCount()?'ok':SYNC.state):'off',SYNC.msg);
 }
@@ -3479,9 +3829,12 @@ function init(){
   $('#pg-matrix').addEventListener('click',onMatrixClick);
   const pg=$('#pg-guide'); pg.addEventListener('input',onGuideInput); pg.addEventListener('change',onGuideInput); pg.addEventListener('click',onGuideClick);
   const dw=$('#drawer'); dw.addEventListener('input',onDrawerInput); dw.addEventListener('change',onDrawerInput); dw.addEventListener('click',onDrawerClick);
+  const cw=$('#crdw'); cw.addEventListener('input',onCRInput); cw.addEventListener('change',onCRInput); cw.addEventListener('click',onCRClick);
+  $('#pg-changes').addEventListener('click',onChangesClick); $('#pg-changes').addEventListener('input',onChangesInput); $('#pg-changes').addEventListener('change',onChangesInput);
+  $('#cr-ov').onclick=()=>closeCR();
   $('#dw-ov').onclick=()=>closeDrawer(); $('#md-ov').onclick=()=>closeModal(MD_RES?false:undefined);
   $('#fileIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importJSON(f); };
-  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(ED) closeDrawer(); });
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(ED) closeDrawer(); else if(CE) closeCR(); });
   window.addEventListener('scroll',stickySoon,{passive:true}); window.addEventListener('resize',stickySoon);
   let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(UI.page==='overview'){ drawRoadmap(); ovFit(); segPtr(); } if(UI.page==='matrix') mxFit(); if(UI.page==='guide') drawGantt(guideCalc()); },120); });
   window.addEventListener('beforeunload',e=>{ if(ghReady()&&dirtyCount()){ e.preventDefault(); e.returnValue=''; } });

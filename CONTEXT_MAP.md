@@ -10,3 +10,4 @@
 - 主檔排序／版本號（v4.13）：清單用 ⠿ 拖拉排序（`rowDragStart`／`mReorder`，只在同分類／同階段內），最新版本號點一下才編輯（`vrEdit`），見 `notes/2026-11-25_FD-主檔版本號顯示與拖拉排序.md`
 - 蘇州線體（2026-12-11）：雲端 SZ 線體 5 → 223 條，主檔加 NB·PBI、DT·PBI 產品與 3 種相機；13 條待蘇州確認，見 `notes/2026-12-11_FD-蘇州線體匯入.md`
 - 推上線：權杖存 Mac 鑰匙圈，`GIT_ASKPASS=~/.config/fd-aoi-monitor/askpass.sh git -c credential.helper= push`（腳本不在 repo）
+- 變更管制表（規格草稿，未實作）：AOI 功能修改 → 產線驗證，新集合 `changes`、SCHEMA 6、編號 CR-YYMMDD-NN、結案／取消限管理員、預定 v4.20～v4.22；欄位對齊部門 Control Table（內容未匯入）；介面草稿 `mockups/變更管制_介面草稿.html`；其餘待 Johnny 確認，見 `notes/2026-12-12_FD-變更管制表規格草稿.md`

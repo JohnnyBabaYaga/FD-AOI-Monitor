@@ -451,7 +451,7 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .fab-menu.on{display:block;}
 .fab-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font-size:13px;cursor:pointer;white-space:nowrap;}
 .fab-menu button:hover{background:var(--surf2);color:var(--accent-deep);}
-@media (max-width:760px){ .fab-menu .fab-ver{display:block;} #fab-wrap{right:14px;bottom:14px;} #about-fab{width:40px;height:40px;font-size:17px;} #gd-hint{right:12px;left:12px;width:auto;bottom:68px;} }
+@media (max-width:760px){ .fab-menu .fab-ver:not(:empty){display:block;} #fab-wrap{right:14px;bottom:14px;} #about-fab{width:40px;height:40px;font-size:17px;} #gd-hint{right:12px;left:12px;width:auto;bottom:68px;} }
 @media print{ #fab-wrap,#gd-hint,.gi{display:none!important;} }
 /* ── Guide（導入指引：沿用 AOI Calculator v4 的結論優先版面）── */
 .gd{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start;}
@@ -1053,7 +1053,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
       <button data-pg="overview" class="on"><i>📊 </i>總覽</button>
       <button data-pg="matrix"><i>▦ </i><span class="nl">能力矩陣</span><span class="ns">矩陣</span></button>
       <button data-pg="changes"><i>🔧 </i><span class="nl">變更管制</span><span class="ns">變更</span></button>
-      <button data-pg="guide"><i>🧭 </i><span class="nl">導入指引</span><span class="ns">指引</span></button>
       <button data-pg="master"><i>⚙ </i><span class="nl">主檔設定</span><span class="ns">主檔</span></button>
     </nav>
   </div>
@@ -1078,8 +1077,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 <div id="md-ov"></div>
 <div id="modal" role="dialog"></div>
 <div id="toast"></div>
-<div id="fab-wrap"><button id="about-fab" title="導覽／關於本平台" onclick="fabToggle(event)">i</button>
-  <div class="fab-menu" id="help-menu"><button onclick="guideStart()">📖 導覽這一頁</button><button onclick="fabClose();openAbout()">ℹ️ 關於本平台</button><button class="fab-ver" id="fab-ver"></button></div></div>
+<div id="fab-wrap"><button id="about-fab" title="導覽／導入指引／關於本平台" onclick="fabToggle(event)">i</button>
+  <div class="fab-menu" id="help-menu"><button onclick="guideStart()">📖 導覽這一頁</button><button onclick="fabClose();showPage('guide')">🧭 導入指引</button><button onclick="fabClose();openAbout()">ℹ️ 關於本平台</button><button class="fab-ver" id="fab-ver"></button></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
 <script>
@@ -1087,7 +1086,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.21', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.22', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -3466,6 +3465,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定']},
   {v:'4.21',d:'2026-12-14',t:['**變更管制**的頁首改成跟總覽同一種樣式，往下捲時固定在上方','「需要注意」出現**逾期**時點一下就只看逾期的項目','「＋ 新增項目」移到篩選列右邊']},
   {v:'4.20',d:'2026-12-14',t:['新增**變更管制**分頁：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）','按住 ⠿ 上下拖拉調整項目順序，大家看到的順序相同','**結案、取消**限管理員；進度紀錄、驗證紀錄多人同時新增不會互相蓋掉']},
   {v:'4.14',d:'2026-12-14',t:['上線後 KPI 的預設目標改成：**過檢率 10%**、**漏檢率 5%**（產線沒自己設目標的會套用新預設）','拿掉**稼動率**，不用再填目標']},
@@ -3651,7 +3651,7 @@ const GUIDES={
     {el:()=>$gd('roadmap'),t:'量產上線時程',d:'每一列是一個廠區，每個圈是一條線的量產上線日：<b style="color:#36b37e">● 已上線</b>、<b style="color:#2f6fd0">○ 計畫中</b>、<b style="color:#e0563f">○ 已過計畫日還沒上線</b>。<br>時間軸是<b>真實比例</b>，紅色虛線是今天。點圈可以打開那條線。'},
     {el:()=>$gd('ov-up'),t:'接下來 30 天 & 逾期',d:'從每條線的「下一步行動」和還沒完成的里程碑整理出來，<b>逾期的排最前面</b>。開週會可以直接看這張。<br>點標題可以和右邊的「最新動態」<b>一起收合</b>；最新動態只顯示最近 7 筆，往下捲看更早的。'},
     {el:()=>$gd('ov-feed'),t:'最新動態',d:'誰在什麼時候改了什麼，全部門共用。想知道其他廠區最近在忙什麼，看這裡。'},
-    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🔧 變更管制</b>：AOI 功能修改與測試驗證追蹤。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
+    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🔧 變更管制</b>：AOI 功能修改與測試驗證追蹤。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估，從右下角的 <b>i</b> 打開。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
     {el:()=>[$gd('userBtn'),$gd('syncBtn')],t:'你的名字與雲端同步',d:'<b>👤</b> 是你的名字，會記錄在每一筆變更上。<br>雲朵顏色：<b style="color:#1d7a52">綠</b>＝已同步、<b style="color:#8a5d00">黃</b>＝同步中 / 待上傳、<b style="color:#b8391f">紅 ⚠</b>＝失敗（修改已存在本機，會自動重試）；滑鼠停在雲朵上看詳細狀態。<br>第一次使用請按這裡貼上<b>自己的 GitHub 權杖</b>（找 Johnny 拿設定連結）。'},
     GD_END],
   matrix:[
@@ -3660,7 +3660,7 @@ const GUIDES={
     {el:()=>$gd('mx-edit'),t:'✎ 快速編輯',d:'打開後<b>直接點技術能力格子</b>切換（未使用 → 有，未開啟 → 已開啟），每點一下都會記錄並同步。<br>灰色斜線格是這條線的版本還沒釋出的功能，不能開啟。檢測項目是自動推算的，不用點。'},
     {el:gq('.mleg'),t:'符號怎麼看',d:'<b>檢測項目（自動推算）</b>：<b style="color:#36b37e">●</b> 已具備　<b style="color:#d99400">◐</b> 開發中　<b style="color:#e0563f">✕</b> 缺口（含版本有但沒開）　<b style="color:#1e8f5e">◦</b> 不需檢　<b style="color:#8a6fd1">?</b> 未設定對應技術　· 不需<br><b>技術能力</b>：<b style="color:#36b37e">●</b> 已開啟　<b style="color:#2f6fd0">○</b> 有，未開啟　灰色斜線＝此版本未釋出<br><b>淡藍底</b>＝產品需求項目。PDCA 四個小方塊：實心＝做完的階段，外框＝目前階段。<br>'+GD_HINT},
     {el:gq('tr.ln'),t:'每一列是一條線',d:'線別下方是<b>型態 · 相機</b>。點這一列打開編輯面板。<br>軟體版本<b style="color:#d99400">黃字</b>＝不在產品的建議版本內；更新時間<b style="color:#d99400">黃字</b>＝超過 14 天沒更新。'},
-    {el:()=>$gd('mx-add'),t:'新增產線',d:'填廠區、產品、線別就能建立，其他欄位之後慢慢補。<br>新產品要先到「⚙ 主檔設定」建檔；要先評估能力和時程，用「🧭 導入指引」再按「依此建立產線」。'},
+    {el:()=>$gd('mx-add'),t:'新增產線',d:'填廠區、產品、線別就能建立，其他欄位之後慢慢補。<br>新產品要先到「⚙ 主檔設定」建檔；要先評估能力和時程，從右下角 <b>i</b> →「🧭 導入指引」評估完再按「依此建立產線」。'},
     GD_END],
   guide:[
     {el:null,t:'導入指引：這頁在做什麼？',d:'新產品或新產線要導入畫檢 AOI 前，先在這裡評估：<b>部門有沒有這個能力、可以參考哪條線、時程夠不夠</b>。<br>不需要先懂所有細節——<b>依序回答三個問題</b>，評估結論即時更新。'},
@@ -3804,7 +3804,7 @@ function initTour(){
 // 導覽 / 初始化
 // ═══════════════════════════════════════════
 /** 暫時停用的分頁（反灰、不能點；要開放時從這裡移除，並拿掉 nav 按鈕上的 disabled） */
-const OFF_PAGES=['quick'];   // quick（快速更新）v3.6 已移除，保留在這裡讓舊的 UI.page 自動導回總覽；導入指引 v3.7 重新開放
+const OFF_PAGES=['quick'];   // quick（快速更新）v3.6 已移除，保留在這裡讓舊的 UI.page 自動導回總覽；導入指引 v3.7 重新開放，v4.22 起不在分頁列，從右下角 i 打開
 function showPage(pg){
   if(OFF_PAGES.includes(pg)) pg='overview';
   UI.page=pg; saveUI(); $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===pg));

@@ -341,10 +341,9 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-row .pg{font-size:11px;color:var(--sub);}
 .cr-row .du{text-align:right;font-size:11px;color:var(--sub);line-height:1.6;}
 .cr-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c,#8a97ab);white-space:nowrap;}
-.cr-pr{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;line-height:16px;}
-.cr-pr.S{background:#e0563f;} .cr-pr.N{background:#36b37e;} .cr-pr.L{background:#2f6fd0;}
+.cr-pr{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border:1px solid transparent;border-radius:5px;color:var(--sub);line-height:16px;}   /* 顏色只留給狀態和「要注意」：只有 Serious 用紅框紅字 */
+.cr-pr.S{color:#c4452f;border-color:#efb3a7;font-weight:800;}
 .cr-ty{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#eef2f8;color:var(--sub);}
-.cr-ty.feat{background:#e6effc;color:#1f4e96;} .cr-ty.fix{background:#fdecea;color:#b0563f;} .cr-ty.param{background:#fff4dc;color:#9a6a00;} .cr-ty.optic{background:#e6f6f8;color:#0f7684;} .cr-ty.int{background:#efeafc;color:#5a43b0;}
 .cr-pbar{height:5px;border-radius:3px;background:var(--surf2);overflow:hidden;margin-top:3px;} .cr-pbar i{display:block;height:100%;background:var(--ok);}
 .cr-ben{font-size:11px;} .cr-ben.ok{color:#1d8a5a;font-weight:700;} .cr-ben.no{color:var(--sub);}
 .cr-xl-wrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--border);border-radius:10px;background:#fff;}
@@ -352,7 +351,7 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-xl th{position:sticky;top:0;z-index:2;background:#24406e;color:#fff;font-size:11px;font-weight:700;text-align:left;padding:7px 8px;white-space:nowrap;}
 .cr-xl td{border-bottom:1px solid #e8edf4;border-right:1px solid #f0f3f7;padding:6px 8px;vertical-align:top;line-height:1.45;background:#fff;}
 .cr-xl tr:hover td{background:#f7faff;cursor:pointer;}
-.cr-xl td.pS{background:#fde4df;} .cr-xl td.pN{background:#e1f5ea;} .cr-xl td.pL{background:#e2ecfb;}
+.cr-xl td.pS{background:#fde4df;}
 .cr-xl td .dg-h{width:24px;height:24px;padding:0;}
 .cr-xl .w1{min-width:180px;} .cr-xl .w2{min-width:220px;} .cr-xl .pre{white-space:pre-wrap;}
 .cr-sts{display:flex;flex-wrap:wrap;gap:5px;}
@@ -1086,7 +1085,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.22', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.22.1', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -3465,7 +3464,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
-  {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定']},
+  {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定','v4.22.1：**變更管制**的顏色變少，Priority、類別改成灰色，只有 Serious 和逾期用紅色提醒']},
   {v:'4.21',d:'2026-12-14',t:['**變更管制**的頁首改成跟總覽同一種樣式，往下捲時固定在上方','「需要注意」出現**逾期**時點一下就只看逾期的項目','「＋ 新增項目」移到篩選列右邊']},
   {v:'4.20',d:'2026-12-14',t:['新增**變更管制**分頁：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）','按住 ⠿ 上下拖拉調整項目順序，大家看到的順序相同','**結案、取消**限管理員；進度紀錄、驗證紀錄多人同時新增不會互相蓋掉']},
   {v:'4.14',d:'2026-12-14',t:['上線後 KPI 的預設目標改成：**過檢率 10%**、**漏檢率 5%**（產線沒自己設目標的會套用新預設）','拿掉**稼動率**，不用再填目標']},

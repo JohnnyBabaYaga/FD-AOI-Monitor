@@ -343,7 +343,7 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c,#8a97ab);white-space:nowrap;}
 .cr-pr{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border:1px solid transparent;border-radius:5px;color:var(--sub);line-height:16px;}   /* 顏色只留給狀態和「要注意」：只有 Serious 用紅框紅字 */
 .cr-pr.S{color:#c4452f;border-color:#efb3a7;font-weight:800;}
-.cr-ty{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#eef2f8;color:var(--sub);}
+.cr-ty{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#eef2f8;color:var(--sub);white-space:nowrap;}
 .cr-pbar{height:5px;border-radius:3px;background:var(--surf2);overflow:hidden;margin-top:3px;} .cr-pbar i{display:block;height:100%;background:var(--ok);}
 .cr-ben{font-size:11px;} .cr-ben.ok{color:#1d8a5a;font-weight:700;} .cr-ben.no{color:var(--sub);}
 .cr-xl-wrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--border);border-radius:10px;background:#fff;}
@@ -1093,7 +1093,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.23', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.24', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -1942,7 +1942,9 @@ function saveUI(){ saveJSON(LS.ui,UI); }
 // ═══════════════════════════════════════════
 const CR_ST=[{k:'new',t:'提出',c:'#8a97ab'},{k:'dev',t:'開發',c:'#d99400'},{k:'test',t:'驗證',c:'#2f6fd0'},{k:'ready',t:'待上線',c:'#7b61d9'},{k:'roll',t:'上線推廣',c:'#1497a8'},{k:'done',t:'結案',c:'#36b37e'},{k:'cancel',t:'取消',c:'#b0563f'}];
 const crSt=k=>CR_ST.find(s=>s.k===k)||CR_ST[0], CR_END=['done','cancel'];
-const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'};
+const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={merge:'版本整併',port:'功能移植／平展',det:'檢出與判定改善',mon:'檢測品質監控',tool:'工具與系統'};
+/** 分類（v4.24 起依「要解決什麼問題」分 5 類）；舊的類別值（新功能、修正…）照舊顯示，選單不再提供 */
+const CR_TYPE_OLD={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'}, crType=k=>CR_TYPE[k]||CR_TYPE_OLD[k]||'';
 const CR_MOD={main:'主程式',ctrl:'Ctrl',judger:'Judger',tool:'離線工具'}, CR_BEN={ok:'過檢率',uk:'漏檢率',other:'其他'}, CR_RES={pass:'通過',cond:'條件通過',fail:'不通過'};
 function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,over:false,q:'',st:''}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
 const crList=()=>live('changes').sort((a,b)=>(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
@@ -1985,7 +1987,7 @@ function crRows(){
     if(u.plat&&(u.plat.startsWith('m:')?x.mod!==u.plat.slice(2):x.plat!==u.plat)) return false;
     if(u.mine&&!(me&&String(x.owner||'').includes(me))) return false;
     if(u.over&&!crOver(x)) return false;
-    if(q&&![x.no,x.title,x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
+    if(q&&![x.no,x.title,crType(x.type),x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
     return true; });
 }
 function crBody(rows){
@@ -1993,17 +1995,17 @@ function crBody(rows){
   if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按篩選列右邊的「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
   const due=x=>x.st==='done'&&x.fin?`結案 ${md(x.fin)}`:x.st==='cancel'?'已取消':x.due?(crOver(x)?dueTag(x.due):'預計 '+md(x.due)):'';
   const benH=x=>{ const r=crBen(x), t=(x.ben||{}).t; return r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}" title="${esc(r.txt)}">${r.ok?'✓ 效益達標':'效益未達標'}</div>`:t?`<div class="cr-ben no" title="效益指標">${esc(t)}</div>`:''; };
-  if(u.view==='xl') return `<div class="cr-xl-wrap"><table class="cr-xl"><thead><tr><th></th><th>Item</th><th>Priority</th><th>需求者</th><th>Follow item</th><th>版本</th><th>Reason</th><th>Action</th><th>Line</th><th>Status</th><th>Owner</th><th>效益指標</th><th>Due</th><th>Finish</th><th>Remark</th></tr></thead><tbody>${rows.map(x=>{
+  if(u.view==='xl') return `<div class="cr-xl-wrap"><table class="cr-xl"><thead><tr><th></th><th>分類</th><th>Item</th><th>Priority</th><th>需求者</th><th>Follow item</th><th>版本</th><th>Reason</th><th>Action</th><th>Line</th><th>Status</th><th>Owner</th><th>效益指標</th><th>Due</th><th>Finish</th><th>Remark</th></tr></thead><tbody>${rows.map(x=>{
       const s=crSt(x.st), lg=crLogs(x)[0], r=crBen(x), ln=[x.lnTxt,...crLines(x).map(id=>{ const l=byId('lines',id); return l.site+' '+lineLabel(l); })].filter(Boolean).join('\n');
-      return `<tr data-id="${x.id}"><td>${crHandle(x)}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px">${esc(x.no||'')}</div></td><td class="p${x.prio||''}">${CR_PRIO[x.prio]||''}</td><td>${esc(x.req||'')}</td>
-        <td class="w1"><b>${esc(x.title||'')}</b>${x.type?` <span class="cr-ty ${x.type}">${CR_TYPE[x.type]}</span>`:''}</td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}</td>
+      return `<tr data-id="${x.id}"><td>${crHandle(x)}</td><td>${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px">${esc(x.no||'')}</div></td><td class="p${x.prio||''}">${CR_PRIO[x.prio]||''}</td><td>${esc(x.req||'')}</td>
+        <td class="w1"><b>${esc(x.title||'')}</b></td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}</td>
         <td class="w2 pre">${esc(x.reason||'')}</td><td class="w2 pre">${esc(x.action||'')}</td><td class="pre">${esc(ln)}</td>
         <td class="w1"><span class="cr-st" style="--c:${s.c}">${s.t}</span>${lg?`<div class="pre" style="margin-top:3px">${md(lg.d)} ${esc(lg.t)}</div>`:''}</td><td>${esc(x.owner||'')}</td>
         <td class="pre">${esc((x.ben||{}).t||'')}${r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}">${r.ok?'✓ 達標':'未達標'}</div>`:''}</td><td>${crOver(x)?dueTag(x.due):md(x.due)}</td><td>${md(x.fin)}</td><td class="w1 pre">${esc(x.remark||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
   return `<div class="cr-list">${rows.map(x=>{ const s=crSt(x.st), p=crProg(x), lg=crLogs(x)[0];
     return `<div class="cr-row dg-row" data-id="${x.id}" style="--c:${s.c}">${crHandle(x)}
       <div class="no"><b>#${pos[x.id]}</b>${esc(x.no||'')}</div>
-      <div class="main"><div class="tt">${x.prio?`<span class="cr-pr ${x.prio}">${CR_PRIO[x.prio]}</span>`:''}${x.type?`<span class="cr-ty ${x.type}">${CR_TYPE[x.type]}</span>`:''}<span>${esc(x.title||'(未命名)')}</span></div>
+      <div class="main"><div class="tt">${x.prio?`<span class="cr-pr ${x.prio}">${CR_PRIO[x.prio]}</span>`:''}${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}<span>${esc(x.title||'(未命名)')}</span></div>
         <div class="rs">${esc([crPlatLabel(x),x.reason].filter(Boolean).join(' · '))}</div>${lg?`<div class="lg"><em>${md(lg.d)}</em>${esc(lg.t)}</div>`:''}</div>
       <div class="who"><span>負責 <b>${esc(x.owner||'—')}</b></span>${x.req?`<span>需求 ${esc(x.req)}</span>`:''}</div>
       <div class="pgc"><div class="pg">${p.txt}</div>${p.pct!=null?`<div class="cr-pbar"><i style="width:${p.pct}%"></i></div>`:''}${benH(x)}</div>
@@ -2107,7 +2109,7 @@ function renderCR(){
       ${w.st==='cancel'&&w.cancelWhy?`<div class="muted" style="font-size:11px;margin-top:6px">取消原因：${esc(w.cancelWhy)}</div>`:''}</div>
     <div class="ds"><h4>基本資料</h4>
       ${inp('項目名稱（Follow item）＊','title','例：新增某檢測功能')}
-      <div class="fg c3" style="margin-top:8px">${sel('Priority','prio',Object.entries(CR_PRIO))}${sel('類別','type',[['','(未指定)'],...Object.entries(CR_TYPE)])}${inp('需求者','req','')}
+      <div class="fg c3" style="margin-top:8px">${sel('Priority','prio',Object.entries(CR_PRIO))}${sel('分類','type',[['','(未指定)'],...Object.entries(CR_TYPE),...(CR_TYPE_OLD[ceGet('type')]?[[ceGet('type'),CR_TYPE_OLD[ceGet('type')]+'（舊類別，請改選）']]:[])])}${inp('需求者','req','')}
         ${sel('版本','plat',plats)}${sel('模組','mod',[['','(未指定)'],...Object.entries(CR_MOD)])}${inp('負責人（Owner）','owner','')}
         ${inp('原版本號','fromVer','例：2.0.3')}${inp('新版本號','toVer','例：2.0.4')}<div></div>
         ${inp('預計完成（Due）','due','','date')}${inp('實際完成（Finish）','fin','','date')}</div></div>
@@ -3472,6 +3474,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.24',d:'2026-12-16',t:['**變更管制**的「類別」改成依目的分 5 類：版本整併、功能移植／平展、檢出與判定改善、檢測品質監控、工具與系統','表格模式第一欄改成**分類**，一眼看出每個項目屬於哪一類','可以用搜尋框打分類名稱找項目']},
   {v:'4.23',d:'2026-12-16',t:['平台有新版本時，左下角會出現**提示**，按「重新整理」就換成新版，不用再等人通知','按下去會先把還沒上傳的修改**送到雲端**再換版；按 ✕ 關掉後，同一版不會再提示']},
   {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定','v4.22.1：**變更管制**的顏色變少，Priority、類別改成灰色，只有 Serious 和逾期用紅色提醒']},
   {v:'4.21',d:'2026-12-14',t:['**變更管制**的頁首改成跟總覽同一種樣式，往下捲時固定在上方','「需要注意」出現**逾期**時點一下就只看逾期的項目','「＋ 新增項目」移到篩選列右邊']},

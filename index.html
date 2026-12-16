@@ -611,6 +611,14 @@ body.row-dragging,body.row-dragging *{cursor:grabbing!important;user-select:none
 #upd-note{position:fixed;right:18px;bottom:76px;z-index:85;width:min(300px,calc(100vw - 36px));background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(20,40,80,.2);padding:12px 14px;}
 #upd-note .un-t{font-weight:800;font-size:13px;} #upd-note .un-d{font-size:12px;color:var(--sub);margin:4px 0 8px;line-height:1.5;}
 #upd-note .un-b{display:flex;gap:6px;justify-content:flex-end;}
+/* 有新版本的提示卡（左下角；壓在編輯面板的遮罩底下，編輯中不會擋到） */
+#ver-note{position:fixed;left:16px;bottom:22px;z-index:79;display:flex;align-items:center;gap:10px;max-width:min(360px,calc(100vw - 32px));padding:10px 10px 10px 13px;border-radius:14px;
+  background:var(--glass-strong);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-line);box-shadow:var(--shadow-2);font-size:12px;line-height:1.5;}
+#ver-note .vn-ic{font-size:16px;line-height:1.2;align-self:flex-start;} #ver-note .vn-tx{flex:1;min-width:0;}
+#ver-note small{display:block;color:var(--sub);font-size:11px;margin-top:1px;}
+#ver-note .btn{flex-shrink:0;border-radius:999px;} #ver-note .vn-x{flex-shrink:0;border:0;background:none;color:var(--sub);font-size:15px;line-height:1;padding:6px;cursor:pointer;}
+@media (max-width:760px){ #ver-note{left:12px;bottom:14px;max-width:calc(100vw - 80px);} }
+@media print{ #ver-note{display:none;} }
 /* ── v3.9：每條線的 PDCA 關卡 ── */
 .pd-tools{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:4px 0 2px;font-size:11px;}
 .pd-tools .dd-b{height:28px;font-size:12px;}
@@ -1085,7 +1093,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.22.1', APP_BUILD='2026-12-14', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.23', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -3464,6 +3472,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.23',d:'2026-12-16',t:['平台有新版本時，左下角會出現**提示**，按「重新整理」就換成新版，不用再等人通知','按下去會先把還沒上傳的修改**送到雲端**再換版；按 ✕ 關掉後，同一版不會再提示']},
   {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定','v4.22.1：**變更管制**的顏色變少，Priority、類別改成灰色，只有 Serious 和逾期用紅色提醒']},
   {v:'4.21',d:'2026-12-14',t:['**變更管制**的頁首改成跟總覽同一種樣式，往下捲時固定在上方','「需要注意」出現**逾期**時點一下就只看逾期的項目','「＋ 新增項目」移到篩選列右邊']},
   {v:'4.20',d:'2026-12-14',t:['新增**變更管制**分頁：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）','按住 ⠿ 上下拖拉調整項目順序，大家看到的順序相同','**結案、取消**限管理員；進度紀錄、驗證紀錄多人同時新增不會互相蓋掉']},
@@ -3582,6 +3591,35 @@ function updNotice(){
   const d=document.createElement('div'); d.id='upd-note';
   d.innerHTML=`<div class="un-t">${APP_BETA?'🧪 歡迎試用 Beta 版 v':'🎉 平台已更新到 v'}${x?x.v:APP_VER}</div>${x?`<div class="un-d">${esc(x.t[0].replace(/\*\*/g,''))}${x.t.length>1?` 等 ${x.t.length} 項`:''}</div>`:''}<div class="un-b"><button class="btn sm" onclick="try{localStorage.setItem(SEEN_KEY,APP_VER)}catch(e){};this.closest('#upd-note').remove()">知道了</button><button class="btn sm pri" onclick="openAbout('log')">看更新內容</button></div>`;
   document.body.appendChild(d);
+}
+/** 頁面開著時偵測新版：讀線上 index.html 的 APP_VER 來比，比這頁新才提示（不看發佈時間：repo 也放 notes，只推筆記也會重新發佈）。
+ *  先用 HEAD 看檔案有沒有變，有變才讀內容；網址不加參數，才會跟重新整理拿到同一份快取 */
+let _verSig='', _verAt=0, _verSkip='', _verGo=false;
+const verNewer=(a,b)=>{ const x=a.split('.'), y=b.split('.'); for(let i=0;i<3;i++){ const d=(+x[i]||0)-(+y[i]||0); if(d) return d>0; } return false; };
+async function verCheck(){
+  if(!/^https?:$/.test(location.protocol)||document.visibilityState!=='visible'||Date.now()-_verAt<60e3) return;
+  _verAt=Date.now();
+  try{
+    const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}); if(!h.ok) return;
+    const sig=(h.headers.get('ETag')||'')+'|'+(h.headers.get('Last-Modified')||''); if(sig!=='|'&&sig===_verSig) return;
+    const r=await fetch(location.pathname,{cache:'reload'}); if(!r.ok) return;
+    const m=(await r.text()).match(/const APP_VER='([\d.]+)'/); if(!m) return;
+    _verSig=sig; if(verNewer(m[1],APP_VER)&&m[1]!==_verSkip) verNote(m[1]);
+  }catch(e){}   // 沒網路時不吵使用者，下一輪再查
+}
+function verNote(v){
+  let d=$('#ver-note'); if(d&&d.dataset.v===v) return;
+  if(!d){ d=document.createElement('div'); d.id='ver-note'; d.setAttribute('role','status'); document.body.appendChild(d); }
+  d.dataset.v=v;
+  d.innerHTML=`<span class="vn-ic" aria-hidden="true">🆕</span><span class="vn-tx"><b>FD AOI Monitor <span style="white-space:nowrap">有新版本 v${v}</span></b><small>重新整理就會換成新版；已存檔的修改不會不見</small></span><button class="btn sm pri" onclick="verReload(this)">重新整理</button><button class="vn-x" aria-label="關閉" onclick="_verSkip='${v}';this.parentNode.remove()">✕</button>`;
+  const u=$('#upd-note'); if(u) u.remove(); gdHintClose();   // 手機上會疊在一起，留最重要的這張
+}
+/** 換新版：編輯視窗開著先請他存檔；還沒上傳的先送出（最多等 8 秒，沒送完的已存在本機，換版後會自動再傳） */
+async function verReload(b){
+  if(ED||CE||$('#modal').classList.contains('on')){ toast('請先儲存或關閉編輯視窗，再重新整理','err'); return; }
+  if(ghReady()&&dirtyCount()){ b.disabled=true; b.textContent='上傳中…'; await Promise.race([pushNow(),new Promise(r=>setTimeout(r,8000))]);
+    if(ED||CE||$('#modal').classList.contains('on')){ b.disabled=false; b.textContent='重新整理'; return; } }   // 等上傳時又打開編輯：不硬換
+  _verGo=true; location.reload();
 }
 
 // ═══════════════════════════════════════════
@@ -3759,7 +3797,7 @@ function gdSeen(p){ try{ const m=gdSeenMap(); m[p]=1; localStorage.setItem('aoim
 let _gdHintT=null;
 function guideHintSoon(){ clearTimeout(_gdHintT); _gdHintT=setTimeout(guideHint,700); }
 function guideHint(){
-  if(_gd||$('#modal').classList.contains('on')||$('#upd-note')) return;   // 更新提示還在時先不出現，避免兩個提示疊在一起
+  if(_gd||$('#modal').classList.contains('on')||$('#upd-note')||$('#ver-note')) return;   // 更新提示還在時先不出現，避免兩個提示疊在一起
   const p=gdPage(); if(Object.keys(gdSeenMap()).length){ gdHintClose(); return; }
   let h=$gd('gd-hint'); if(!h){ h=document.createElement('div'); h.id='gd-hint'; document.body.appendChild(h); }
   h.innerHTML='<div class="gd-ht">👋 第一次用這個平台？</div><div class="gd-hd">花一分鐘看導覽，帶你走過「'+GD_NAME[p]+'」這一頁。之後每一頁都可以按右下角的 <b>i</b> →「導覽這一頁」。</div>'
@@ -3832,13 +3870,14 @@ function init(){
   document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(ED) closeDrawer(); else if(CE) closeCR(); });
   window.addEventListener('scroll',stickySoon,{passive:true}); window.addEventListener('resize',stickySoon);
   let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(UI.page==='overview'){ drawRoadmap(); ovFit(); segPtr(); } if(UI.page==='matrix') mxFit(); if(UI.page==='guide') drawGantt(guideCalc()); },120); });
-  window.addEventListener('beforeunload',e=>{ if(ghReady()&&dirtyCount()){ e.preventDefault(); e.returnValue=''; } });
+  window.addEventListener('beforeunload',e=>{ if(!_verGo&&ghReady()&&dirtyCount()){ e.preventDefault(); e.returnValue=''; } });
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&ghReady()&&Date.now()-LAST_PULL>SYNC_MS) (dirtyCount()?pushNow():pullNow()); });
   // 切到別的分頁、最小化或關閉頁面時，還沒上傳的修改先送出
   document.addEventListener('focusout',()=>{ if(RENDER_PENDING) setTimeout(()=>{ if(RENDER_PENDING) syncRender(); },80); });
   const flush=()=>{ if(ghReady()&&dirtyCount()) pushNow(); };
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush(); }); window.addEventListener('pagehide',flush);
   setInterval(()=>{ if(document.visibilityState==='visible'&&ghReady()) (dirtyCount()?pushNow():pullNow()); },SYNC_MS);
+  setTimeout(verCheck,15e3); setInterval(verCheck,SYNC_MS); document.addEventListener('visibilitychange',verCheck);   // 開頁後先查一次：瀏覽器快取可能給到舊版
   // 從「設定連結」帶入 repo 設定（不含權杖）
   const m=location.hash.match(/cfg=([^&]+)/);
   if(m){ try{ const c=JSON.parse(b64decode(decodeURIComponent(m[1]))); GH=Object.assign({},GH,c,{enabled:true}); saveJSON(LS.gh,GH); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }

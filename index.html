@@ -1093,7 +1093,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.24', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.25', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
 const STAGES=[
@@ -1938,7 +1938,8 @@ function saveUI(){ saveJSON(LS.ui,UI); }
 // ═══════════════════════════════════════════
 // 變更管制（功能修改＆測試驗證追蹤；v4.20 起，規格見 notes/2026-12-12_FD-變更管制表規格草稿.md）
 // 進度紀錄 log、驗證紀錄 vf 都是「id → 一筆」的物件：多人同時新增會逐筆合併，不會互相蓋掉
-// 順序 ord：大家共用；拖拉只改被拖的那一筆（取前後兩筆的中間值），篩選時也不會打亂看不到的項目
+// 順序：先依分類（CR_TYPE 的順序，舊類別／沒填排最後），同分類內再依 ord（v4.25）
+// ord 大家共用；拖拉只在同一分類內移動、只改被拖的那一筆（取前後兩筆的中間值），篩選時也不會打亂看不到的項目
 // ═══════════════════════════════════════════
 const CR_ST=[{k:'new',t:'提出',c:'#8a97ab'},{k:'dev',t:'開發',c:'#d99400'},{k:'test',t:'驗證',c:'#2f6fd0'},{k:'ready',t:'待上線',c:'#7b61d9'},{k:'roll',t:'上線推廣',c:'#1497a8'},{k:'done',t:'結案',c:'#36b37e'},{k:'cancel',t:'取消',c:'#b0563f'}];
 const crSt=k=>CR_ST.find(s=>s.k===k)||CR_ST[0], CR_END=['done','cancel'];
@@ -1947,7 +1948,8 @@ const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={merge:'版本整併'
 const CR_TYPE_OLD={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'}, crType=k=>CR_TYPE[k]||CR_TYPE_OLD[k]||'';
 const CR_MOD={main:'主程式',ctrl:'Ctrl',judger:'Judger',tool:'離線工具'}, CR_BEN={ok:'過檢率',uk:'漏檢率',other:'其他'}, CR_RES={pass:'通過',cond:'條件通過',fail:'不通過'};
 function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,over:false,q:'',st:''}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
-const crList=()=>live('changes').sort((a,b)=>(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
+const CR_TYPE_IDX=Object.keys(CR_TYPE), crTypeIdx=k=>{ const i=CR_TYPE_IDX.indexOf(k); return i<0?99:i; };
+const crList=()=>live('changes').sort((a,b)=>crTypeIdx(a.type)-crTypeIdx(b.type)||(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
 /** 編號＝CR-年月日-流水號（例：CR-261214-03）；已刪除的也算，號碼不重複使用 */
 function crNewNo(d){ const s=(d||todayStr()).replace(/-/g,'').slice(2), pre=`CR-${s}-`;
   const n=Math.max(0,...DB.changes.map(x=>String(x.no||'')).filter(x=>x.startsWith(pre)).map(x=>+x.slice(pre.length)||0));
@@ -1976,7 +1978,7 @@ function crBen(x){
   const ok=num(b.v)?(b.m==='le'?b1<=+b.v:d>=+b.v):null;
   return {ok,txt:`${CR_BEN[k]} ${f(b0)}% → ${f(b1)}%（${d>=0?'−':'+'}${f(Math.abs(d))} 個百分點${b0?`，相對 ${d>=0?'−':'+'}${Math.round(Math.abs(d)/b0*100)}%`:''}）`};
 }
-const crHandle=x=>`<button class="x dg-h" data-c="changes" data-id="${x.id}" data-g="cr" title="按住拖拉調整順序（選到後也可用鍵盤 ↑ ↓）" onpointerdown="rowDragStart(event,this)" onkeydown="if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();crMove('${x.id}',event.key==='ArrowUp'?-1:1)}">⠿</button>`;
+const crHandle=x=>`<button class="x dg-h" data-c="changes" data-id="${x.id}" data-g="cr-${esc(x.type||'')}" title="按住拖拉調整順序，只在同一分類內移動（選到後也可用鍵盤 ↑ ↓）" onpointerdown="rowDragStart(event,this)" onkeydown="if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();crMove('${x.id}',event.key==='ArrowUp'?-1:1)}">⠿</button>`;
 function crRows(){
   const u=crUI(), me=(USER.name||'').trim(), q=u.q.trim().toLowerCase();
   return crList().filter(x=>{
@@ -2031,7 +2033,7 @@ function renderChanges(bodyOnly){
     <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.over?'on':''}" data-tg="over">逾期</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
     <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
-  <div class="cr-hint">按住 ⠿ 上下拖拉調整順序（大家看到的順序相同）；點項目開啟編輯</div>
+  <div class="cr-hint">依分類排列；按住 ⠿ 上下拖拉調整同一分類內的順序（大家看到的順序相同）；點項目開啟編輯</div>
   <div id="cr-body">${crBody(rows)}</div>`;
   crFixDupNo();
 }
@@ -2067,7 +2069,7 @@ function crReorder(ids,moved){
 }
 function crRenorm(ids){ ids.forEach((id,k)=>{ const x=byId('changes',id); if(x&&x.ord!==k+1){ const n=clone(x); n.ord=k+1; commitQuiet('changes',n); } }); }
 function crMove(id,dir){
-  const ids=$$('#pg-changes .dg-h').map(h=>h.dataset.id), i=ids.indexOf(id), j=i+dir;
+  const g=($(`#pg-changes .dg-h[data-id="${id}"]`)||{dataset:{}}).dataset.g, ids=$$('#pg-changes .dg-h').filter(h=>h.dataset.g===g).map(h=>h.dataset.id), i=ids.indexOf(id), j=i+dir;   // 只在同一分類內移動
   if(i<0||j<0||j>=ids.length) return; [ids[i],ids[j]]=[ids[j],ids[i]]; crReorder(ids,id);
   setTimeout(()=>{ const h=$(`#pg-changes .dg-h[data-id="${id}"]`); if(h) h.focus(); },0);
 }
@@ -3474,6 +3476,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.25',d:'2026-12-16',t:['**變更管制**的項目改成**依分類排列**：版本整併 → 功能移植／平展 → 檢出與判定改善 → 檢測品質監控 → 工具與系統','按住 ⠿ 拖拉只在同一分類內調整順序；改了分類的項目會自動移到該分類']},
   {v:'4.24',d:'2026-12-16',t:['**變更管制**的「類別」改成依目的分 5 類：版本整併、功能移植／平展、檢出與判定改善、檢測品質監控、工具與系統','表格模式第一欄改成**分類**，一眼看出每個項目屬於哪一類','可以用搜尋框打分類名稱找項目']},
   {v:'4.23',d:'2026-12-16',t:['平台有新版本時，左下角會出現**提示**，按「重新整理」就換成新版，不用再等人通知','按下去會先把還沒上傳的修改**送到雲端**再換版；按 ✕ 關掉後，同一版不會再提示']},
   {v:'4.22',d:'2026-12-14',t:['**導入指引**移出上方分頁列，改從右下角 **i** 選單打開','分頁列只留總覽、能力矩陣、變更管制、主檔設定','v4.22.1：**變更管制**的顏色變少，Priority、類別改成灰色，只有 Serious 和逾期用紅色提醒']},
@@ -3731,7 +3734,7 @@ const GUIDES={
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
     {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」有<b>逾期</b>時才會出現，點一下只看逾期的項目。'},
     {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>；按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
-    {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'按住 ⠿ <b>上下拖拉</b>調整項目順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。'},
+    {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。'},
     {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],
   line:[

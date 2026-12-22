@@ -351,15 +351,15 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-xl-wrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--border);border-radius:10px;background:#fff;}
 .cr-xl{border-collapse:separate;border-spacing:0;font-size:12px;min-width:1500px;width:100%;}
 .cr-xl th{position:sticky;top:0;z-index:2;background:#24406e;color:#fff;font-size:11px;font-weight:700;text-align:left;padding:7px 8px;white-space:nowrap;}
-.cr-xl td{border-bottom:1px solid #e8edf4;border-right:1px solid #f0f3f7;padding:6px 8px;vertical-align:top;line-height:1.45;background:#fff;}
+.cr-xl td{border-bottom:1px solid #cfd8e5;border-right:1px solid #dbe2ec;padding:6px 8px;vertical-align:top;line-height:1.45;background:#fff;}
 .cr-xl tr:hover td{background:#f7faff;cursor:pointer;}
 .cr-xl th.srt{cursor:pointer;user-select:none;} .cr-xl th.srt:hover{background:#2f5490;} .cr-xl th.srt i{font-style:normal;font-size:9px;margin-left:4px;opacity:.9;} .cr-xl th.srt.on{background:#1a3157;}
-.cr-xl tr.cr-grp td,.cr-xl tr.cr-grp:hover td{background:#eef2f8;color:#24406e;font-weight:800;font-size:12px;padding:6px 10px;border-bottom:1px solid #d6deea;cursor:default;}
+.cr-xl tr.cr-grp td,.cr-xl tr.cr-grp:hover td{background:#eef2f8;color:#24406e;font-weight:800;font-size:12px;padding:6px 10px;border-bottom:1px solid #cfd8e5;cursor:default;}
 .cr-xl tr.cr-grp td span{font-weight:600;color:var(--sub);font-size:11px;margin-left:8px;}
 .cr-xl td .dg-h{width:24px;height:24px;padding:0;}
 .cr-xl .w1{min-width:180px;} .cr-xl .w2{min-width:220px;} .cr-xl .pre{white-space:pre-wrap;}
 /* 變更管制表格預設的精簡欄位（.cr-xs）：欄寬固定、長文字最多兩行；「全部欄位」用上面原本的樣式 */
-.cr-xs{table-layout:fixed;min-width:1120px;} .cr-xs th{padding:7px 10px;} .cr-xs td{padding:7px 10px;border-right:none;overflow-wrap:anywhere;}
+.cr-xs{table-layout:fixed;min-width:1120px;} .cr-xs th{padding:7px 10px;} .cr-xs td{padding:7px 10px;overflow-wrap:anywhere;}
 .cr-xs .c-h{width:34px;padding-left:5px;padding-right:0;} .cr-xs .c-no{width:46px;} .cr-xs .c-prio{width:76px;} .cr-xs .c-title{width:270px;} .cr-xs .c-st{width:250px;} .cr-xs .c-owner{width:78px;} .cr-xs .c-ben{width:104px;} .cr-xs .c-due{width:92px;}
 .cr-xs .mu{color:var(--sub);font-size:11px;margin-top:2px;} .cr-xs .cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .cr-sts{display:flex;flex-wrap:wrap;gap:5px;}
@@ -1149,7 +1149,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.4.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.4.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -4160,6 +4160,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.4.2',d:'2026-12-22',t:['變更管制和校正管控的**表格格線加深**，每一行、每一欄更容易分辨；變更管制的精簡表格也補上直線']},
   {v:'5.4.1',d:'2026-12-22',t:['權杖**沒有開資料 repo** 時會直接說明原因和處理方式，不再誤跳「建立雲端資料檔」']},
   {v:'5.4',d:'2026-12-22',t:['變更管制的項目可以選「**對應技術能力**」，和版本一起對到主檔的「軟體版本 × 技術能力」；清單沒有的，管理員可以直接新增','項目**狀態往前推**時，會問你主檔要不要一起改（提出＝規劃中，開發／驗證／待上線＝開發中，上線推廣／結案＝已釋出）；主檔不會自動退回','主檔的格子有進行中的項目時會出現 **🔧**，點一下就開啟那個項目；**橘色**表示項目的進度比主檔前面']},
   {v:'5.3',d:'2026-12-22',t:['變更管制的**表格**精簡成常用的 10 欄，版本和 Line 併到項目名稱下面，長文字最多顯示兩行；要看完整內容按「**全部欄位**」','**清單**依分類分組，每項縮成兩行，狀態移到標題前面','拿掉重複的「逾期」按鈕（用上面「需要注意」的逾期）；操作說明移到右下角 **i** 的本頁導覽']},

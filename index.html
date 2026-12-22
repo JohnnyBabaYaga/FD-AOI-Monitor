@@ -267,10 +267,10 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .stg-h b{display:inline-block;width:18px;height:18px;border-radius:5px;color:#fff;text-align:center;line-height:18px;font-size:10px;}
 
 /* ── Drawer ── */
-#dw-ov,#cr-ov{position:fixed;inset:0;background:rgba(20,32,56,.32);z-index:80;display:none;backdrop-filter:blur(1.5px);}
-#drawer,#crdw{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);z-index:81;background:#f7f9fc;box-shadow:-8px 0 40px rgba(20,40,80,.25);
+#dw-ov,#cr-ov,#cal-ov{position:fixed;inset:0;background:rgba(20,32,56,.32);z-index:80;display:none;backdrop-filter:blur(1.5px);}
+#drawer,#crdw,#caldw{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);z-index:81;background:#f7f9fc;box-shadow:-8px 0 40px rgba(20,40,80,.25);
   display:none;flex-direction:column;}
-#drawer.on,#dw-ov.on,#crdw.on,#cr-ov.on{display:flex;}
+#drawer.on,#dw-ov.on,#crdw.on,#cr-ov.on,#caldw.on,#cal-ov.on{display:flex;}
 .dw-h{padding:14px 18px 12px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
 .dw-h .t1{font-size:16px;font-weight:800;}
 .dw-h .t2{font-size:11px;color:var(--sub);margin-top:2px;}
@@ -381,6 +381,30 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
   .cr-add{grid-template-columns:minmax(0,1fr);}
 }
 
+/* ── 校正管控（AIC／AIL 年度校正；v4.30 起） ── */
+/* 頁首、篩選列、表格、抽屜沿用變更管制的 .cr-*；這裡只放校正管控自己多的部分 */
+.cal-top .os-bar{max-width:520px;}
+.cal-xl{min-width:1280px;}
+.cal-xl td{white-space:nowrap;vertical-align:middle;}
+.cal-xl td.pre{white-space:pre-wrap;min-width:160px;}
+.cal-xl td.num{text-align:right;font-variant-numeric:tabular-nums;}
+.cal-xl .mono,.cal-cd .mono{font-family:Consolas,ui-monospace,monospace;}
+.cal-l-over{color:#c4452f;font-weight:800;} .cal-l-soon{color:#a86f00;font-weight:800;}
+.cal-unf{padding:10px 12px;margin:0 0 10px;}
+.cal-unf .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;margin-bottom:8px;} .cal-unf .h .btn{margin-left:auto;}
+.cal-unf .ls{display:flex;flex-wrap:wrap;gap:6px;}
+.cal-cards{display:none;flex-direction:column;gap:6px;}
+.cal-cd{background:#fff;border:1px solid var(--border);border-left:4px solid var(--c,#8a97ab);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12px;line-height:1.6;}
+.cal-cd .a{display:flex;justify-content:space-between;gap:8px;align-items:center;} .cal-cd .a b{font-size:13px;} .cal-cd .b,.cal-cd .c{color:var(--sub);}
+.cal-sum{font-size:12px;line-height:1.7;}
+.cal-nt{font-size:11px;padding:7px 10px;border-radius:8px;background:#fff4dc;color:#8a5d00;margin-top:8px;}
+.cal-rec-w{overflow-x:auto;} .cal-rec td{white-space:nowrap;} .cal-rec td.nt{white-space:normal;min-width:90px;}
+.cal-rec .chip{font-size:11px;padding:1px 8px;}
+.cal-mis{font-size:11px;color:#a86f00;margin-top:6px;}
+.cal-ln{font-size:12px;line-height:1.6;} .cal-ln .btn{margin-left:6px;}
+@media (max-width:1100px){ .cal-xl .c-asset,.cal-xl .c-brand,.cal-xl .c-note{display:none;} .cal-xl{min-width:980px;} }
+@media (max-width:760px){ .cal-xl-wrap{display:none;} .cal-cards{display:flex;} }
+
 /* ── Modal ── */
 #md-ov{position:fixed;inset:0;background:rgba(20,32,56,.4);z-index:90;display:none;backdrop-filter:blur(2px);}
 #modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:91;width:min(460px,94vw);max-height:90vh;overflow-y:auto;
@@ -448,7 +472,7 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 #about-fab{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.6);cursor:pointer;color:#fff;
   background:linear-gradient(135deg,#3a7be0,#1f4e96);font:italic 700 20px/1 Georgia,serif;box-shadow:0 8px 24px rgba(20,40,80,.3);}
 #about-fab:hover{filter:brightness(1.08);}
-#drawer.on ~ #fab-wrap,#crdw.on ~ #fab-wrap{bottom:72px;}   /* 編輯面板打開時讓出右下角的「儲存」鍵 */
+#drawer.on ~ #fab-wrap,#crdw.on ~ #fab-wrap,#caldw.on ~ #fab-wrap{bottom:72px;}   /* 編輯面板打開時讓出右下角的「儲存」鍵 */
 .fab-menu{display:none;position:absolute;right:0;bottom:56px;min-width:170px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-2);padding:5px;}
 .fab-menu.on{display:block;}
 .fab-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font-size:13px;cursor:pointer;white-space:nowrap;}
@@ -1063,6 +1087,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
       <button data-pg="overview" class="on"><i>📊 </i>總覽</button>
       <button data-pg="matrix"><i>▦ </i><span class="nl">能力矩陣</span><span class="ns">矩陣</span></button>
       <button data-pg="changes"><i>🔧 </i><span class="nl">變更管制</span><span class="ns">變更</span></button>
+      <button data-pg="cal"><i>📏 </i><span class="nl">校正管控</span><span class="ns">校正</span></button>
       <button data-pg="master"><i>⚙ </i><span class="nl">主檔設定</span><span class="ns">主檔</span></button>
     </nav>
   </div>
@@ -1078,12 +1103,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
   <section class="page" id="pg-guide"></section>
   <section class="page" id="pg-master"></section>
   <section class="page" id="pg-changes"></section>
+  <section class="page" id="pg-cal"></section>
 </main>
 
 <div id="dw-ov"></div>
 <aside id="drawer" aria-label="產線編輯"></aside>
 <div id="cr-ov"></div>
 <aside id="crdw" aria-label="變更項目編輯"></aside>
+<div id="cal-ov"></div>
+<aside id="caldw" aria-label="校正設備編輯"></aside>
 <div id="md-ov"></div>
 <div id="modal" role="dialog"></div>
 <div id="toast"></div>
@@ -1096,9 +1124,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.26', APP_BUILD='2026-12-16', APP_BETA=false, SCHEMA=6, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.30', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
-const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes'];   // changes＝變更管制（v4.20 起）
+const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
   {k:'P',name:'規劃',en:'Plan',  desc:'需求確認、架構評估、設備規劃'},
   {k:'D',name:'導入',en:'Do',    desc:'機台安裝、軟體部署、樣本收集與調校'},
@@ -1217,7 +1245,7 @@ let DB=null, DIRTY=null;
 let USER=loadJSON(LS.user)||{name:'',site:''};
 let UI=Object.assign({page:'overview',mf:{sites:[],product:'',form:'',stage:'',plat:'',hw:'',q:'',gapOnly:false,allItems:false,edit:false}},loadJSON(LS.ui)||{});
 
-function emptyDB(){ return {meta:{app:'aoi-monitor',schema:SCHEMA,updated:''},sites:[],products:[],forms:[],plats:[],techs:[],items:[],hws:[],steps:[],lines:[],changes:[],log:[]}; }
+function emptyDB(){ return {meta:{app:'aoi-monitor',schema:SCHEMA,updated:''},sites:[],products:[],forms:[],plats:[],techs:[],items:[],hws:[],steps:[],lines:[],changes:[],insts:[],log:[]}; }
 function defaultDB(){
   const db=emptyDB();
   db.sites=DEF_SITES.map(s=>({...s,owner:'',focus:''}));
@@ -1255,7 +1283,7 @@ function dirtyCount(){ return COLLS.reduce((n,c)=>n+Object.keys(DIRTY[c]).length
 const hasDemo=()=>DB.lines.some(l=>l.demo&&!l.deleted)||DB.products.some(p=>p.demo&&!p.deleted);
 
 /** 主檔守門（v4.10，Johnny 2026-10-31）：產線以外的集合（廠區、產品設定、型態、版本、技術能力、檢測項目、相機、PDCA 關卡）只有管理員能改；示範資料不擋 */
-function masterLocked(c,obj){ if(c==='lines'||c==='changes'||(obj&&obj.demo)||isAdmin()) return false; toast('主檔設定只有管理員可以修改（目前的權杖是一般使用者）','err',5000); renderAll(); return true; }
+function masterLocked(c,obj){ if(c==='lines'||c==='changes'||c==='insts'||(obj&&obj.demo)||isAdmin()) return false; toast('主檔設定只有管理員可以修改（目前的權杖是一般使用者）','err',5000); renderAll(); return true; }
 /** 提交一筆實體的新版本：記錄修改前的版本（3-way merge 的 base）、標記待上傳 */
 function commit(c,obj,msg){
   if(masterLocked(c,obj)) return;
@@ -1521,6 +1549,7 @@ function renderOverview(){
       gapLines?`<button class="oa red" onclick="gotoMatrix({gapOnly:true})" title="${gapLines} 台有檢測能力缺口（共 ${gapCells} 項；點一下在能力矩陣查看）">✕ 缺口 ${gapLines} 台</button>`:'',   // 和段別卡片一樣用台數（Johnny 2026-10-31）
       blocked?`<button class="oa red" onclick="gotoMatrix({stage:'blocked'})" title="卡關中的產線（點一下在能力矩陣查看）">⚠ 卡關 ${blocked}</button>`:'',
       overdue?`<button class="oa amb" onclick="ovGoUp()" title="目前關卡已過預計日（點一下看「接下來 30 天 & 逾期」）">逾期 ${overdue}</button>`:'',
+      calOvChips(),
       stale?`<span class="oa amb" title="超過 ${STALE_DAYS} 天沒有更新的產線">待更新 ${stale}</span>`:''].join('')||'<span class="oa ok">✓ 沒有</span>'}</div>
   </div></div>
   ${nameBanner}${dupBanner}${demoBanner}
@@ -2235,6 +2264,260 @@ async function delCR(){
   CE=null; $('#crdw').classList.remove('on'); $('#cr-ov').classList.remove('on');
   removeEnt('changes',o.id,`變更管制：刪除 ${o.no} ${o.title}`); toast('已刪除','ok');
 }
+// ══ 校正管控（AIC／AIL 年度校正；v4.30 起，規格見 notes/2026-12-22_FD-校正管控規格草稿.md） ══
+const CAL_LOC={line:'產線使用中',spare:'備品',cal:'送校中',scrap:'報廢'};
+const CAL_LOC_C={line:'#24406e',spare:'#5b6577',cal:'#3b7dd8',scrap:'#a3adbd'};
+const CAL_RES={pass:'合格',fail:'不合格'};
+const CAL_SOON=60, CAL_SUB_DAYS=14;   // 即將到期＝60 天內；合格超過 14 天還沒交報告＝報告未交（Johnny 2026-12-22）
+const CAL_STS=[{k:'ok',t:'有效',c:'#36b37e'},{k:'soon',t:'即將到期',c:'#d99400'},{k:'over',t:'逾期',c:'#e0563f'},{k:'fail',t:'不合格',c:'#a8321f'},{k:'none',t:'無紀錄',c:'#5b6577'},{k:'out',t:'送校中',c:'#3b7dd8'},{k:'scrap',t:'報廢',c:'#a3adbd'}];
+const CAL_SEV=['over','fail','none','soon','out','ok','scrap'];   // 依「狀態」排序時的順序：要處理的在前
+const calSt=k=>CAL_STS.find(s=>s.k===k)||CAL_STS[4];
+/** 加 n 個月；那個月沒有這一天就用月底（例：2026-01-31 加 1 個月＝2026-02-28） */
+function addMonths(s,n){ const d=parseD(s); if(!d) return ''; const y=d.getFullYear(), m=d.getMonth()+n, last=new Date(y,m+1,0).getDate(); return ymd(new Date(y,m,Math.min(d.getDate(),last))); }
+const calHw=x=>{ const h=byId('hws',x.hw); return h&&!h.deleted?h:null; };
+const calCyc=x=>+x.cyc||+((calHw(x)||{}).cyc)||12;
+const calBrand=x=>x.brand||(calHw(x)||{}).brand||'';
+const calLine=x=>{ const l=x.line?byId('lines',x.line):null; return l&&!l.deleted?l:null; };
+const calSite=x=>{ const l=calLine(x); return l?l.site:(x.site||''); };
+const calLineTxt=x=>{ const l=calLine(x); return l?lineLabel(l):(x.lineTxt||''); };
+const calName=x=>x.sn||'(未填序號)';
+function calRecs(x){ return Object.entries(isObj(x.cal)?x.cal:{}).filter(([,r])=>r&&!r.deleted&&r.d).map(([id,r])=>({...r,id})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.t||'').localeCompare(String(a.t||''))); }
+/** 狀態（優先順序）：報廢 > 不合格（最近一筆不合格）> 無紀錄（沒有合格紀錄）> 送校中 > 逾期 > 即將到期 > 有效；到期日＝最近一筆合格的校正日 + 週期（月） */
+function calInfo(x){
+  const rs=calRecs(x), last=rs[0]||null, lp=rs.find(r=>r.res!=='fail')||null, cyc=calCyc(x);
+  const due=lp?addMonths(lp.d,cyc):'', left=due?daysFromToday(due):null;
+  const st=x.loc==='scrap'?'scrap':last&&last.res==='fail'?'fail':!lp?'none':x.loc==='cal'?'out':left<0?'over':left<=CAL_SOON?'soon':'ok';
+  const unsub=st!=='scrap'&&!!lp&&!lp.sub&&daysFromToday(lp.d)<-CAL_SUB_DAYS;
+  return {st,rs,last,lp,due,left,unsub,cyc};
+}
+const calLeftTxt=ci=>ci.st==='scrap'||ci.left==null?'—':ci.left<0?`逾期 ${-ci.left} 天`:`${ci.left} 天`;
+const calLeftCls=ci=>ci.st==='scrap'?'':ci.st==='over'?'cal-l-over':ci.st==='soon'?'cal-l-soon':'';
+/** 未建檔：產線登記的相機型號勾了「需校正」，但沒有一台設備掛在這條線上（產線使用中或送校中） */
+function calUnfiled(){ const ins=live('insts'); return liveLines().filter(l=>{ const h=byId('hws',l.hw); return h&&!h.deleted&&h.cal&&!ins.some(x=>x.line===l.id&&(x.loc==='line'||x.loc==='cal'||!x.loc)); }); }
+/** 一條線的校正摘要（產線面板用）：掛在這條線上的設備 */
+const calOfLine=id=>live('insts').filter(x=>x.line===id&&x.loc!=='scrap');
+function calUI(){ const d={site:'',hw:'',st:'',loc:'',q:'',att:'',unf:false,sort:'',dir:1}; if(!UI.cal||typeof UI.cal!=='object') UI.cal={}; for(const k in d) if(!(k in UI.cal)) UI.cal[k]=d[k]; return UI.cal; }
+function calGo(st){ const u=calUI(); Object.assign(u,{site:'',hw:'',st:st||'',loc:'',q:'',att:'',unf:false}); saveUI(); showPage('cal'); }
+const CAL_COLS=[['st','狀態'],['sn','序號'],['asset','財產編號','c-asset'],['calNo','儀校室列管編號'],['brand','廠商／品牌','c-brand'],['hw','型號'],['site','使用廠區'],['line','線別'],['last','上次校正'],['due','到期日'],['left','剩餘天數'],['rpt','報告編號'],['sub','交儀校室'],['note','備註','c-note']];
+function calSortVal(r,k){ const {x,ci}=r;
+  switch(k){ case 'st': return CAL_SEV.indexOf(ci.st); case 'brand': return calBrand(x); case 'hw': return hwName(x.hw); case 'site': return calSite(x); case 'line': return calLineTxt(x);
+    case 'last': return ci.last?ci.last.d:''; case 'due': return ci.due; case 'left': return ci.left; case 'rpt': return ci.lp?ci.lp.rpt:''; case 'sub': return ci.lp?(ci.lp.sub?1:0):null;
+    default: return x[k]; } }
+function calRows(){
+  const u=calUI(), q=String(u.q||'').trim().toLowerCase(), showScrap=u.st==='scrap'||u.loc==='scrap';
+  const rows=live('insts').map(x=>({x,ci:calInfo(x)})).filter(({x,ci})=>{
+    if(!showScrap&&x.loc==='scrap') return false;
+    if(u.site&&calSite(x)!==u.site) return false;
+    if(u.hw&&x.hw!==u.hw) return false;
+    if(u.st&&ci.st!==u.st) return false;
+    if(u.loc&&(x.loc||'line')!==u.loc) return false;
+    if(u.att==='unsub'&&!ci.unsub) return false;
+    if(q&&![x.sn,x.asset,x.calNo,calBrand(x),hwName(x.hw),calSite(x),calLineTxt(x),x.note,...ci.rs.map(r=>r.rpt)].join(' ').toLowerCase().includes(q)) return false;
+    return true; });
+  const emp=v=>v==null||v===''||(typeof v==='number'&&isNaN(v));
+  if(u.sort) rows.sort((a,b)=>{ const va=calSortVal(a,u.sort), vb=calSortVal(b,u.sort); if(emp(va)||emp(vb)) return emp(va)-emp(vb);   // 空白的排最後（不分正反向）
+    return u.dir*(typeof va==='number'&&typeof vb==='number'?va-vb:String(va).localeCompare(String(vb),'zh-Hant',{numeric:true})); });
+  else rows.sort((a,b)=>(a.ci.st==='scrap')-(b.ci.st==='scrap')||(!!a.ci.due)-(!!b.ci.due)||String(a.ci.due).localeCompare(String(b.ci.due))||String(a.x.sn||'').localeCompare(String(b.x.sn||''),'en',{numeric:true}));   // 預設：沒有到期日的在前，再依到期日由近到遠
+  return rows;
+}
+function calHint(u){
+  const c=u.sort&&CAL_COLS.find(c=>c[0]===u.sort);
+  if(c) return `目前依「<b>${c[1]}</b>」${u.dir<0?'反向 ▼':'正向 ▲'}排序（只有你看得到；空白的排最後）；再點同一欄反向，第三次回到依到期日`;
+  return `依到期日排列（還沒有校正紀錄的在最前面）；點欄位標題可改用其他欄排序。<b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）；點設備開啟編輯`;
+}
+function calBody(rows){
+  const u=calUI();
+  if(!live('insts').length) return `<div class="card" style="padding:28px;text-align:center;font-size:13px;line-height:1.8">還沒有校正設備。<br>按右上「<b>＋ 新增設備</b>」建立一台；或點「需要注意 → <b>未建檔</b>」，把使用 AIC／AIL 相機的產線一次建起來。</div>`;
+  if(!rows.length) return '<div class="empty" style="padding:20px">沒有符合條件的設備</div>';
+  const th=CAL_COLS.map(([k,t,c])=>`<th class="srt${u.sort===k?' on':''}${c?' '+c:''}" data-sort="${k}" title="點一下依「${t}」排序">${t}<i>${u.sort===k?(u.dir<0?'▼':'▲'):''}</i></th>`).join('');
+  const sub=(ci)=>ci.lp?(ci.lp.sub?`✓ ${esc(ci.lp.subD||'')}`:ci.unsub?'<span class="tag amb">未交</span>':'<span class="muted">未交</span>'):'—';
+  const lineTd=x=>esc(calLineTxt(x))+(x.loc&&x.loc!=='line'?` <span class="cr-ty">${CAL_LOC[x.loc]||''}</span>`:'');
+  const tr=rows.map(({x,ci})=>{ const s=calSt(ci.st), la=ci.last; return `<tr data-id="${x.id}">
+    <td><span class="cr-st" style="--c:${s.c}">${s.t}</span></td><td class="mono"><b>${esc(calName(x))}</b></td><td class="c-asset">${esc(x.asset||'')}</td><td>${esc(x.calNo||'')}</td>
+    <td class="c-brand">${esc(calBrand(x))}</td><td>${esc(hwName(x.hw)||'')}</td><td>${esc(calSite(x))}</td><td>${lineTd(x)}</td>
+    <td>${la?esc(la.d)+(la.res==='fail'?' <span class="cr-res fail">不合格</span>':''):'—'}</td><td>${ci.due||'—'}</td><td class="num ${calLeftCls(ci)}">${calLeftTxt(ci)}</td>
+    <td>${esc(ci.lp&&ci.lp.rpt||'')}</td><td>${sub(ci)}</td><td class="c-note pre">${esc(x.note||'')}</td></tr>`; }).join('');
+  const cards=rows.map(({x,ci})=>{ const s=calSt(ci.st); return `<div class="cal-cd" data-id="${x.id}" style="--c:${s.c}">
+    <div class="a"><b class="mono">${esc(calName(x))}</b><span class="cr-st" style="--c:${s.c}">${s.t}</span></div>
+    <div class="b">${esc([hwName(x.hw),calSite(x)+' '+calLineTxt(x)].filter(v=>String(v).trim()).join(' · '))}${x.loc&&x.loc!=='line'?` · ${CAL_LOC[x.loc]||''}`:''}</div>
+    <div class="c">${ci.due?`到期 ${ci.due} · <span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>`:'還沒有合格的校正紀錄'}${ci.unsub?' · <span class="tag amb">報告未交</span>':''}</div></div>`; }).join('');
+  return `<div class="cr-xl-wrap cal-xl-wrap"><table class="cr-xl cal-xl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div><div class="cal-cards">${cards}</div>`;
+}
+function renderCal(bodyOnly){
+  const pg=$('#pg-cal'); if(!pg) return; const u=calUI(), rows=calRows();
+  if(bodyOnly&&$('#cal-body',pg)){ $('#cal-body',pg).innerHTML=calBody(rows); $('#cal-n',pg).textContent=rows.length+' 台'; return; }
+  const all=live('insts').map(x=>({x,ci:calInfo(x)})), cnt={}; CAL_STS.forEach(s=>cnt[s.k]=0); all.forEach(r=>cnt[r.ci.st]++);
+  const act=all.length-cnt.scrap, unsub=all.filter(r=>r.ci.unsub).length, unf=calUnfiled();
+  const sites=[...new Set([...all.map(r=>calSite(r.x)),...liveLines().map(l=>l.site)].filter(Boolean))].sort(siteCmp);
+  const hws=live('hws').filter(h=>h.cal||all.some(r=>r.x.hw===h.id));
+  const ab=(n,cls,on,key,txt,tip)=>n?`<button class="oa ${cls}${on?' on':''}" data-att="${key}" title="${tip}（點一下只看這些，再點一次取消）">${txt} ${n}</button>`:'';
+  const att=[ab(cnt.over,'red',u.st==='over','over','逾期','已過到期日、還沒送校的設備'),ab(cnt.fail,'red',u.st==='fail','fail','不合格','最近一次校正結果不合格'),
+    ab(cnt.soon,'amb',u.st==='soon','soon','即將到期',`${CAL_SOON} 天內到期`),ab(cnt.none,'amb',u.st==='none','none','無紀錄','還沒有任何合格的校正紀錄，算不出到期日'),
+    ab(unsub,'amb',u.att==='unsub','unsub','報告未交',`校正合格超過 ${CAL_SUB_DAYS} 天，報告還沒交儀校室`),
+    unf.length?`<button class="oa amb${u.unf?' on':''}" data-att="unf" title="這些產線登記的相機需要校正，但還沒有建立設備資料（點一下展開清單）">未建檔 ${unf.length} 條線</button>`:''].join('')||'<span class="oa ok">✓ 沒有</span>';
+  const opt=(v,t,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`;
+  pg.innerHTML=`<div class="ov-top${window.scrollY>4?' stuck':''}"><div class="card ov-strip cal-top">
+    <div class="os-t" title="AIC／AIL 相機年度校正">校正管控${GI('cal')}</div>
+    <div class="os-bar"><div class="sbar">${CAL_STS.filter(s=>cnt[s.k]).map(s=>`<i style="flex:${cnt[s.k]};background:${s.c}" title="${s.t}：${cnt[s.k]} 台">${cnt[s.k]}</i>`).join('')}</div>
+      <div class="os-leg cr-sleg">${CAL_STS.map(s=>`<span class="${u.st===s.k?'on':''}" data-st="${s.k}" title="只看「${s.t}」（再點一次取消）"><b style="background:${s.c}"></b>${s.t}</span>`).join('')}</div></div>
+    <div class="os-n"><b>${act}</b><span>台列管中</span></div>
+    <div class="os-n"><b>${cnt.ok+cnt.soon}</b><span>台在有效期內</span></div>
+    <div class="os-a"><span class="os-at">需要注意</span>${att}</div>
+  </div></div>
+  <div class="cr-bar cal-bar">
+    <select class="in" data-f="site"><option value="">全部廠區</option>${sites.map(s=>opt(s,s,u.site)).join('')}</select>
+    <select class="in" data-f="hw"><option value="">全部型號</option>${hws.map(h=>opt(h.id,h.name,u.hw)).join('')}</select>
+    <select class="in" data-f="st"><option value="">全部狀態</option>${CAL_STS.map(s=>opt(s.k,s.t,u.st)).join('')}</select>
+    <select class="in" data-f="loc"><option value="">全部位置</option>${Object.entries(CAL_LOC).map(([k,t])=>opt(k,t,u.loc)).join('')}</select>
+    <input class="in cr-q" data-f="q" placeholder="搜尋序號、編號、線別、報告…" value="${esc(u.q)}">
+    <span class="r"><span class="muted" id="cal-n" style="font-size:11px">${rows.length} 台</span><button class="btn pri sm" data-a="new">＋ 新增設備</button></span></div>
+  <div class="cr-hint">${calHint(u)}</div>
+  ${u.unf&&unf.length?`<div class="card cal-unf"><div class="h"><b>未建檔的產線（${unf.length}）</b><span class="muted">登記的相機型號需要校正，但還沒有設備資料；點一條線建立</span><button class="btn sm" data-unfall="1">全部先建立</button></div>
+    <div class="ls">${unf.sort((a,b)=>siteCmp(a.site,b.site)||lineLabel(a).localeCompare(lineLabel(b))).map(l=>`<button class="chip" data-unf="${l.id}" title="新增一台掛在這條線的設備">＋ ${esc(l.site+' '+lineLabel(l))} · ${esc(hwName(l.hw))}</button>`).join('')}</div></div>`:''}
+  <div id="cal-body">${calBody(rows)}</div>`;
+}
+async function onCalClick(e){
+  const t=e.target, u=calUI();
+  const lg=t.closest('.cr-sleg [data-st]'); if(lg){ u.st=u.st===lg.dataset.st?'':lg.dataset.st; u.att=''; saveUI(); renderCal(); return; }
+  const th=t.closest('th[data-sort]'); if(th){ const k=th.dataset.sort; if(u.sort!==k){u.sort=k;u.dir=1}else if(u.dir>0)u.dir=-1;else{u.sort='';u.dir=1} saveUI(); renderCal(); return; }
+  const b=t.closest('button');
+  if(b){ const d=b.dataset;
+    if(d.att){ if(d.att==='unf') u.unf=!u.unf; else if(d.att==='unsub'){ u.att=u.att==='unsub'?'':'unsub'; u.st=''; } else { u.st=u.st===d.att?'':d.att; u.att=''; } saveUI(); renderCal(); return; }
+    if(d.a==='new') return newCal();
+    if(d.unf){ const l=byId('lines',d.unf); if(l) newCal({hw:l.hw,line:l.id,site:l.site}); return; }
+    if(d.unfall) return calCreateAll();
+    return; }
+  const r=t.closest('[data-id]'); if(r&&r.closest('#cal-body')) openCal(r.dataset.id);
+}
+function onCalInput(e){
+  const el=e.target, f=el.dataset.f; if(!f) return; if(el.tagName==='SELECT'&&e.type!=='change') return;
+  const u=calUI(); u[f]=el.value; saveUI(); if(f==='q') renderCal(true); else renderCal();
+}
+/** 總覽「需要注意」：校正逾期／不合格／即將到期（點一下到校正管控） */
+function calOvChips(){
+  const n={over:0,fail:0,soon:0}; live('insts').forEach(x=>{ const s=calInfo(x).st; if(s in n) n[s]++; });
+  return [n.over?`<button class="oa red" onclick="calGo('over')" title="已過校正到期日的相機（點一下到校正管控查看）">📏 校正逾期 ${n.over}</button>`:'',
+    n.fail?`<button class="oa red" onclick="calGo('fail')" title="最近一次校正不合格的相機">📏 校正不合格 ${n.fail}</button>`:'',
+    n.soon?`<button class="oa amb" onclick="calGo('soon')" title="${CAL_SOON} 天內校正到期的相機">📏 校正即將到期 ${n.soon}</button>`:''].join('');
+}
+/** 產線面板：這條線相機的校正狀態（相機型號需校正、或已有設備掛在這條線才顯示） */
+function calLineSec(l){
+  const h=byId('hws',l.hw), need=!!(h&&!h.deleted&&h.cal), xs=calOfLine(l.id); if(!need&&!xs.length) return '';
+  const rows=xs.map(x=>{ const ci=calInfo(x), s=calSt(ci.st); return `<div><button class="chip" onclick="openCal('${x.id}')" title="開啟這台設備">${esc(calName(x))}</button> <span class="cr-st" style="--c:${s.c}">${s.t}</span>
+    ${ci.due?` 到期 ${ci.due}（<span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>）`:''}${ci.unsub?' <span class="tag amb">報告未交</span>':''}${l.hw&&x.hw&&x.hw!==l.hw?` <span class="cal-mis">⚠ 設備型號是「${esc(hwName(x.hw))}」，和這條線登記的不同</span>`:''}</div>`; }).join('');
+  return `<div class="ds"><h4>📏 相機校正 <small>AIC／AIL 年度校正，在「校正管控」維護</small></h4><div class="cal-ln">${rows||`<div>⚠ 這條線的相機（${esc(h.name)}）需要年度校正，但還沒有建立設備資料<button class="btn sm" onclick="newCal({hw:'${l.hw}',line:'${l.id}',site:'${esc(l.site)}'})">＋ 建立設備</button></div>`}</div></div>`;
+}
+async function calCreateAll(){
+  const ls=calUnfiled(); if(!ls.length) return;
+  if(!(await confirmBox(`為 ${ls.length} 條線各建立一台設備（型號照產線登記的相機，位置＝產線使用中）？\n序號、財產編號、校正紀錄之後再一台一台補。`,'全部建立'))) return;
+  const by=USER.name||'未具名', now=new Date().toISOString();
+  ls.forEach(l=>commit('insts',{id:uid('d'),sn:'',hw:l.hw,loc:'line',line:l.id,site:l.site,createdBy:by,createdAt:now},`校正管控：新增設備（${l.site} ${lineLabel(l)}，序號待補）`));
+  calUI().unf=false; saveUI(); renderCal(); toast(`已建立 ${ls.length} 台設備，記得補上序號`+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+}
+// ── 校正設備編輯面板 ──
+let CA=null;
+const caGet=k=>k.split('.').reduce((o,p)=>o==null?undefined:o[p],CA.w);
+function caSet(k,v){ const ks=k.split('.'); let o=CA.w; for(let i=0;i<ks.length-1;i++){ if(!isObj(o[ks[i]])) o[ks[i]]={}; o=o[ks[i]]; } const l=ks[ks.length-1]; if(v===''||v==null||v===false) delete o[l]; else o[l]=v; }
+function newCal(pre){ const x={id:uid('d'),loc:'line',...(pre||{})}; if(!x.hw){ const h=live('hws').find(h=>h.cal); if(h) x.hw=h.id; } CA={orig:clone(x),w:x,isNew:true}; calOpenDw(); }
+function openCal(id){ const x=byId('insts',id); if(!x||x.deleted) return; CA={orig:clone(x),w:clone(x),isNew:false}; calOpenDw(); }
+function calOpenDw(){ $('#caldw').classList.add('on'); $('#cal-ov').classList.add('on'); renderCalDw(); const b=$('#caldw .dw-b'); if(b) b.scrollTop=0; }   // 換一台設備要從最上面看起
+async function closeCal(force){
+  if(!CA) return; if(!force&&!eq(CA.orig,CA.w)&&!(await confirmBox('有尚未儲存的修改，確定要放棄嗎？','放棄修改'))) return;
+  CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
+}
+function renderCalDw(){
+  if(!CA) return; const w=CA.w, o=CA.orig, dw=$('#caldw'), body=$('.dw-b',dw), sc=body?body.scrollTop:0, adm=isAdmin(), cur=byId('insts',w.id), ci=calInfo(w), s=calSt(ci.st), h=calHw(w), ln=calLine(w);
+  const v=k=>esc(caGet(k)??'');
+  const inp=(lb,k,ph,type,cls)=>`<div class="f ${cls||''}"><label>${lb}</label><input class="in" ${type?`type="${type}"`:''} data-k="${k}" value="${v(k)}" placeholder="${esc(ph||'')}"></div>`;
+  const sel=(lb,k,opts,cls)=>`<div class="f ${cls||''}"><label>${lb}</label><select class="in" data-k="${k}">${opts.map(([val,t])=>`<option value="${esc(val)}" ${String(caGet(k)??'')===val?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  let hwl=live('hws').filter(x=>x.cal||x.id===w.hw); if(!hwl.length) hwl=live('hws');
+  const hwOpts=[['','(請選擇)'],...hwl.map(x=>[x.id,(x.brand?x.brand+' ':'')+x.name+(x.cal?'':'（未設定需校正）')])]; if(w.hw&&!h) hwOpts.push([w.hw,'(已刪除的型號)']);
+  const bySite={}; liveLines().forEach(l=>(bySite[l.site]=bySite[l.site]||[]).push(l)); const sites=Object.keys(bySite).sort(siteCmp);
+  const lineSel=`<div class="f" style="grid-column:span 2"><label>產線（平台上的線）</label><select class="in" data-k="line"><option value="">(不掛產線／平台上沒有這條線)</option>${sites.map(st=>`<optgroup label="${esc(st)}">${bySite[st].sort((a,c)=>lineLabel(a).localeCompare(lineLabel(c))).map(l=>`<option value="${l.id}" ${w.line===l.id?'selected':''}>${esc(st+' '+lineLabel(l))}${l.hw?' · '+esc(hwName(l.hw)):''}</option>`).join('')}</optgroup>`).join('')}${w.line&&!ln?`<option value="${esc(w.line)}" selected>(已刪除的產線)</option>`:''}</select></div>`;
+  const siteOpts=[['','(未指定)'],...sites.map(x=>[x,x])]; if(w.site&&!sites.includes(w.site)) siteOpts.push([w.site,w.site]);
+  const mis=ln&&ln.hw&&w.hw&&ln.hw!==w.hw?`<div class="cal-mis">⚠ 這條線在平台登記的相機是「${esc(hwName(ln.hw)||'(已刪除的型號)')}」，和這台設備的型號不同；請確認哪一邊要更新。</div>`:'';
+  const logs=CA.isNew?[]:DB.log.filter(e=>e.ref===w.id);
+  dw.innerHTML=`
+  <div class="dw-h"><div><div class="t1">${CA.isNew?'新增校正設備':esc(calName(w)+(h?' · '+h.name:''))}</div>
+    <div class="t2">${CA.isNew?'序號、型號必填；校正紀錄可以之後再補':`${w.createdBy?`${esc(w.createdBy)} 建立 · `:''}最後更新 ${relTime(cur&&cur.updatedAt)} · ${esc((cur&&cur.updatedBy)||'')}`}</div></div>
+    <button class="x" data-act="close" aria-label="關閉">✕</button></div>
+  <div class="dw-b">
+    ${!CA.isNew&&cur&&cur.updatedAt!==o.updatedAt?`<div class="notice">⚠ ${esc(cur.updatedBy||'其他同仁')} 剛更新了這台設備；儲存時只會套用你改動的欄位，其他人的修改會保留。</div>`:''}
+    <div class="ds"><h4>狀態 <span class="r"><span class="cr-st" style="--c:${s.c}">${s.t}</span></span></h4>
+      <div class="cal-sum">${ci.due?`到期日 <b>${ci.due}</b>（<span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>）· 上次合格 ${esc(ci.lp.d)}`:'還沒有合格的校正紀錄，算不出到期日'} · 週期 ${ci.cyc} 個月</div>
+      ${ci.unsub?`<div class="cal-nt">⚠ 上次校正（${esc(ci.lp.d)}）合格已超過 ${CAL_SUB_DAYS} 天，報告還沒交儀校室；交了之後在下面的校正紀錄點「未交」改成已交。</div>`:''}
+      <h4 style="margin-top:12px">位置 <small>點選切換；不用的設備改「報廢」保留紀錄</small></h4>
+      <div class="cr-sts">${Object.entries(CAL_LOC).map(([k,t])=>`<button style="--c:${CAL_LOC_C[k]}" class="${(w.loc||'line')===k?'on':''}" data-loc="${k}">${t}</button>`).join('')}</div></div>
+    <div class="ds"><h4>基本資料</h4><div class="fg c3">
+      ${inp('序號（S/N）'+(CA.isNew?'＊':''),'sn','相機上的序號')}${inp('財產編號','asset','')}${inp('儀校室列管編號','calNo','')}
+      ${sel('型號＊','hw',hwOpts)}${inp('廠商／品牌','brand',h&&h.brand?h.brand:'')}${inp('校正週期（月）','cyc',`預設 ${(h&&+h.cyc)||12}（型號設定）`,'number')}</div></div>
+    <div class="ds"><h4>使用廠區與線別</h4><div class="fg c3">
+      ${lineSel}${ln?`<div class="f"><label>廠區</label><input class="in" value="${esc(ln.site)}" disabled title="跟著產線"></div>`:sel('廠區','site',siteOpts)}
+      ${ln?'':inp('線別（文字）','lineTxt','平台上沒有這條線時填','','')}</div>${mis}</div>
+    <div class="ds"><h4>校正紀錄 <small>最新的在上面；到期日用最近一筆「合格」計算</small></h4>
+      ${ci.rs.length?`<div class="cal-rec-w"><table class="cr-vf cal-rec"><thead><tr><th>校正日</th><th>結果</th><th>報告編號</th><th>校正單位</th><th>交儀校室</th><th>備註／記錄人</th><th></th></tr></thead><tbody>${ci.rs.map(r=>`<tr><td>${esc(r.d)}</td><td><span class="cr-res ${r.res==='fail'?'fail':'pass'}">${CAL_RES[r.res]||'合格'}</span></td><td>${esc(r.rpt||'')}</td><td>${esc(r.org||'')}</td>
+        <td><button class="chip${r.sub?' on':''}" data-sub="${r.id}" title="${r.sub?`已交（${esc(r.subD||'')}）；點一下改回未交`:'點一下標記「報告已交儀校室」（日期＝今天）'}">${r.sub?'✓ '+esc(md(r.subD)||'已交'):'未交'}</button></td>
+        <td class="nt">${esc(r.note||'')} <small class="muted">${esc(r.by||'')}</small></td><td><button class="x" data-delrec="${r.id}" title="刪除這筆">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有校正紀錄</div>'}
+      <div class="fg c3" style="margin-top:10px">
+        <div class="f"><label>校正日</label><input class="in" type="date" id="cal-r-d" value="${todayStr()}"></div>
+        <div class="f"><label>結果</label><select class="in" id="cal-r-res">${Object.entries(CAL_RES).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
+        <div class="f"><label>報告編號</label><input class="in" id="cal-r-rpt"></div>
+        <div class="f"><label>校正單位</label><input class="in" id="cal-r-org" placeholder="例：原廠"></div>
+        <div class="f" style="grid-column:span 2"><label>備註（選填）</label><input class="in" id="cal-r-note"></div></div>
+      <div style="text-align:right;margin-top:8px"><button class="btn sm" data-addrec="1">新增校正紀錄</button></div></div>
+    <div class="ds"><h4>備註</h4><textarea class="in" rows="2" style="width:100%" data-k="note">${v('note')}</textarea></div>
+    ${CA.isNew?'':`<div class="ds"><h4>變更紀錄 <small>${logs.length} 筆</small></h4><div class="logl">${logs.length?logs.slice(-20).reverse().map(e=>`<div class="le">${esc(e.msg)}<div class="m">${esc(e.by)} · ${new Date(e.t).toLocaleString('zh-TW',{hour12:false})}</div></div>`).join(''):'<div class="empty">還沒有紀錄</div>'}</div></div>`}
+  </div>
+  <div class="dw-f">${CA.isNew?'':`<button class="btn danger" data-act="del" ${adm?'':'disabled title="刪除設備限管理員；不用的設備請把位置改成「報廢」"'}>🗑 刪除</button>`}
+    <div class="r"><button class="btn" data-act="close">關閉</button><button class="btn pri" data-act="save">💾 儲存</button></div></div>`;
+  $('.dw-b',dw).scrollTop=sc;
+}
+function onCalDwInput(e){
+  if(!CA) return; const el=e.target, k=el.dataset.k; if(!k) return;
+  caSet(k,el.type==='checkbox'?el.checked:el.value);
+  if(k==='line'&&e.type==='change'){ const l=byId('lines',el.value); if(l) CA.w.site=l.site; }
+  if(e.type==='change'&&(el.tagName==='SELECT'||el.type==='checkbox')) renderCalDw();
+}
+async function onCalDwClick(e){
+  if(!CA) return; const b=e.target.closest('button'); if(!b) return; const d=b.dataset, w=CA.w;
+  if(d.act==='close') return closeCal(); if(d.act==='save') return saveCal(); if(d.act==='del') return delCal();
+  if(d.loc){ w.loc=d.loc; renderCalDw(); return; }
+  if(d.sub){ const r=(w.cal||{})[d.sub]; if(!r) return; if(r.sub){ delete r.sub; delete r.subD; } else { r.sub=true; r.subD=todayStr(); } renderCalDw(); return; }
+  if(d.delrec){ if(!(await confirmBox('刪除這筆校正紀錄？（儲存後生效）','刪除'))) return; if((CA.orig.cal||{})[d.delrec]) w.cal[d.delrec].deleted=true; else delete w.cal[d.delrec]; renderCalDw(); return; }   // 已上傳的紀錄用標記刪除，多人合併時才不會被別人的版本補回來
+  if(d.addrec){ const g=id=>(($('#cal-r-'+id)||{}).value||'').trim(), r={d:g('d')||todayStr(),res:g('res')||'pass',by:USER.name||'未具名',t:new Date().toISOString()};
+    ['rpt','org','note'].forEach(k=>{ const v=g(k); if(v) r[k]=v; });
+    if(!parseD(r.d)){ toast('請填寫校正日','err'); return; } if(daysFromToday(r.d)>0){ toast('校正日不能晚於今天','err'); return; }
+    w.cal=isObj(w.cal)?w.cal:{}; w.cal[uid('c')]=r;
+    if(w.loc==='cal'){ const back=w.line?'line':'spare'; if(await confirmBox(`這台目前是「送校中」，要改回「${CAL_LOC[back]}」嗎？`,'改回'+CAL_LOC[back])) w.loc=back; }
+    renderCalDw(); toast('已加入校正紀錄，記得按「儲存」','ok'); }
+}
+async function saveCal(){
+  const w=CA.w, o=CA.orig, sn=String(w.sn||'').trim();
+  if(sn!==(w.sn||'')) caSet('sn',sn);
+  if(CA.isNew&&!sn){ toast('請填寫序號','err'); return; }
+  if(!w.hw){ toast('請選擇型號','err'); return; }
+  if(!CA.isNew&&eq(o,w)){ closeCal(true); return; }
+  if(sn&&sn!==(o.sn||'')&&live('insts').some(x=>x.id!==w.id&&String(x.sn||'').trim().toLowerCase()===sn.toLowerCase())&&!(await confirmBox(`已經有序號「${sn}」的設備，確定還要儲存嗎？`,'仍要儲存'))) return;
+  const cur=byId('insts',w.id);
+  if(cur&&cur.deleted&&!CA.isNew){ if(!(await confirmBox(`這台設備已被 ${cur.updatedBy||'其他同仁'} 刪除。\n要還原並套用你的修改嗎？`,'還原並儲存'))) return; }
+  const next=cur&&!CA.isNew?merge3(o,w,cur,'',[]):clone(w); if(cur&&cur.deleted) delete next.deleted;
+  const ln=calLine(next); if(ln) next.site=ln.site;
+  const by=USER.name||'未具名'; if(CA.isNew){ next.createdBy=by; next.createdAt=new Date().toISOString(); }
+  const oc=isObj(o.cal)?o.cal:{}, wc=isObj(w.cal)?w.cal:{};
+  const nRec=Object.keys(wc).filter(id=>!oc[id]&&!wc[id].deleted).length, nSub=Object.keys(wc).filter(id=>oc[id]&&wc[id].sub&&!oc[id].sub).length;
+  const parts=[(w.loc||'line')!==(o.loc||'line')?`位置改為「${CAL_LOC[w.loc||'line']}」`:'',nRec?`新增 ${nRec} 筆校正紀錄`:'',nSub?'報告已交儀校室':''].filter(Boolean);
+  const msg=CA.isNew?`校正管控：新增設備 ${calName(next)}`+(nRec?`（含 ${nRec} 筆校正紀錄）`:''):`校正管控：${calName(next)}：`+(parts.length?parts.join('，'):'更新內容');
+  CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
+  commit('insts',next,msg); if(ED&&$('#drawer').classList.contains('on')) renderDrawer();   // 從產線面板開的：更新面板上的校正狀態
+  toast('✅ 已儲存'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+}
+async function delCal(){
+  if(!isAdmin()){ toast('刪除設備限管理員；不用的設備請把位置改成「報廢」','err'); return; }
+  const o=CA.orig; if(!(await confirmBox(`刪除設備「${calName(o)}」？\n不用的設備建議改成「報廢」保留校正紀錄；刪除後 90 天內管理員可從雲端資料還原。`,'刪除'))) return;
+  CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
+  removeEnt('insts',o.id,`校正管控：刪除設備 ${calName(o)}`); toast('已刪除','ok');
+}
+
 let ED=null;
 function openLine(id){ const l=byId('lines',id); if(!l) return; ED={orig:clone(l),w:clone(l),isNew:false}; openDrawer(); }
 function openDrawer(){ $('#drawer').classList.add('on'); $('#dw-ov').classList.add('on'); renderDrawer(); }
@@ -2377,6 +2660,7 @@ function renderDrawer(){
         ${kd.slice().reverse().map(d=>`<tr><td>${esc(d)}</td>${KPI_REC.map(x=>`<td style="color:${kpiBad(w,x.k,k[d][x.k])?'var(--warn)':'inherit'}">${esc(k[d][x.k]??'—')}</td>`).join('')}<td>${esc(k[d].model||'—')}</td><td style="width:1%"><button class="x" data-delkpi="${esc(d)}" title="刪除">✕</button></td></tr>`).join('')}</table>`:''}
     </details>
 
+    ${ED.isNew?'':calLineSec(w)}
     <div class="ds"><h4>備註</h4><textarea class="in" style="width:100%" data-p="note" placeholder="其他補充說明、風險、決議…">${esc(w.note||'')}</textarea></div>
 
     ${ED.isNew?'':`<details class="ds" data-sec="log" ${ED.open.log?'open':''}><summary><h4>變更紀錄<span class="r sumtxt muted">${DB.log.filter(e=>e.ref===w.id).length} 筆</span></h4></summary><div class="logl">${DB.log.filter(e=>e.ref===w.id).slice(-20).reverse().map(e=>`<div class="le">${esc(e.msg)}<div class="m">${esc(e.by)} · ${new Date(e.t).toLocaleString('zh-TW',{hour12:false})}</div></div>`).join('')||'<div class="empty">尚無紀錄</div>'}</div></details>`}
@@ -2895,8 +3179,8 @@ function renderMaster(){
       ${liveSorted('sites').map(s=>`<tr><td style="white-space:nowrap"><b>${esc(s.id)}</b></td><td>${inp('sites',s.id,'name',s.name)}</td><td>${inp('sites',s.id,'region',s.region,'例：廈門 XM')}</td><td><input class="in" list="dl-people" value="${esc(s.owner||'')}" placeholder="姓名" onchange="mSet('sites','${s.id}','owner',this.value)"></td><td></td></tr>`).join('')}</table></div>
 
     <div class="card mcard" id="m-hws"><h3>📷 硬體管理${GI('hw')}<small>畫檢設備使用的相機：品牌、型號與備註</small><button class="btn sm" onclick="mAdd('hws',{name:'新相機'})">＋ 新增</button></h3>
-      <table class="mt"><tr><th style="width:24%">品牌</th><th style="width:28%">型號</th><th>備註</th><th style="width:60px">使用中</th><th></th></tr>
-      ${liveSorted('hws').map(h=>`<tr><td>${inp('hws',h.id,'brand',h.brand,'＋ 品牌')}</td><td>${inp('hws',h.id,'name',h.name)}</td><td>${inp('hws',h.id,'note',h.note,'＋ 備註')}</td><td class="muted" style="font-size:11px">${L.filter(l=>l.hw===h.id).length} 條</td><td class="ac">${mv('hws',h.id)}</td></tr>`).join('')}</table></div>
+      <table class="mt"><tr><th style="width:22%">品牌</th><th style="width:24%">型號</th><th>備註</th><th style="width:54px" title="需要年度校正（AIC／AIL）；勾選後會出現在「校正管控」">需校正</th><th style="width:74px">週期（月）</th><th style="width:60px">使用中</th><th></th></tr>
+      ${liveSorted('hws').map(h=>`<tr><td>${inp('hws',h.id,'brand',h.brand,'＋ 品牌')}</td><td>${inp('hws',h.id,'name',h.name)}</td><td>${inp('hws',h.id,'note',h.note,'＋ 備註')}</td><td style="text-align:center"><input type="checkbox" ${h.cal?'checked':''} onchange="mSetCal('${h.id}','cal',this.checked)" title="需要年度校正"></td><td>${h.cal?`<input class="in" type="number" min="1" max="120" style="width:62px" value="${+h.cyc||12}" onchange="mSetCal('${h.id}','cyc',this.value)" title="校正週期（月）">`:''}</td><td class="muted" style="font-size:11px">${L.filter(l=>l.hw===h.id).length} 條</td><td class="ac">${mv('hws',h.id)}</td></tr>`).join('')}</table></div>
 
     <div class="card mcard full" id="m-prod"><h3>📦 產品設定${GI('prodset')}<small>產品別 → 段別 → 型態要檢的項目；修改按「編輯檢測項目」</small><span class="h3r"><button class="btn sm" id="pb-allbtn" onclick="pbAllToggle()">▾ 全部收合</button><button class="btn sm" onclick="mAdd('products',{name:'新產品別',fr:{f01:[]}})">＋ 新增產品別</button></span></h3>
       ${prods.length?prodMatrix(prods,items,forms,plats,L):'<div class="empty">尚無產品別</div>'}
@@ -2965,6 +3249,11 @@ ${esc(tip)}" onclick="mJumpTech('${i.id}','${p.id}')">${IPS[s][0]}</button></td>
   </div>`;
   mcApply(); masterRO(el);
   if(!el.dataset.mcl){ el.dataset.mcl=1; el.addEventListener('click',e=>{ const h=e.target.closest('.mcard>h3'); if(!h||e.target.closest('button,input,select,a,.gi')) return; mcToggle(h.parentElement.dataset.mc); }); }
+}
+function mSetCal(id,f,v){ const o=byId('hws',id); if(!o) return; const n=clone(o);
+  if(f==='cal'){ n.cal=!!v; if(n.cal&&!n.cyc) n.cyc=12; } else n.cyc=Math.min(120,Math.max(1,Math.round(+v)||12));
+  if(eq(n,o)) return renderAll();
+  commit('hws',n,`主檔「相機」${o.name||o.id} 的 ${f==='cal'?'需校正 → '+(n.cal?'是':'否'):'校正週期 → '+n.cyc+' 個月'}`);
 }
 function mSet(c,id,f,v){ const o=byId(c,id); if(!o) return; const n=clone(o); n[f]=v.trim(); if(eq(n,o)) return;
   commit(c,n,`主檔「${{sites:'廠區',products:'產品',items:'檢測項目',techs:'技術能力',plats:'軟體版本',forms:'型態',hws:'相機',steps:'PDCA 關卡'}[c]}」${c==='products'?prodFull(o):o.name||o.id} 的 ${{name:'名稱',short:'簡稱',latest:'最新版本號',region:'地區',owner:'負責人',shape:'形狀',cat:'類別',note:'說明',seg:'段別'}[f]||f} → ${f==='shape'?((PSHAPES.find(x=>x.k===v)||{}).t||v):c==='techs'&&f==='cat'?((TCATS.find(x=>x.k===v)||{}).t||v):v.trim()}`); }
@@ -3146,6 +3435,8 @@ function migrateV2(){
     if(l.next&&l.next.text) l.nextNote=l.next.text;
     if(l.next&&l.next.due){ const cs=stepsSorted().find(s=>!l.done[s.id]); if(cs&&!l.plan[cs.id]) l.plan[cs.id]=l.next.due; }
     delete l.ms; delete l.next; if(!l.forms) l.forms=['f01']; }
+  // v4.30 校正管控：型號 AIC／AIL 開頭的相機預設「需要校正」、週期 12 個月；只補沒有這兩個欄位的，只做一次（讀到雲端之後才做）
+  if(!DB.meta.calSeeded){ for(const h of DB.hws) if(!h.deleted&&h.cal===undefined){ mark('hws',h); h.cal=/^AI[CL]/i.test(String(h.name||'').trim()); if(h.cal&&h.cyc===undefined) h.cyc=12; } DB.meta.calSeeded=true; n++; }
   if(n) saveLocal();
   return n;
 }
@@ -3170,7 +3461,7 @@ function exportCSV(all){
 async function importJSON(file){
   let d; try{ d=JSON.parse(await file.text()); }catch(e){ toast('檔案不是有效的 JSON','err'); return; }
   if(!d||!d.meta||d.meta.app!=='aoi-monitor'){ toast('這不是本平台匯出的資料檔','err'); return; }
-  if(!isAdmin()&&COLLS.some(c=>c!=='lines'&&c!=='changes'&&(d[c]||[]).length)){ toast('檔案裡有主檔資料（產品設定、型態…），只有管理員可以匯入','err',6000); return; }
+  if(!isAdmin()&&COLLS.some(c=>c!=='lines'&&c!=='changes'&&c!=='insts'&&(d[c]||[]).length)){ toast('檔案裡有主檔資料（產品設定、型態…），只有管理員可以匯入','err',6000); return; }
   const n=COLLS.reduce((s,c)=>s+((d[c]||[]).length),0);
   if(!(await confirmBox(`匯入 ${n} 筆資料？\n相同 ID 的資料會以檔案內容為準，並同步上傳。`,'匯入'))) return;
   for(const c of COLLS) for(const x of (d[c]||[])){ const i=DB[c].findIndex(y=>y.id===x.id), prev=i>=0?DB[c][i]:undefined;
@@ -3312,7 +3603,7 @@ function mergeRemote(remote){
         if(r===undefined){ out.push(l); continue; }
         if(DIRTY[c][id]===null){ out.push(clone(r)); delete DIRTY[c][id]; continue; }   // 本機預設種子（新建）但雲端已有同 id → 以雲端為準，不讓預設值蓋掉同仁維護的主檔
         const cf=[], m=merge3(DIRTY[c][id]??undefined,l,r,'',cf);
-        if(cf.length) conflicts.push({c,id,by:r.updatedBy,name:c==='lines'?r.site+' '+lineLabel(r):c==='changes'?`${r.no||''} ${r.title||''}`.trim():(r.name||r.id),fields:cf});
+        if(cf.length) conflicts.push({c,id,by:r.updatedBy,name:c==='lines'?r.site+' '+lineLabel(r):c==='changes'?`${r.no||''} ${r.title||''}`.trim():c==='insts'?'校正設備 '+(r.sn||r.id):(r.name||r.id),fields:cf});
         out.push(m); DIRTY[c][id]=clone(r);
       } else if(r!==undefined) out.push(clone(r));
       else if(!remote) out.push(l);
@@ -3356,7 +3647,7 @@ function schedulePush(){ if(!ghReady()){ setSync('off'); return; } setSync('dirt
   const now=Date.now(); if(!PUSH_FIRST) PUSH_FIRST=now; clearTimeout(PUSH_T);
   PUSH_T=setTimeout(()=>{ PUSH_T=null; pushNow(); },Math.max(0,Math.min(PUSH_IDLE,PUSH_FIRST+PUSH_MAX-now))); }
 /** 同步完成後重畫畫面；使用者正在輸入時先不重畫（避免打到一半的字被洗掉），離開欄位後再補畫 */
-function syncRender(){ const a=document.activeElement; if(a&&a.closest&&a.closest('.page,#drawer,#crdw')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ RENDER_PENDING=true; return; } RENDER_PENDING=false; renderAll(); }
+function syncRender(){ const a=document.activeElement; if(a&&a.closest&&a.closest('.page,#drawer,#crdw,#caldw')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ RENDER_PENDING=true; return; } RENDER_PENDING=false; renderAll(); }
 function pullNow(opts){
   opts=opts||{}; if(!ghReady()){ setSync('off'); return Promise.resolve(); }
   return withLock(async()=>{
@@ -3510,6 +3801,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.30',d:'2026-12-22',t:['新分頁「📏 **校正管控**」：AIC／AIL 相機一台一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，**自動算出到期日**','**60 天內到期**、逾期、不合格、校正後 **14 天**報告還沒交儀校室，都會出現在總覽「需要注意」','產線面板顯示這條線相機的校正狀態；線上用了需校正的相機卻還沒建設備資料，也會提醒','主檔「硬體管理」可設定哪些型號要校正、週期幾個月（AIC／AIL 已自動勾好，預設 12 個月）']},
   {v:'4.26',d:'2026-12-16',t:['**變更管制**表格模式：每個分類前面加上**分隔標題**，標出分類名稱和項目數','點表格的**欄位標題**就能改排序（再點一次反向，第三次回到依分類）；這個排序只有你看得到，不影響別人']},
   {v:'4.25',d:'2026-12-16',t:['**變更管制**的項目改成**依分類排列**：版本整併 → 功能移植／平展 → 檢出與判定改善 → 檢測品質監控 → 工具與系統','按住 ⠿ 拖拉只在同一分類內調整順序；改了分類的項目會自動移到該分類']},
   {v:'4.24',d:'2026-12-16',t:['**變更管制**的「類別」改成依目的分 5 類：版本整併、功能移植／平展、檢出與判定改善、檢測品質監控、工具與系統','表格模式第一欄改成**分類**，一眼看出每個項目屬於哪一類','可以用搜尋框打分類名稱找項目']},
@@ -3702,6 +3994,7 @@ const GL={
   quick:['例行更新（PDCA）','右上角「<b>PDCA 關卡 ▾</b>」勾選這條線要追蹤哪些時間點；沒勾的不顯示，也不算進完成度與時程。<br>每週例行只要做三件事：<b>完成的關卡打勾</b>、<b>更新預計日</b>、<b>有沒有卡關</b>。<br>狀態沒有變化時，按面板最下面的「<b>✓ 無變動</b>」，會重設「待更新」提醒。'],
   batch:['批次升版','勾選多條線，一次套用同一個版本類別與版本號，不用一條一條改。'],
   ms:['里程碑','PDCA 中標「里程碑」的關卡：<b>機台進廠、SAT 驗收、量產上線</b>。勾選完成就是實際日，不用另外填；總覽的「量產上線時程」用的是量產上線這一關。'],
+  cal:['校正管控','AIC／AIL 相機每年要送校，校正報告交<b>儀校室</b>列管。<br><b>到期日＝最近一次「合格」的校正日＋週期</b>（預設 12 個月，在「主檔設定 → 硬體管理」按型號設定，單台也可以另外設定）；那個月沒有這一天就用月底。<br>狀態：<b>有效</b>、<b>即將到期</b>（60 天內）、<b>逾期</b>、<b>不合格</b>（最近一次結果不合格）、<b>無紀錄</b>（還沒有合格紀錄）、<b>送校中</b>、<b>報廢</b>。合格超過 14 天報告還沒交儀校室，會提醒「報告未交」。'],
   hw:['硬體（相機）','這條線畫檢設備用的<b>相機型號</b>（例如 151MP、AIL151-55）。清單在「主檔設定 → 硬體管理」維護（品牌、型號、備註）；矩陣可以用「全部硬體」篩選，快速找出用同一款相機的線。'],
   sw:['軟體版本','這條線使用的<b>版本類別</b>與<b>版本號</b>（版本號本身就看得出日期）。版本類別不在這條線（產品別 + 型態）的建議版本內時會標<b style="color:#d99400">黃色</b>，滑鼠移上去可以看缺哪些功能。'],
   kpi:['上線後 KPI','量產後定期記錄過檢率、漏檢率和當時生產的 Model，看趨勢有沒有變好。<b style="color:#e0563f">紅色</b>＝沒達到目標（目標每條線可以自己設）。'],
@@ -3729,7 +4022,7 @@ const GUIDES={
     {el:()=>$gd('roadmap'),t:'量產上線時程',d:'每一列是一個廠區，每個圈是一條線的量產上線日：<b style="color:#36b37e">● 已上線</b>、<b style="color:#2f6fd0">○ 計畫中</b>、<b style="color:#e0563f">○ 已過計畫日還沒上線</b>。<br>時間軸是<b>真實比例</b>，紅色虛線是今天。點圈可以打開那條線。'},
     {el:()=>$gd('ov-up'),t:'接下來 30 天 & 逾期',d:'從每條線的「下一步行動」和還沒完成的里程碑整理出來，<b>逾期的排最前面</b>。開週會可以直接看這張。<br>點標題可以和右邊的「最新動態」<b>一起收合</b>；最新動態只顯示最近 7 筆，往下捲看更早的。'},
     {el:()=>$gd('ov-feed'),t:'最新動態',d:'誰在什麼時候改了什麼，全部門共用。想知道其他廠區最近在忙什麼，看這裡。'},
-    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🔧 變更管制</b>：AOI 功能修改與測試驗證追蹤。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估，從右下角的 <b>i</b> 打開。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
+    {el:()=>$gd('nav'),t:'其他分頁',d:'<b>▦ 能力矩陣</b>：完整狀態，<b>各廠區在這裡更新資料</b>。<br><b>🔧 變更管制</b>：AOI 功能修改與測試驗證追蹤。<br><b>📏 校正管控</b>：AIC／AIL 相機年度校正到期、報告交儀校室。<br><b>🧭 導入指引</b>：新產品 / 新產線導入前先評估，從右下角的 <b>i</b> 打開。<br><b>⚙ 主檔設定</b>：產品、檢測項目、技術能力、PDCA 步驟的共用定義。<br>每頁都有自己的導覽，切過去再按右下角的 <b>i</b> →「導覽這一頁」。'},
     {el:()=>[$gd('userBtn'),$gd('syncBtn')],t:'你的名字與雲端同步',d:'<b>👤</b> 是你的名字，會記錄在每一筆變更上。<br>雲朵顏色：<b style="color:#1d7a52">綠</b>＝已同步、<b style="color:#8a5d00">黃</b>＝同步中 / 待上傳、<b style="color:#b8391f">紅 ⚠</b>＝失敗（修改已存在本機，會自動重試）；滑鼠停在雲朵上看詳細狀態。<br>第一次使用請按這裡貼上<b>自己的 GitHub 權杖</b>（找 Johnny 拿設定連結）。'},
     GD_END],
   matrix:[
@@ -3772,6 +4065,13 @@ const GUIDES={
     {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到。'},
     {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],
+  cal:[
+    {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、財產編號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
+    {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
+    {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
+    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。'},
+    {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
+    GD_END],
   line:[
     {el:gq('#drawer .dw-h'),t:'產線編輯面板',d:'改完按右下「<b>💾 儲存</b>」才會生效並同步。如果你在編輯時有人也改了這條線，<b>只會寫入你改的欄位</b>。<br>狀態沒變化就按左下「<b>✓ 無變動</b>」，會重設「待更新」提醒。'},
     {el:dsBy('例行更新'),t:'例行更新',d:'平常只需要這一區：<b>勾選完成的關卡</b>（自動記完成日）、<b>填預計日</b>、有卡關就勾起來。<br>「下一步」自動就是目前關卡，需要補充才寫說明。'},
@@ -3780,7 +4080,7 @@ const GUIDES={
     {el:dsBy('KPI'),t:'上線後 KPI',d:'量產後記錄過檢率、漏檢率和生產的 Model。'},
     {el:gq('#drawer .dw-f'),t:'儲存',d:'按「<b>💾 儲存</b>」寫入並同步，變更紀錄會記下你改了什麼。'}],
 };
-const GD_NAME={overview:'總覽',matrix:'能力矩陣',changes:'變更管制',guide:'導入指引',master:'主檔設定',line:'產線編輯'};
+const GD_NAME={overview:'總覽',matrix:'能力矩陣',changes:'變更管制',cal:'校正管控',guide:'導入指引',master:'主檔設定',line:'產線編輯'};
 function gdPage(){ return ED&&$('#drawer').classList.contains('on')?'line':UI.page; }
 function gdVis(e){ if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0; }
 function gdEls(st){ if(!st.el) return []; let x=st.el(); x=Array.isArray(x)?x:[x]; return x.filter(gdVis); }
@@ -3886,12 +4186,12 @@ const OFF_PAGES=['quick'];   // quick（快速更新）v3.6 已移除，保留�
 function showPage(pg){
   if(OFF_PAGES.includes(pg)) pg='overview';
   UI.page=pg; saveUI(); $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.pg===pg));
-  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+pg)); $('#main').classList.toggle('wide',pg==='matrix'||(pg==='changes'&&crUI().view==='xl'));
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+pg)); $('#main').classList.toggle('wide',pg==='matrix'||pg==='cal'||(pg==='changes'&&crUI().view==='xl'));
   renderAll(); window.scrollTo(0,0); guideHintSoon();
 }
 function renderAll(){
   $('#userLb').textContent=USER.name||'未設定'; $('#userBtn').classList.toggle('adm',!!GH.token&&isAdmin()); $('#userBtn').title=GH.token&&isAdmin()?'使用者設定（管理員：可以修改主檔設定）':'使用者設定';
-  if(UI.page==='overview') renderOverview(); else if(UI.page==='matrix') renderMatrix(); else if(UI.page==='guide') renderGuide(); else if(UI.page==='changes') renderChanges(); else renderMaster();
+  if(UI.page==='overview') renderOverview(); else if(UI.page==='matrix') renderMatrix(); else if(UI.page==='guide') renderGuide(); else if(UI.page==='changes') renderChanges(); else if(UI.page==='cal') renderCal(); else renderMaster();
   stickySoon();
   if(SYNC.state!=='sync') setSync(ghReady()?(SYNC.state==='off'?'ok':SYNC.state==='ok'&&dirtyCount()?'dirty':SYNC.state==='dirty'&&!dirtyCount()?'ok':SYNC.state):'off',SYNC.msg);
 }
@@ -3906,9 +4206,12 @@ function init(){
   const cw=$('#crdw'); cw.addEventListener('input',onCRInput); cw.addEventListener('change',onCRInput); cw.addEventListener('click',onCRClick);
   $('#pg-changes').addEventListener('click',onChangesClick); $('#pg-changes').addEventListener('input',onChangesInput); $('#pg-changes').addEventListener('change',onChangesInput);
   $('#cr-ov').onclick=()=>closeCR();
+  const kw=$('#caldw'); kw.addEventListener('input',onCalDwInput); kw.addEventListener('change',onCalDwInput); kw.addEventListener('click',onCalDwClick);
+  $('#pg-cal').addEventListener('click',onCalClick); $('#pg-cal').addEventListener('input',onCalInput); $('#pg-cal').addEventListener('change',onCalInput);
+  $('#cal-ov').onclick=()=>closeCal();
   $('#dw-ov').onclick=()=>closeDrawer(); $('#md-ov').onclick=()=>closeModal(MD_RES?false:undefined);
   $('#fileIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importJSON(f); };
-  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(ED) closeDrawer(); else if(CE) closeCR(); });
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(CA) closeCal(); else if(ED) closeDrawer(); else if(CE) closeCR(); });   // 校正設備面板會疊在產線面板上，先關最上層
   window.addEventListener('scroll',stickySoon,{passive:true}); window.addEventListener('resize',stickySoon);
   let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(UI.page==='overview'){ drawRoadmap(); ovFit(); segPtr(); } if(UI.page==='matrix') mxFit(); if(UI.page==='guide') drawGantt(guideCalc()); },120); });
   window.addEventListener('beforeunload',e=>{ if(!_verGo&&ghReady()&&dirtyCount()){ e.preventDefault(); e.returnValue=''; } });

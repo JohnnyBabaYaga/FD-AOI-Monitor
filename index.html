@@ -328,16 +328,18 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-bar .seg button{padding:5px 10px;font-size:12px;} .cr-bar .seg button.on{background:var(--accent);color:#fff;}
 .cr-hint{font-size:11px;color:var(--sub);margin:0 0 6px;}
 .cr-list{display:flex;flex-direction:column;gap:6px;}
-.cr-row{display:grid;grid-template-columns:26px 74px minmax(0,1fr) 150px 130px 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-left:4px solid var(--c,#8a97ab);border-radius:10px;padding:8px 12px 8px 6px;cursor:pointer;}
+.cr-row{display:grid;grid-template-columns:26px 84px minmax(0,1fr) 150px 130px 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-left:4px solid var(--c,#8a97ab);border-radius:10px;padding:8px 12px 8px 6px;cursor:pointer;}
 .cr-row:hover{border-color:var(--border2);box-shadow:0 3px 12px rgba(20,40,80,.08);}
 .cr-row .dg-h{width:26px;height:30px;padding:0;}
-.cr-row .no{font-size:10px;color:var(--sub);font-family:Consolas,ui-monospace,monospace;line-height:1.5;}
+.cr-row .no{font-size:10px;white-space:nowrap;color:var(--sub);font-family:Consolas,ui-monospace,monospace;line-height:1.5;}
 .cr-row .no b{display:block;font-size:13px;color:var(--text);font-family:inherit;}
 .cr-row .tt{font-size:13px;font-weight:800;line-height:1.35;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;}
-.cr-row .rs{font-size:11px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cr-row .lg{font-size:11px;color:var(--text);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cr-row .lg em{font-style:normal;color:var(--sub);margin-right:4px;}
-.cr-row .who{font-size:11px;color:var(--sub);line-height:1.5;} .cr-row .who b{color:var(--text);font-size:12px;}
+.cr-row .tt .cr-st{min-width:66px;justify-content:center;} .cr-row .tt .cr-pr{min-width:54px;text-align:center;}
+.cr-row .rs{font-size:11px;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cr-row .rs b{font-weight:400;color:var(--text);}
+.cr-gh{font-size:12px;font-weight:800;color:#24406e;padding:8px 4px 0;} .cr-gh:first-child{padding-top:0;}
+.cr-gh span{font-weight:600;color:var(--sub);font-size:11px;margin-left:8px;}
+.cr-row .who{font-size:11px;color:var(--sub);line-height:1.5;} .cr-row .who span{display:block;} .cr-row .who b{color:var(--text);font-size:12px;}
 .cr-row .pg{font-size:11px;color:var(--sub);}
 .cr-row .du{text-align:right;font-size:11px;color:var(--sub);line-height:1.6;}
 .cr-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c,#8a97ab);white-space:nowrap;}
@@ -354,9 +356,12 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-xl th.srt{cursor:pointer;user-select:none;} .cr-xl th.srt:hover{background:#2f5490;} .cr-xl th.srt i{font-style:normal;font-size:9px;margin-left:4px;opacity:.9;} .cr-xl th.srt.on{background:#1a3157;}
 .cr-xl tr.cr-grp td,.cr-xl tr.cr-grp:hover td{background:#eef2f8;color:#24406e;font-weight:800;font-size:12px;padding:6px 10px;border-bottom:1px solid #d6deea;cursor:default;}
 .cr-xl tr.cr-grp td span{font-weight:600;color:var(--sub);font-size:11px;margin-left:8px;}
-.cr-xl td.pS{background:#fde4df;}
 .cr-xl td .dg-h{width:24px;height:24px;padding:0;}
 .cr-xl .w1{min-width:180px;} .cr-xl .w2{min-width:220px;} .cr-xl .pre{white-space:pre-wrap;}
+/* 變更管制表格預設的精簡欄位（.cr-xs）：欄寬固定、長文字最多兩行；「全部欄位」用上面原本的樣式 */
+.cr-xs{table-layout:fixed;min-width:1120px;} .cr-xs th{padding:7px 10px;} .cr-xs td{padding:7px 10px;border-right:none;overflow-wrap:anywhere;}
+.cr-xs .c-h{width:34px;padding-left:5px;padding-right:0;} .cr-xs .c-no{width:46px;} .cr-xs .c-prio{width:76px;} .cr-xs .c-title{width:270px;} .cr-xs .c-st{width:250px;} .cr-xs .c-owner{width:78px;} .cr-xs .c-ben{width:104px;} .cr-xs .c-due{width:92px;}
+.cr-xs .mu{color:var(--sub);font-size:11px;margin-top:2px;} .cr-xs .cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .cr-sts{display:flex;flex-wrap:wrap;gap:5px;}
 .cr-sts button{border:1px solid var(--border2);background:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:4px 11px;cursor:pointer;color:var(--sub);}
 .cr-sts button.on{background:var(--c);border-color:var(--c);color:#fff;}
@@ -371,11 +376,12 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-vf th{font-size:10px;color:var(--sub);text-align:left;padding:3px 4px;border-bottom:1px solid var(--border);white-space:nowrap;}
 .cr-vf td{padding:4px;border-bottom:1px solid #f0f3f7;vertical-align:top;}
 .cr-res{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;color:#fff;} .cr-res.pass{background:#36b37e;} .cr-res.cond{background:#d99400;} .cr-res.fail{background:#e0563f;}
-@media (max-width:1100px){ .cr-row{grid-template-columns:26px 70px minmax(0,1fr) 130px 90px;} .cr-row .pgc{display:none;} }
+@media (max-width:1360px){ .cr-xs .c-title{width:220px;} .cr-xs .c-st{width:190px;} }
+@media (max-width:1100px){ .cr-row{grid-template-columns:26px 84px minmax(0,1fr) 130px 90px;} .cr-row .pgc{display:none;} }
 @media (max-width:760px){
   .cr-row{grid-template-columns:26px minmax(0,1fr) auto;row-gap:4px;}
-  .cr-row .no{grid-column:2;grid-row:1;} .cr-row .du{grid-column:3;grid-row:1;}
-  .cr-row .main{grid-column:2/-1;grid-row:2;} .cr-row .who{grid-column:2/-1;grid-row:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .cr-row .no{grid-column:2;grid-row:1;} .cr-row .no b{display:inline;margin-right:6px;} .cr-row .du{grid-column:3;grid-row:1;}
+  .cr-row .main{grid-column:2/-1;grid-row:2;} .cr-row .who{grid-column:2/-1;grid-row:3;display:flex;gap:2px 12px;align-items:center;flex-wrap:wrap;}
   .cr-row .dg-h{grid-row:1/span 3;align-self:start;}
   .cr-bar .cr-q{width:100%;order:9;} .cr-bar .r{margin-left:0;}
   .cr-add{grid-template-columns:minmax(0,1fr);}
@@ -1137,7 +1143,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.3', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -1996,7 +2002,7 @@ const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={merge:'版本整併'
 /** 分類（v4.24 起依「要解決什麼問題」分 5 類）；舊的類別值（新功能、修正…）照舊顯示，選單不再提供 */
 const CR_TYPE_OLD={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'}, crType=k=>CR_TYPE[k]||CR_TYPE_OLD[k]||'';
 const CR_MOD={main:'主程式',ctrl:'Ctrl',judger:'Judger',tool:'離線工具'}, CR_BEN={ok:'過檢率',uk:'漏檢率',other:'其他'}, CR_RES={pass:'通過',cond:'條件通過',fail:'不通過'};
-function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,att:'',q:'',st:'',sort:'',dir:1}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; if('over' in UI.cr){ if(UI.cr.over) UI.cr.att='over'; delete UI.cr.over; } for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
+function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,att:'',q:'',st:'',sort:'',dir:1,full:false}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; if('over' in UI.cr){ if(UI.cr.over) UI.cr.att='over'; delete UI.cr.over; } for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
 const CR_TYPE_IDX=Object.keys(CR_TYPE), crTypeIdx=k=>{ const i=CR_TYPE_IDX.indexOf(k); return i<0?99:i; };
 const crList=()=>live('changes').sort((a,b)=>crTypeIdx(a.type)-crTypeIdx(b.type)||(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
 /** 編號＝CR-年月日-流水號（例：CR-261214-03）；已刪除的也算，號碼不重複使用 */
@@ -2006,6 +2012,8 @@ function crNewNo(d){ const s=(d||todayStr()).replace(/-/g,'').slice(2), pre=`CR-
 const crPlatLabel=x=>[x.plat==='all1'?'畫檢1.0共用':x.plat?(platName(x.plat)||'(已刪除的版本)'):'',CR_MOD[x.mod]||''].filter(Boolean).join(' · ');
 const crEnt=o=>Object.entries(o||{}).filter(([,v])=>isObj(v)&&!v.deleted).map(([id,v])=>({id,...v})).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.at||'').localeCompare(String(a.at||'')));
 const crLogs=x=>crEnt(x.log), crVfs=x=>crEnt(x.vf);
+/** 清單和表格顯示的「最新進度」：只算人寫的內容。匯入、建立、改狀態自動產生的字不顯示（狀態標籤已經看得到），取消原因保留 */
+function crLast(x){ for(const g of crLogs(x)){ const t=String(g.t||'').replace(/^匯入 Control Table（.*?）$/,'').replace(/^匯入 Control Table：/,'').replace(/^建立項目（[^）]*）$/,'').replace(/^狀態改為「[^」]*」：?/,'').trim(); if(t) return {d:g.d,t}; } return null; }
 const crVfLatest=(x,lid)=>crVfs(x).find(v=>v.line===lid);
 const crLines=x=>(x.lines||[]).filter(id=>{ const l=byId('lines',id); return l&&!l.deleted; });
 const crOver=x=>!!x.due&&x.due<todayStr()&&!CR_END.includes(x.st);
@@ -2053,6 +2061,11 @@ function crRows(){
 }
 /** 表格欄位：k＝排序代號（空的不能排序；ty 點了回到預設的依分類排列），v＝排序取值（空值一律排最後） */
 const CR_COLS=[['',''],['ty','分類'],['no','Item'],['prio','Priority'],['req','需求者'],['title','Follow item'],['plat','版本'],['reason','Reason'],['action','Action'],['line','Line'],['st','Status'],['owner','Owner'],['ben','效益指標'],['due','Due'],['fin','Finish'],['remark','Remark']];
+/** 預設只顯示這 10 欄（版本、Line 併在項目下面）；按「全部欄位」才用上面的完整欄位 */
+const CR_COLS_S=[['',''],['no','#'],['prio','優先'],['title','項目'],['reason','Reason'],['action','Action'],['st','進度'],['owner','負責'],['ben','效益指標'],['due','Due']];
+const crCols=u=>u.full?CR_COLS:CR_COLS_S;
+/** 目前真的在用的排序欄（不分組）；排序的那欄沒顯示出來時當作沒排序，回到依分類 */
+const crSk=u=>u.view==='xl'&&u.sort!=='ty'&&(crCols(u).find(c=>c[0]&&c[0]===u.sort)||[])[0]||'';
 const crLnTxt=x=>[x.lnTxt,...crLines(x).map(id=>{ const l=byId('lines',id); return l.site+' '+lineLabel(l); })].filter(Boolean).join('\n');
 function crSortVal(x,k,pos){
   if(k==='no') return pos[x.id];
@@ -2072,29 +2085,38 @@ function crBody(rows){
   if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按篩選列右邊的「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
   const due=x=>x.st==='done'&&x.fin?`結案 ${md(x.fin)}`:x.st==='cancel'?'已取消':x.due?(crOver(x)?dueTag(x.due):'預計 '+md(x.due)):'';
   const benH=x=>{ const r=crBen(x), t=(x.ben||{}).t; return r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}" title="${esc(r.txt)}">${r.ok?'✓ 效益達標':'效益未達標'}</div>`:t?`<div class="cr-ben no" title="效益指標">${esc(t)}</div>`:''; };
+  const gk=x=>CR_TYPE[x.type]?x.type:'', gn={}; rows.forEach(x=>gn[gk(x)]=(gn[gk(x)]||0)+1);
+  const gT=g=>`${esc(CR_TYPE[g]||'其他（舊類別或未分類）')}<span>${gn[g]} 項</span>`, pr=x=>x.prio?`<span class="cr-pr ${x.prio}">${CR_PRIO[x.prio]||''}</span>`:'';
+  let prev=null;
   if(u.view==='xl'){
     // 依某一欄排序（個人）時：全部項目一起排、不分組、不能拖拉；預設依分類排列時，每個分類前面加分隔標題
-    const sk=CR_COLS.some(c=>c[0]===u.sort&&c[0]!=='ty')?u.sort:'', dir=u.dir<0?-1:1, list=sk?crSortRows(rows,sk,dir,pos):rows;
-    const gk=x=>CR_TYPE[x.type]?x.type:'', gn={}; if(!sk) list.forEach(x=>gn[gk(x)]=(gn[gk(x)]||0)+1);
-    const th=CR_COLS.map(([k,t])=>{ if(!k) return '<th></th>'; const on=k===(sk||'ty'), ar=on?(k==='ty'?'▲':dir>0?'▲':'▼'):'';
-      return `<th class="srt${on?' on':''}" data-sort="${k}" title="${k==='ty'?'點一下回到依分類排列（預設）':'點一下依這欄排序；再點一次反向，第三次回到依分類排列'}">${t}<i>${ar}</i></th>`; }).join('');
-    let prev=null;
-    return `<div class="cr-xl-wrap"><table class="cr-xl"><thead><tr>${th}</tr></thead><tbody>${list.map(x=>{
-      const s=crSt(x.st), lg=crLogs(x)[0], r=crBen(x), ln=crLnTxt(x), g=gk(x);
-      const sep=!sk&&g!==prev?`<tr class="cr-grp"><td colspan="${CR_COLS.length}">${esc(CR_TYPE[g]||'其他（舊類別或未分類）')}<span>${gn[g]} 項</span></td></tr>`:''; prev=g;
-      return `${sep}<tr data-id="${x.id}"><td>${sk?'':crHandle(x)}</td><td>${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px">${esc(x.no||'')}</div></td><td class="p${x.prio||''}">${CR_PRIO[x.prio]||''}</td><td>${esc(x.req||'')}</td>
+    const cols=crCols(u), sk=crSk(u), dir=u.dir<0?-1:1, list=sk?crSortRows(rows,sk,dir,pos):rows;
+    const th=cols.map(([k,t])=>{ if(!k) return '<th class="c-h"></th>'; const on=k===(sk||'ty'), ar=on?(k==='ty'?'▲':dir>0?'▲':'▼'):'';
+      return `<th class="srt c-${k}${on?' on':''}" data-sort="${k}" title="${k==='ty'?'點一下回到依分類排列（預設）':'點一下依這欄排序；再點一次反向，第三次回到依分類排列'}">${t}<i>${ar}</i></th>`; }).join('');
+    const stH=(x,cl)=>{ const s=crSt(x.st), lg=crLast(x); return `<span class="cr-st" style="--c:${s.c}">${s.t}</span>${lg?`<div class="${cl}" style="margin-top:3px" title="${esc(lg.t)}">${md(lg.d)} ${esc(lg.t)}</div>`:''}`; };
+    const okH=x=>{ const r=crBen(x); return r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}" title="${esc(r.txt)}">${r.ok?'✓ 達標':'未達標'}</div>`:''; };
+    const cl=t=>t?`<div class="cl" title="${esc(t)}">${esc(t)}</div>`:'';
+    const tdS=x=>{ const sub=[crPlatLabel(x)+(x.toVer?` → ${x.toVer}`:''),crLnTxt(x).replace(/\n/g,'、')].map(t=>t.trim()).filter(Boolean).join(' · ');
+      return `<td class="c-no" title="${esc(x.no||'')}"><b>${pos[x.id]}</b></td><td>${pr(x)}</td><td><b>${esc(x.title||'(未命名)')}</b>${sub?`<div class="mu cl" title="${esc(sub)}">${esc(sub)}</div>`:''}</td>
+        <td>${cl(x.reason)}</td><td>${cl(x.action)}</td><td>${stH(x,'cl')}</td><td>${esc(x.owner||'')}</td><td>${cl((x.ben||{}).t)}${okH(x)}</td>
+        <td>${x.due?(crOver(x)?dueTag(x.due):md(x.due)):CR_END.includes(x.st)?'':'<span class="muted">未填</span>'}</td>`; };
+    const tdF=x=>`<td>${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px;white-space:nowrap">${esc(x.no||'')}</div></td><td>${pr(x)}</td><td>${esc(x.req||'')}</td>
         <td class="w1"><b>${esc(x.title||'')}</b></td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}</td>
-        <td class="w2 pre">${esc(x.reason||'')}</td><td class="w2 pre">${esc(x.action||'')}</td><td class="pre">${esc(ln)}</td>
-        <td class="w1"><span class="cr-st" style="--c:${s.c}">${s.t}</span>${lg?`<div class="pre" style="margin-top:3px">${md(lg.d)} ${esc(lg.t)}</div>`:''}</td><td>${esc(x.owner||'')}</td>
-        <td class="pre">${esc((x.ben||{}).t||'')}${r&&r.ok!=null?`<div class="cr-ben ${r.ok?'ok':'no'}">${r.ok?'✓ 達標':'未達標'}</div>`:''}</td><td>${crOver(x)?dueTag(x.due):md(x.due)}</td><td>${md(x.fin)}</td><td class="w1 pre">${esc(x.remark||'')}</td></tr>`; }).join('')}</tbody></table></div>`; }
-  return `<div class="cr-list">${rows.map(x=>{ const s=crSt(x.st), p=crProg(x), lg=crLogs(x)[0];
-    return `<div class="cr-row dg-row" data-id="${x.id}" style="--c:${s.c}">${crHandle(x)}
+        <td class="w2 pre">${esc(x.reason||'')}</td><td class="w2 pre">${esc(x.action||'')}</td><td class="pre">${esc(crLnTxt(x))}</td>
+        <td class="w1">${stH(x,'pre')}</td><td>${esc(x.owner||'')}</td>
+        <td class="pre">${esc((x.ben||{}).t||'')}${okH(x)}</td><td>${crOver(x)?dueTag(x.due):md(x.due)}</td><td>${md(x.fin)}</td><td class="w1 pre">${esc(x.remark||'')}</td>`;
+    return `<div class="cr-xl-wrap"><table class="cr-xl${u.full?'':' cr-xs'}"><thead><tr>${th}</tr></thead><tbody>${list.map(x=>{ const g=gk(x);
+      const sep=!sk&&g!==prev?`<tr class="cr-grp"><td colspan="${cols.length}">${gT(g)}</td></tr>`:''; prev=g;
+      return `${sep}<tr data-id="${x.id}"><td class="c-h">${sk?'':crHandle(x)}</td>${u.full?tdF(x):tdS(x)}</tr>`; }).join('')}</tbody></table></div>`; }
+  return `<div class="cr-list">${rows.map(x=>{ const s=crSt(x.st), p=crProg(x), lg=crLast(x), pl=crPlatLabel(x), g=gk(x);   // 第二行：版本 · 最新進度（還沒有進度時放原因）
+    const sep=g!==prev?`<div class="cr-gh">${gT(g)}</div>`:''; prev=g;
+    return `${sep}<div class="cr-row dg-row" data-id="${x.id}" style="--c:${s.c}">${crHandle(x)}
       <div class="no"><b>#${pos[x.id]}</b>${esc(x.no||'')}</div>
-      <div class="main"><div class="tt">${x.prio?`<span class="cr-pr ${x.prio}">${CR_PRIO[x.prio]}</span>`:''}${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}<span>${esc(x.title||'(未命名)')}</span></div>
-        <div class="rs">${esc([crPlatLabel(x),x.reason].filter(Boolean).join(' · '))}</div>${lg?`<div class="lg"><em>${md(lg.d)}</em>${esc(lg.t)}</div>`:''}</div>
+      <div class="main"><div class="tt"><span class="cr-st">${s.t}</span>${pr(x)}<span>${esc(x.title||'(未命名)')}</span></div>
+        <div class="rs" title="${esc(x.reason||'')}">${[esc(pl),lg?`<b>${md(lg.d)} ${esc(lg.t)}</b>`:esc(x.reason||'')].filter(Boolean).join(' · ')}</div></div>
       <div class="who"><span>負責 <b>${esc(x.owner||'—')}</b></span>${x.req?`<span>需求 ${esc(x.req)}</span>`:''}</div>
-      <div class="pgc"><div class="pg">${p.txt}</div>${p.pct!=null?`<div class="cr-pbar"><i style="width:${p.pct}%"></i></div>`:''}${benH(x)}</div>
-      <div class="du"><span class="cr-st">${s.t}</span><div>${due(x)}</div></div></div>`; }).join('')}</div>`;
+      <div class="pgc">${p.pct!=null||x.noLine?`<div class="pg">${p.txt}</div>`:''}${p.pct!=null?`<div class="cr-pbar"><i style="width:${p.pct}%"></i></div>`:''}${benH(x)}</div>
+      <div class="du">${due(x)}</div></div>`; }).join('')}</div>`;
 }
 function renderChanges(bodyOnly){
   const pg=$('#pg-changes'); if(!pg) return; const u=crUI(), rows=crRows();
@@ -2113,17 +2135,17 @@ function renderChanges(bodyOnly){
   <div class="cr-bar"><span class="seg">${[['open','進行中'],['end','已結束'],['all','全部']].map(([k,t])=>`<button data-scope="${k}" class="${!u.st&&u.scope===k?'on':''}">${t}</button>`).join('')}</span>
     <select class="in" data-f="prio"><option value="">全部 Priority</option>${Object.entries(CR_PRIO).map(([k,t])=>`<option value="${k}" ${u.prio===k?'selected':''}>${t}</option>`).join('')}</select>
     <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
-    <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.att==='over'?'on':''}" data-att="over">逾期</button>
+    <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
-  <div class="cr-hint">${crHint(u)}</div>
+    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span>${u.view==='xl'?`<button class="chip ${u.full?'on':''}" data-tg="full" title="打開：多顯示分類、CR 編號、需求者、版本、Line、Finish、Remark，文字不縮短（只有你看得到）">全部欄位</button>`:''}<span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
+  ${crHint(u)}
   <div id="cr-body">${crBody(rows)}</div>`;
   crFixDupNo();
 }
+/** 改用其他欄排序時才顯示：說明現在怎麼排、怎麼回去（平常的操作說明放在本頁導覽） */
 function crHint(u){
-  const c=u.view==='xl'&&u.sort&&u.sort!=='ty'&&CR_COLS.find(c=>c[0]===u.sort);
-  if(c) return `目前依「<b>${c[1]}</b>」${u.dir<0?'反向 ▼':'正向 ▲'}排序（只有你看得到，不影響別人；空白的排最後）；再點同一欄反向，點「分類」回到依分類排列`;
-  return `依分類排列；按住 ⠿ 上下拖拉調整同一分類內的順序（大家看到的順序相同）；${u.view==='xl'?'點欄位標題可改用其他欄排序（只有你看得到）；':''}點項目開啟編輯`;
+  const k=crSk(u); if(!k) return '';
+  return `<div class="cr-hint">目前依「<b>${crCols(u).find(c=>c[0]===k)[1]}</b>」${u.dir<0?'反向 ▼':'正向 ▲'}排序（只有你看得到，不影響別人；空白的排最後） <button class="chip" data-sort="ty">回到依分類排列</button></div>`;
 }
 /** 兩人離線時同一天新增，可能拿到同一個編號：較晚建立的那筆由建立者的電腦自動改號，並寫進度紀錄（§7） */
 let CR_FIXING=false;
@@ -4074,6 +4096,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.3',d:'2026-12-22',t:['變更管制的**表格**精簡成常用的 10 欄，版本和 Line 併到項目名稱下面，長文字最多顯示兩行；要看完整內容按「**全部欄位**」','**清單**依分類分組，每項縮成兩行，狀態移到標題前面','拿掉重複的「逾期」按鈕（用上面「需要注意」的逾期）；操作說明移到右下角 **i** 的本頁導覽']},
   {v:'5.2',d:'2026-12-22',t:['總覽多一張「**變更管制**」卡片：進行中幾項、各狀態數量、Serious 幾項；有項目**逾期**時，最上面的「需要注意」也會出現，點一下直接看是哪幾項','變更管制的「需要注意」多了 4 種提醒：**驗證不通過**、**沒有負責人**、**沒填 Due**、**太久沒更新**（14 天以上沒有新的進度或驗證紀錄），點一下只看那些項目','新增變更項目時，**分類先空白**，由你自己選']},
   {v:'5.1',d:'2026-12-22',t:['校正管控的「光學參數」：**AIC 系列**多一欄 **Aperture**（電動光圈的 Pulse 量）；AIL 是手動光圈，不會出現這一欄','原本寫在備註裡的 Aperture 已經搬到新的欄位','「匯入管控表」也認得 **Aperture**（或光圈）這一欄']},
   {v:'5.0.1',d:'2026-12-22',t:['校正管控的「光學參數」：原本的 Pulse **統一改叫 Focus**，已填的數值不變','可以放相機**出廠校正**的整組工作距離與 Focus；沒有對應產品的，產品欄留空即可','小視窗打開時，**有對應產品的排最前面**，其餘依工作距離由小到大']},
@@ -4334,9 +4357,9 @@ const GUIDES={
   changes:[
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
     {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>逾期</b>、<b>驗證不通過</b>、<b>沒有負責人</b>、<b>沒填 Due</b>、<b>太久沒更新</b>（14 天以上沒有新的進度或驗證紀錄）；點一下只看那些項目，再點一次取消。'},
-    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>；按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
-    {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到。'},
-    {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
+    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或<b>表格</b>；表格先顯示常用的欄位，按「<b>全部欄位</b>」就和 Excel 一樣完整。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
+    {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到；排序時不能拖拉，按「<b>回到依分類排列</b>」就恢復。'},
+    {el:gq('#pg-changes .cr-row, #pg-changes .cr-xl tr[data-id]'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],
   cal:[
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},

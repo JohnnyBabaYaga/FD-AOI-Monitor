@@ -323,9 +323,9 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-sleg span{cursor:pointer;white-space:nowrap;} .cr-sleg span.on{color:var(--text);font-weight:800;}
 .oa.on{box-shadow:0 0 0 2px currentColor inset;}
 .cr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px;}
-.cr-bar .in{height:30px;} .cr-bar .cr-q{width:170px;}
+.cr-bar .in,.cr-bar .seg{height:30px;} .cr-bar .cr-q{width:170px;}
 .cr-bar .r{margin-left:auto;display:flex;gap:6px;align-items:center;}
-.cr-bar .seg button{padding:5px 10px;font-size:12px;} .cr-bar .seg button.on{background:var(--accent);color:#fff;}
+.cr-bar .seg{border-radius:8px;} .cr-bar .seg button{padding:0 12px;font-size:12px;} .cr-bar .seg button.on{background:var(--accent);color:#fff;}
 .cr-hint{font-size:11px;color:var(--sub);margin:0 0 6px;}
 .cr-list{display:flex;flex-direction:column;gap:6px;}
 .cr-row{display:grid;grid-template-columns:26px 84px minmax(0,1fr) 150px 130px 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-left:4px solid var(--c,#8a97ab);border-radius:10px;padding:8px 12px 8px 6px;cursor:pointer;}
@@ -388,7 +388,7 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
   .cr-row .no{grid-column:2;grid-row:1;} .cr-row .no b{display:inline;margin-right:6px;} .cr-row .du{grid-column:3;grid-row:1;}
   .cr-row .main{grid-column:2/-1;grid-row:2;} .cr-row .who{grid-column:2/-1;grid-row:3;display:flex;gap:2px 12px;align-items:center;flex-wrap:wrap;}
   .cr-row .dg-h{grid-row:1/span 3;align-self:start;}
-  .cr-bar .cr-q{width:100%;order:9;} .cr-bar .r{margin-left:0;}
+  .cr-bar .cr-q{width:100%;order:9;} .cr-bar .r{margin-left:0;flex-wrap:wrap;} .cr-bar .r .muted{white-space:nowrap;} .cr-bar .r .btn,.cr-bar .r .seg button{padding:0 8px;}
   .cr-add{grid-template-columns:minmax(0,1fr);}
 }
 
@@ -1149,7 +1149,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.5', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.5.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2184,7 +2184,7 @@ function renderChanges(bodyOnly){
     <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
     <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span>${u.view==='xl'?`<button class="chip ${u.full?'on':''}" data-tg="full" title="打開：多顯示分類、CR 編號、需求者、版本、Line、Finish、Remark，文字不縮短（只有你看得到）">全部欄位</button>`:''}<span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn sm" data-a="xlsx" title="把目前篩選的項目下載成 Excel，欄位和 Control Table 一樣；要全部項目請先切到「全部」">⬇ Excel</button><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
+    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span>${u.view==='xl'?`<button class="chip ${u.full?'on':''}" data-tg="full" title="打開：多顯示分類、CR 編號、需求者、版本、Line、Finish、Remark，文字不縮短（只有你看得到）">全部欄位</button>`:''}<span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn" data-a="xlsx" title="把目前篩選的項目下載成 Excel，欄位和 Control Table 一樣；要全部項目請先切到「全部」">⬇ Excel</button><button class="btn pri" data-a="new">＋ 新增項目</button></span></div>
   ${crHint(u)}
   <div id="cr-body">${crBody(rows)}</div>`;
   crFixDupNo();
@@ -2602,7 +2602,7 @@ function renderCal(bodyOnly){
     <select class="in" data-f="loc"><option value="">全部位置</option>${Object.entries(CAL_LOC).map(([k,t])=>opt(k,t,u.loc)).join('')}</select>
     <select class="in" data-f="reg" title="儀校室列管"><option value="">列管：全部</option>${[['y','已列管'],['n','未列管'],['e','列管編號未填']].map(([k,t])=>opt(k,t,u.reg)).join('')}</select>
     <input class="in cr-q" data-f="q" placeholder="搜尋序號、編號、線別、報告…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cal-n" style="font-size:11px">${rows.length} 台</span>${isAdmin()?'<button class="btn sm" data-a="imp" title="把部門自己的校正管控表（Excel）整張複製貼上，一次建立設備與校正紀錄">匯入管控表</button>':''}<button class="btn sm" data-a="xlsx" title="把目前篩選的設備和光學參數下載成 Excel 檔（順序和畫面相同）">⬇ Excel</button><button class="btn pri sm" data-a="new">＋ 新增設備</button></span></div>
+    <span class="r"><span class="muted" id="cal-n" style="font-size:11px">${rows.length} 台</span>${isAdmin()?'<button class="btn" data-a="imp" title="把部門自己的校正管控表（Excel）整張複製貼上，一次建立設備與校正紀錄">匯入管控表</button>':''}<button class="btn" data-a="xlsx" title="把目前篩選的設備和光學參數下載成 Excel 檔（順序和畫面相同）">⬇ Excel</button><button class="btn pri" data-a="new">＋ 新增設備</button></span></div>
   <div class="cr-hint">${calHint(u)}</div>
   ${u.unf&&unf.length?`<div class="card cal-unf"><div class="h"><b>未建檔的產線（${unf.length}）</b><span class="muted">登記的相機型號需要校正，但還沒有設備資料；點一條線建立</span><button class="btn sm" data-unfall="1">全部先建立</button></div>
     <div class="ls">${unf.sort((a,b)=>siteCmp(a.site,b.site)||lineLabel(a).localeCompare(lineLabel(b))).map(l=>`<button class="chip" data-unf="${l.id}" title="新增一台掛在這條線的設備">＋ ${esc(l.site+' '+lineLabel(l))} · ${esc(hwName(l.hw))}</button>`).join('')}</div></div>`:''}
@@ -4233,6 +4233,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.5.1',d:'2026-12-22',t:['變更管制和校正管控篩選列的切換鈕、Excel、新增等按鈕統一成**一樣高、一樣大的字**，和旁邊的下拉選單對齊']},
   {v:'5.5',d:'2026-12-22',t:['變更管制和校正管控都可以**下載 Excel**：按篩選列右邊的「⬇ Excel」','下載的是**目前篩選的結果**，順序和畫面相同；變更管制要全部項目，先切到「全部」再下載','變更管制的欄位和 Control Table 一樣，最前面多一欄分類；校正管控另外附一張**光學參數**工作表，一組一列']},
   {v:'5.4.2',d:'2026-12-22',t:['變更管制和校正管控的**表格格線加深**，每一行、每一欄更容易分辨；變更管制的精簡表格也補上直線']},
   {v:'5.4.1',d:'2026-12-22',t:['權杖**沒有開資料 repo** 時會直接說明原因和處理方式，不再誤跳「建立雲端資料檔」']},

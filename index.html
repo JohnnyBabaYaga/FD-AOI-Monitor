@@ -2124,7 +2124,7 @@ function crXlsx(){
     ['效益指標',24,x=>{ const b=crBen(x); return {v:[(x.ben||{}).t,b&&b.ok!=null?`${b.ok?'✓ 達標':'未達標'}：${b.txt}`:''].filter(Boolean).join('\n')}; }],
     ['Due Date',12,x=>({v:x.due,s:crOver(x)?'x':'d'})],['Finish Date',12,x=>({v:x.fin,s:'d'})],['Remark',26,x=>({v:x.remark})],
     ['對應技術能力',22,x=>({v:crTechs(x).map(t=>t.name).join('\n')})],['CR 編號',16,x=>({v:x.no,s:'c'})]];
-  download(`Control-Table-${todayStr()}.xlsx`,makeXlsx('Control Table',C.map(([t,w])=>({t,w})),rows.map(x=>C.map(c=>c[2](x)))),XL_MIME);
+  download(`Control-Table-${todayStr()}.xlsx`,makeXlsx([xlSheet('Control Table',C,rows)]),XL_MIME);
   toast(rows.length<all.length?`已下載 ${rows.length} 項（目前篩選的結果，全部共 ${all.length} 項）`:`已下載全部 ${rows.length} 項`,'',4000);
 }
 function crBody(rows){
@@ -2533,6 +2533,24 @@ function calRows(){
   else rows.sort((a,b)=>(a.ci.st==='scrap')-(b.ci.st==='scrap')||(!!a.ci.due)-(!!b.ci.due)||String(a.ci.due).localeCompare(String(b.ci.due))||String(a.x.sn||'').localeCompare(String(b.x.sn||''),'en',{numeric:true}));   // 預設：沒有到期日的在前，再依到期日由近到遠
   return rows;
 }
+/** 下載 Excel（v5.5）：第一張工作表是目前篩選、排序的設備；第二張是這些設備的光學參數，一組一列（都沒有就不放） */
+function calXlsx(){
+  const u=calUI(), rows=calRows(), scrap=live('insts').filter(x=>x.loc==='scrap').length;
+  if(!rows.length){ toast('目前的篩選沒有設備可以下載','err'); return; }
+  const bad=st=>st==='over'||st==='fail', opts=rows.flatMap(({x})=>calOpts(x).map(o=>({x,o})));
+  const list=xlSheet('校正管控',[
+    ['狀態',11,({ci})=>({v:calSt(ci.st).t,s:bad(ci.st)?'r':'c'})],['序號',20,({x})=>({v:calName(x),s:'b'})],['儀校室列管編號',18,({x})=>({v:calUnreg(x)?'未列管':x.calNo})],['廠商／品牌',14,({x})=>({v:calBrand(x)})],
+    ['型號',16,({x})=>({v:hwName(x.hw)})],['使用廠區',12,({x})=>({v:calSite(x),s:'c'})],['線別',20,({x})=>({v:calLineTxt(x)})],['位置',13,({x})=>({v:CAL_LOC[x.loc||'line'],s:'c'})],
+    ['上次校正',13,({ci})=>({v:(ci.last||{}).d,s:'d'})],['結果',10,({ci})=>({v:ci.last?CAL_RES[ci.last.res]||'合格':'',s:(ci.last||{}).res==='fail'?'r':'c'})],
+    ['到期日',13,({ci})=>({v:ci.due,s:ci.st==='over'?'x':'d'})],['剩餘天數（負數＝逾期）',14,({ci})=>({v:ci.st==='scrap'?'':ci.st==='stop'?'停機中':ci.left,s:ci.st==='over'?'r':'c'})],['週期（月）',10,({ci})=>({v:ci.cyc,s:'c'})],
+    ['報告編號（最近合格）',20,({ci})=>({v:(ci.lp||{}).rpt})],['校正單位',14,({ci})=>({v:(ci.lp||{}).org})],['交儀校室',11,({ci})=>({v:ci.lp?(ci.lp.sub?'已交':'未交'):'',s:ci.unsub?'r':'c'})],['交件日',13,({ci})=>({v:ci.lp&&ci.lp.sub?ci.lp.subD:'',s:'d'})],
+    ['光學參數（組）',11,({x})=>({v:calOpts(x).length||'',s:'c'})],['備註',36,({x})=>({v:x.note})]],rows);
+  const opt=xlSheet('光學參數',[
+    ['序號',20,({x})=>({v:calName(x),s:'b'})],['型號',16,({x})=>({v:hwName(x.hw)})],['使用廠區',12,({x})=>({v:calSite(x),s:'c'})],['線別',20,({x})=>({v:calLineTxt(x)})],['產品',22,({o})=>({v:o.prod})],
+    ['工作距離（mm）',12,({o})=>({v:o.wd,s:'c'})],['Focus',12,({o})=>({v:o.pulse,s:'c'})],['Aperture',12,({o})=>({v:o.aper,s:'c'})],['Gain',10,({o})=>({v:o.gain,s:'c'})],['備註',30,({o})=>({v:o.note})]],opts);
+  download(`Calibration-${todayStr()}.xlsx`,makeXlsx(opts.length?[list,opt]:[list]),XL_MIME);
+  toast(['site','hw','st','loc','reg','att'].some(k=>u[k])||String(u.q||'').trim()?`已下載 ${rows.length} 台（目前篩選的結果）`:`已下載全部 ${rows.length} 台${scrap?`（不含報廢 ${scrap} 台）`:''}`,'',4000);
+}
 function calHint(u){
   const c=u.sort&&CAL_COLS.find(c=>c[0]===u.sort);
   if(c) return `目前依「<b>${c[1]}</b>」${u.dir<0?'反向 ▼':'正向 ▲'}排序（只有你看得到；空白的排最後）；再點同一欄反向，第三次回到依到期日`;
@@ -2584,7 +2602,7 @@ function renderCal(bodyOnly){
     <select class="in" data-f="loc"><option value="">全部位置</option>${Object.entries(CAL_LOC).map(([k,t])=>opt(k,t,u.loc)).join('')}</select>
     <select class="in" data-f="reg" title="儀校室列管"><option value="">列管：全部</option>${[['y','已列管'],['n','未列管'],['e','列管編號未填']].map(([k,t])=>opt(k,t,u.reg)).join('')}</select>
     <input class="in cr-q" data-f="q" placeholder="搜尋序號、編號、線別、報告…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cal-n" style="font-size:11px">${rows.length} 台</span>${isAdmin()?'<button class="btn sm" data-a="imp" title="把部門自己的校正管控表（Excel）整張複製貼上，一次建立設備與校正紀錄">匯入管控表</button>':''}<button class="btn pri sm" data-a="new">＋ 新增設備</button></span></div>
+    <span class="r"><span class="muted" id="cal-n" style="font-size:11px">${rows.length} 台</span>${isAdmin()?'<button class="btn sm" data-a="imp" title="把部門自己的校正管控表（Excel）整張複製貼上，一次建立設備與校正紀錄">匯入管控表</button>':''}<button class="btn sm" data-a="xlsx" title="把目前篩選的設備和光學參數下載成 Excel 檔（順序和畫面相同）">⬇ Excel</button><button class="btn pri sm" data-a="new">＋ 新增設備</button></span></div>
   <div class="cr-hint">${calHint(u)}</div>
   ${u.unf&&unf.length?`<div class="card cal-unf"><div class="h"><b>未建檔的產線（${unf.length}）</b><span class="muted">登記的相機型號需要校正，但還沒有設備資料；點一條線建立</span><button class="btn sm" data-unfall="1">全部先建立</button></div>
     <div class="ls">${unf.sort((a,b)=>siteCmp(a.site,b.site)||lineLabel(a).localeCompare(lineLabel(b))).map(l=>`<button class="chip" data-unf="${l.id}" title="新增一台掛在這條線的設備">＋ ${esc(l.site+' '+lineLabel(l))} · ${esc(hwName(l.hw))}</button>`).join('')}</div></div>`:''}
@@ -2599,6 +2617,7 @@ async function onCalClick(e){
     if(d.att){ if(d.att==='unf') u.unf=!u.unf; else if(d.att==='unsub'){ u.att=u.att==='unsub'?'':'unsub'; u.st=''; } else { u.st=u.st===d.att?'':d.att; u.att=''; } saveUI(); renderCal(); return; }
     if(d.a==='new') return newCal();
     if(d.a==='imp') return calImpOpen();
+    if(d.a==='xlsx') return calXlsx();
     if(d.unf){ const l=byId('lines',d.unf); if(l) newCal({hw:l.hw,line:l.id,site:l.site}); return; }
     if(d.unfall) return calCreateAll();
     return; }
@@ -3830,26 +3849,28 @@ function exportCSV(all){
   download(`aoi-monitor-${todayStr()}.csv`,'﻿'+csv,'text/csv');
 }
 /** 產生 .xlsx（v5.5）：不用外部套件，公司網路擋 CDN 也能用。
- *  cols＝[{t:標題,w:欄寬}]；rows＝每列一個陣列，格子是 {v:值,s:樣式}；樣式：t 文字、b 粗體、c 置中、r 紅字置中、d 日期、x 紅字日期（d、x 的 v 給 YYYY-MM-DD） */
+ *  sheets＝[{name:工作表名稱,cols:[{t:標題,w:欄寬}],rows}]；rows＝每列一個陣列，格子是 {v:值,s:樣式}；樣式：t 文字、b 粗體、c 置中、r 紅字置中、d 日期、x 紅字日期（d、x 的 v 給 YYYY-MM-DD） */
 const XL_S={t:2,b:3,c:4,r:5,d:6,x:7}, XL_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const xlCol=n=>{ let s=''; for(n++;n;n=Math.floor((n-1)/26)) s=String.fromCharCode(65+(n-1)%26)+s; return s; };
 /** 去掉 XML 不能放的控制字元；Excel 一格最多 32767 字 */
 const xlTxt=v=>esc(String(v??'').replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').slice(0,32767));
 const xlDate=v=>{ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||''); return m?Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):null; };
-function makeXlsx(sheet,cols,rows){
+/** 工作表內容：C＝[[標題,欄寬,每筆資料→{v,s}],…] */
+const xlSheet=(name,C,list)=>({name,cols:C.map(([t,w])=>({t,w})),rows:list.map(x=>C.map(c=>c[2](x)))});
+function makeXlsx(sheets){
   const cell=(c,i,n)=>{ const ref=xlCol(i)+n, s=XL_S[c.s]||XL_S.t, dt=c.s==='d'||c.s==='x'?xlDate(c.v):null, num=dt??(typeof c.v==='number'&&isFinite(c.v)?c.v:null);
     if(num!==null) return `<c r="${ref}" s="${s}"><v>${num}</v></c>`;
     return c.v==null||c.v===''?`<c r="${ref}" s="${s}"/>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xlTxt(c.v)}</t></is></c>`; };
-  const last=xlCol(cols.length-1), H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M='http://schemas.openxmlformats.org/spreadsheetml/2006/main', O='http://schemas.openxmlformats.org/officeDocument/2006/relationships', P='http://schemas.openxmlformats.org/package/2006/', CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const area=x=>[xlCol(x.cols.length-1),x.rows.length+1], H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M='http://schemas.openxmlformats.org/spreadsheetml/2006/main', O='http://schemas.openxmlformats.org/officeDocument/2006/relationships', P='http://schemas.openxmlformats.org/package/2006/', CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
   const font=(x,c)=>`<font>${x}<sz val="11"/><color rgb="FF${c}"/><name val="Microsoft JhengHei"/><family val="2"/></font>`, side=k=>`<${k} style="thin"><color rgb="FFBFC9D8"/></${k}>`;
   const xf=(f,h,nf,fill)=>`<xf numFmtId="${nf||0}" fontId="${f}" fillId="${fill||0}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${h?'horizontal="center" ':''}vertical="${fill?'center':'top'}" wrapText="1"/></xf>`;
   return zipStore([
-    ['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/></Types>`],
+    ['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/></Types>`],
     ['_rels/.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="${esc(sheet)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${esc(sheet)}'!$A$1:$${last}$${rows.length+1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'${esc(sheet)}'!$1:$1</definedName></definedNames></workbook>`],
-    ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets>${sheets.map((x,i)=>`<sheet name="${esc(x.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((x,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${esc(x.name)}'!$A$1:$${area(x).join('$')}</definedName>`).join('')}${sheets.map((x,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${esc(x.name)}'!$1:$1</definedName>`).join('')}</definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml',`${H}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy/m/d"/></numFmts><fonts count="4">${font('','1B2A41')}${font('<b/>','FFFFFF')}${font('<b/>','1B2A41')}${font('<b/>','C0392B')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF24406E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(side).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1,1,0,2)}${xf(0)}${xf(2)}${xf(0,1)}${xf(3,1)}${xf(0,1,164)}${xf(3,1,164)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
-    ['xl/worksheets/sheet1.xml',`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${last}${rows.length+1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="24" customHeight="1">${cols.map((c,i)=>`<c r="${xlCol(i)}1" s="1" t="inlineStr"><is><t>${xlTxt(c.t)}</t></is></c>`).join('')}</row>${rows.map((r,k)=>`<row r="${k+2}">${r.map((c,i)=>cell(c,i,k+2)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}${rows.length+1}"/><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]]);
+    ...sheets.map(({cols,rows},n)=>{ const ref=`A1:${area({cols,rows}).join('')}`; return [`xl/worksheets/sheet${n+1}.xml`,`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${ref}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="24" customHeight="1">${cols.map((c,i)=>`<c r="${xlCol(i)}1" s="1" t="inlineStr"><is><t>${xlTxt(c.t)}</t></is></c>`).join('')}</row>${rows.map((r,k)=>`<row r="${k+2}">${r.map((c,i)=>cell(c,i,k+2)).join('')}</row>`).join('')}</sheetData><autoFilter ref="${ref}"/><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]; })]);
 }
 /** 不壓縮的 ZIP（xlsx 就是一包 XML）：files＝[[路徑,文字]]，回傳 Uint8Array */
 function zipStore(files){
@@ -4212,7 +4233,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
-  {v:'5.5',d:'2026-12-22',t:['變更管制可以**下載 Excel**：按篩選列右邊的「⬇ Excel」，欄位和 Control Table 一樣，最前面多一欄分類','下載的是**目前篩選的項目**，順序和畫面相同；要全部項目，先切到「全部」再下載']},
+  {v:'5.5',d:'2026-12-22',t:['變更管制和校正管控都可以**下載 Excel**：按篩選列右邊的「⬇ Excel」','下載的是**目前篩選的結果**，順序和畫面相同；變更管制要全部項目，先切到「全部」再下載','變更管制的欄位和 Control Table 一樣，最前面多一欄分類；校正管控另外附一張**光學參數**工作表，一組一列']},
   {v:'5.4.2',d:'2026-12-22',t:['變更管制和校正管控的**表格格線加深**，每一行、每一欄更容易分辨；變更管制的精簡表格也補上直線']},
   {v:'5.4.1',d:'2026-12-22',t:['權杖**沒有開資料 repo** 時會直接說明原因和處理方式，不再誤跳「建立雲端資料檔」']},
   {v:'5.4',d:'2026-12-22',t:['變更管制的項目可以選「**對應技術能力**」，和版本一起對到主檔的「軟體版本 × 技術能力」；清單沒有的，管理員可以直接新增','項目**狀態往前推**時，會問你主檔要不要一起改（提出＝規劃中，開發／驗證／待上線＝開發中，上線推廣／結案＝已釋出）；主檔不會自動退回','主檔的格子有進行中的項目時會出現 **🔧**，點一下就開啟那個項目；**橘色**表示項目的進度比主檔前面']},
@@ -4484,7 +4505,7 @@ const GUIDES={
   cal:[
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
     {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
-    {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
+    {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。「<b>⬇ Excel</b>」把目前篩選的設備下載成 Excel 檔，光學參數在第二張工作表。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
     {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；<b>AIC 系列</b>有電動光圈，多一欄 <b>Aperture</b>（光圈的 Pulse 量）。出廠校正的工作距離沒有對應產品時，產品留空就好。'},
     {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
     GD_END],

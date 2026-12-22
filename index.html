@@ -259,6 +259,7 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .mt{width:100%;border-collapse:collapse;font-size:12px;}
 .mt th{font-size:10px;color:var(--sub);text-align:left;font-weight:700;padding:4px 4px;}
 .mt td{padding:3px 4px;vertical-align:middle;}
+.mt:not(.tp,.ti,.tf,.pm) tr+tr td{border-top:1px solid #cfd8e5;}
 .mt td .in{width:100%;height:28px;}
 .mt td.ac{white-space:nowrap;width:1%;}
 .reqs{display:flex;flex-wrap:wrap;gap:3px;}
@@ -565,15 +566,15 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .warnline{font-size:12px;color:#8a5d00;margin-top:6px;}
 .mcard.full{grid-column:1/-1;}
 .mt-scroll{overflow-x:auto;}
-.mt-scroll>.mt.tp>*>tr:not(.cat-r):not(.gh)>:first-child,.mt-scroll>.mt.ti>*>tr:not(.gh)>:first-child,.mt-scroll>.mt.tf>*>tr:not(.gh)>:first-child{position:sticky;left:0;z-index:2;background:#fcfdfe;box-shadow:2px 0 0 #e3e9f1;}   /* 版本欄多時左右捲，名稱欄固定在左邊（Johnny 2026-10-31） */
+.mt-scroll>.mt.tp>*>tr:not(.cat-r):not(.gh)>:first-child,.mt-scroll>.mt.ti>*>tr:not(.gh)>:first-child,.mt-scroll>.mt.tf>*>tr:not(.gh)>:first-child{position:sticky;left:0;z-index:2;background:#fcfdfe;box-shadow:2px 0 0 #cfd8e5;}   /* 版本欄多時左右捲，名稱欄固定在左邊（Johnny 2026-10-31） */
 .mt-scroll>.mt.tp>*>tr.cat-r>td>span:first-child{position:sticky;left:0;}
 .mt-scroll>.mt{min-width:900px;}  .mt-scroll>.mt.ti{min-width:1100px;}   /* 窄螢幕改為左右捲動，不擠壓欄位 */
 .mt.tp,.mt.ti,.mt.tf{table-layout:fixed;} .mt-scroll>.mt.tf{min-width:980px;}
 .mt.tp thead th,.mt.ti thead th,.mt.tf thead th{vertical-align:bottom;}
-.mt.tf tbody td{border-top:1px solid var(--border);padding-top:5px;padding-bottom:5px;}
+.mt.tf tbody td{border-top:1px solid #cfd8e5;padding-top:5px;padding-bottom:5px;}
 .mt tr.gh th{font-size:10px;color:var(--accent);padding-bottom:0;}
 .mt tr.gh th.pc{border-bottom:2px solid color-mix(in srgb,var(--accent) 30%,transparent);}
-.mt.tp tr.tr-t td,.mt.ti tbody td{border-top:1px solid var(--border);padding-top:5px;padding-bottom:5px;}
+.mt.tp tr.tr-t td,.mt.ti tbody td{border-top:1px solid #cfd8e5;padding-top:5px;padding-bottom:5px;}
 .mt.tp tr.cat-r+tr.tr-t td{border-top:0;}
 .cat-n{font-size:11px;color:var(--sub);margin-left:6px;}
 .mt.tp th.pc,.mt.tp td.pc{text-align:center;white-space:nowrap;}
@@ -593,13 +594,13 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .ips-ok{background:#E1F5EE;border-color:#9ed9c2;color:#0F6E56;} .ips-dev{background:#FAEEDA;border-color:#ecc98b;color:#854F0B;} .ips-plan{background:#eef2f7;border-color:#cbd5e3;color:#3d4d66;}
 .ips-no{background:#fff;color:#a0aab9;} .ips-unk{background:#f1ecfb;color:#6b4fb3;}
 #m-techs tr.flash td{animation:mflash 4s ease;}
-.mt.tp th.pg-h{font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid var(--border);border-left:2px solid #fff;}
+.mt.tp th.pg-h{font-size:11px;color:var(--sub);font-weight:700;border-bottom:1px solid #cfd8e5;border-left:2px solid #fff;}
 .mt.tp .ph-b{border:0;background:none;cursor:pointer;font:inherit;font-size:11px;font-weight:700;color:var(--accent-deep);line-height:1.35;padding:2px 4px;border-radius:6px;}
 .mt.tp .ph-b:hover{background:var(--surf2);text-decoration:underline;}
 .mt th.po,.mt.tp th.po .ph-b{color:#9aa5b5;} .mt.tp td.po .pst{opacity:.45;}
 .po-b{border:0;background:none;cursor:pointer;font:inherit;font-size:11px;color:var(--sub);padding:2px 6px;border-radius:5px;line-height:1.4;}
 .po-b:hover{background:var(--surf2);} .po-b.on{background:#eceff3;color:#5b6573;font-weight:700;}
-.mt.tp tr.pv-r td{border-top:1px solid #edf1f6;padding:4px;font-size:12px;} .mt.tp tr.pv-r td:first-child{font-weight:600;color:var(--text);}
+.mt.tp tr.pv-r td{border-top:1px solid #cfd8e5;padding:4px;font-size:12px;} .mt.tp tr.pv-r td:first-child{font-weight:600;color:var(--text);}
 .mt.tp tr.pv-r .vr-w{position:relative;}
 .mt.tp tr.pv-r .vr-d{display:block;width:100%;min-height:24px;padding:3px 1px;border:1px solid transparent;border-radius:6px;background:none;font-family:Consolas,ui-monospace,monospace;font-size:11px;line-height:1.3;color:var(--text);text-align:center;overflow-wrap:anywhere;cursor:text;}
 .mt.tp tr.pv-r .vr-d:hover:not(:disabled){border-color:var(--border2);background:#fff;}
@@ -886,14 +887,14 @@ tr.hd-stk.gh>th.pc{box-shadow:0 -3px 0 #fff,inset 0 -2px 0 color-mix(in srgb,var
 .in.soft::placeholder{color:#a9b3c2;}
 .mt.pm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0;}
 .mt.pm .pc{text-align:center;}
-.mt.pm .cs{border-left:1px solid var(--border);}
+.mt.pm .cs{border-left:1px solid #dbe2ec;}
 .mt.pm tr.gh th{padding:2px 4px 3px;}
 .mt.pm tr.gh th.pvh{color:#1d7a52;border-bottom-color:#9ed9c2;}
-.mt.pm th.ih{font-size:11px;color:var(--text);line-height:1.25;vertical-align:bottom;padding:4px 2px 6px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--border);}
+.mt.pm th.ih{font-size:11px;color:var(--text);line-height:1.25;vertical-align:bottom;padding:4px 2px 6px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #cfd8e5;}
 .mt.pm th.ih small{display:block;font-size:10px;color:var(--sub);font-weight:500;}
-.mt.pm thead tr:last-child th{border-bottom:1px solid var(--border);}
+.mt.pm thead tr:last-child th{border-bottom:1px solid #cfd8e5;}
 .pg-l{font-size:11px;white-space:nowrap;}
-.mt.pm tr.pr td{padding:3px 2px;border-top:1px solid #edf1f6;}
+.mt.pm tr.pr td{padding:3px 2px;border-top:1px solid #cfd8e5;}
 .mt.pm tr.pr:hover td{background:var(--surf2);}
 .mt.pm td.pf-n{padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;z-index:1;background:#fff;}   /* 窄螢幕左右捲動時，型態名稱固定在左邊 */
 .mt.pm thead th:first-child{position:sticky;left:0;z-index:2;background:#fff;}
@@ -905,7 +906,7 @@ tr.pr-bad td.pf-n b{color:#b8391f;}
 .pmx.on:hover{background:var(--accent);border-color:var(--accent);}
 .pfit{display:inline-block;width:30px;height:22px;line-height:22px;border-radius:6px;font-size:12px;font-weight:700;cursor:default;}
 .pf-ok{background:#E1F5EE;color:#0F6E56;} .pf-dev{background:#FAEEDA;color:#854F0B;} .pf-no,.pf-shape{color:#b5bfcc;} .pf-na{color:#d3d9e2;}
-.mt.pm tr.pg-a td{padding:5px 0 2px;border-top:1px solid #edf1f6;}
+.mt.pm tr.pg-a td{padding:5px 0 2px;border-top:1px solid #cfd8e5;}
 .pg-ai{display:flex;gap:10px;align-items:center;position:sticky;left:0;font-size:11px;padding-left:4px;}
 .mt.pm td .pg-ai .pb-add{height:26px;font-size:12px;width:auto;border-style:dashed;color:var(--accent-deep);}
 .pfam{border:1px solid var(--border);border-radius:12px;margin-top:10px;background:#fff;}
@@ -1153,7 +1154,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.6', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.6.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -4325,6 +4326,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.6.1',d:'2026-12-22',t:['主檔設定的**表格線加深**，和變更管制、校正管控一致；廠區、硬體管理和流程步驟原本沒有線，現在每列之間也有分隔線']},
   {v:'5.6',d:'2026-12-22',t:['校正管控可以**上傳校正報告**（PDF，20 MB 以內）：開啟設備，在那筆校正紀錄按「⬆ 上傳報告」，再按儲存','重新出的報告傳到同一筆紀錄，成為 **v2、v3…**，舊版都留著、都能下載；新一年的校正另外新增一筆紀錄','清單的報告編號旁邊有「**⬇ v1**」，點一下就下載最近一次合格校正的最新版報告','看得到平台資料的人都能下載；刪除報告限管理員']},
   {v:'5.5.1',d:'2026-12-22',t:['變更管制和校正管控篩選列的切換鈕、Excel、新增等按鈕統一成**一樣高、一樣大的字**，和旁邊的下拉選單對齊']},
   {v:'5.5',d:'2026-12-22',t:['變更管制和校正管控都可以**下載 Excel**：按篩選列右邊的「⬇ Excel」','下載的是**目前篩選的結果**，順序和畫面相同；變更管制要全部項目，先切到「全部」再下載','變更管制的欄位和 Control Table 一樣，最前面多一欄分類；校正管控另外附一張**光學參數**工作表，一組一列']},

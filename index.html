@@ -1137,7 +1137,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.0', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.0.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2299,17 +2299,17 @@ const calSite=x=>{ const l=calLine(x); return l?l.site:(x.site||''); };
 const calLineTxt=x=>{ const l=calLine(x); return [l?lineLabel(l):(x.lineTxt||''),CAL_SIDE[x.side]].filter(Boolean).join(' · '); };
 const calUnreg=x=>!!x.unreg&&!x.calNo;   // 未列管（儀校室沒有列管編號）；填了編號就不算
 const calName=x=>x.sn||'(未填序號)';
-/** 產品光學參數：一台相機對應多個產品，各有最佳工作距離（WD）、對焦 Pulse（v4.31.1）與 Gain（v4.31）；舊的在前 */
-const calOpts=x=>Object.entries(isObj(x.opt)?x.opt:{}).filter(([,r])=>r&&!r.deleted).map(([id,r])=>({...r,id})).sort((a,b)=>String(a.t||'').localeCompare(String(b.t||'')));
+/** 產品光學參數：一台相機對應多個產品，各有最佳工作距離（WD）、對焦 Focus（欄位名是 pulse，v5.0.1 起畫面統一叫 Focus）與 Gain；出廠校正表的工作距離不一定有產品。有產品的在前，其餘依工作距離由小到大 */
+const calOpts=x=>Object.entries(isObj(x.opt)?x.opt:{}).filter(([,r])=>r&&!r.deleted).map(([id,r])=>({...r,id})).sort((a,b)=>!a.prod-!b.prod||siteCmp(a.prod||'',b.prod||'')||(parseFloat(a.wd)||0)-(parseFloat(b.wd)||0)||String(a.t||'').localeCompare(String(b.t||'')));
 const calHas=v=>v!=null&&String(v).trim()!=='';
-const calOptTxt=r=>[r.prod||'(未填產品)',calHas(r.wd)?'WD '+r.wd+(typeof r.wd==='number'?' mm':''):'',calHas(r.pulse)?'Pulse '+r.pulse:'',calHas(r.gain)?'Gain '+r.gain:''].filter(Boolean).join(' · ');
-/** 清單只顯示有幾組（一台可能很多組）；滑過看全部，點了彈出「產品－工作距離－Pulse」小視窗，直接在裡面編輯（v4.31.2；設備面板不再放這塊） */
-const calOptBtn=x=>{ const o=calOpts(x); return o.length?`<span class="chip cal-on" data-optgo="1" title="${esc(o.map(calOptTxt).join('\n'))}">${o.length} 組</span>`:'<span class="chip cal-on muted" data-optgo="1" title="新增產品、工作距離、Pulse">＋ 新增</span>'; };
+const calOptTxt=r=>[r.prod||'(未對應產品)',calHas(r.wd)?'WD '+r.wd+(typeof r.wd==='number'?' mm':''):'',calHas(r.pulse)?'Focus '+r.pulse:'',calHas(r.gain)?'Gain '+r.gain:''].filter(Boolean).join(' · ');
+/** 清單只顯示有幾組（一台可能很多組）；滑過看全部，點了彈出「產品－工作距離－Focus」小視窗，直接在裡面編輯（v4.31.2；設備面板不再放這塊） */
+const calOptBtn=x=>{ const o=calOpts(x); return o.length?`<span class="chip cal-on" data-optgo="1" title="${esc(o.map(calOptTxt).join('\n'))}">${o.length} 組</span>`:'<span class="chip cal-on muted" data-optgo="1" title="新增產品、工作距離、Focus">＋ 新增</span>'; };
 const CAL_OPT_F=['prod','wd','pulse','gain','note'];
-let CO=null;   // 小視窗編輯中：{orig,w,ids}；ids 是列的順序，開啟時依產品排，編輯中不重排
+let CO=null;   // 小視窗編輯中：{orig,w,ids}；ids 是列的順序，開啟時照 calOpts 排，編輯中不重排
 function calOptOpen(id){
   const x=byId('insts',id); if(!x||x.deleted) return;
-  CO={orig:clone(x),w:clone(x),ids:calOpts(x).sort((a,b)=>siteCmp(a.prod||'',b.prod||'')).map(r=>r.id)};
+  CO={orig:clone(x),w:clone(x),ids:calOpts(x).map(r=>r.id)};
   if(!CO.ids.length) calOptNew(); calOptRender();
 }
 function calOptNew(){ const w=CO.w, id=uid('o'); if(!isObj(w.opt)) w.opt={}; w.opt[id]={by:USER.name||'未具名',t:new Date().toISOString()}; CO.ids.push(id); }
@@ -2319,7 +2319,7 @@ function calOptRender(){
   const rows=CO.ids.map(id=>`<tr><td>${inp(id,'prod','產品名稱')}</td><td>${inp(id,'wd')}</td><td>${inp(id,'pulse')}</td><td>${inp(id,'gain')}</td><td>${inp(id,'note')}</td><td><button class="x" onclick="calOptDel('${id}')" title="刪除這組" aria-label="刪除這組">✕</button></td></tr>`).join('');
   openModal(`<div class="md-h"><b>產品對照</b><button class="x" onclick="closeModal()" aria-label="關閉">✕</button></div>
   <div class="md-d">${esc([calName(x),h?h.name:'',calLineTxt(x)].filter(Boolean).join(' · '))}</div>
-  <div class="cal-rec-w" id="co-tb">${rows?`<table class="cr-vf cal-opt"><thead><tr><th>產品</th><th>工作距離（mm）</th><th>Pulse</th><th>Gain</th><th>備註</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">還沒有資料</div>'}</div>
+  <div class="cal-rec-w" id="co-tb">${rows?`<table class="cr-vf cal-opt"><thead><tr><th>產品</th><th>工作距離（mm）</th><th>Focus</th><th>Gain</th><th>備註</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">還沒有資料</div>'}</div>
   <div class="md-b"><button class="btn" onclick="calOptAdd()">＋ 新增一組</button><span class="r"><button class="btn" onclick="closeModal()">關閉</button><button class="btn pri" onclick="calOptSave()">💾 儲存</button></span></div>`,'wide',true);
   m.scrollTop=sc;
 }
@@ -2508,7 +2508,7 @@ function calTsv(s){
   row.push(c); T.push(row);
   return T.map(r=>r.map(v=>v.replace(/\s+/g,' ').trim())).filter(r=>r.some(Boolean));
 }
-const CIMP_COLS=[['no',/^NO\.?$/i],['site',/^(厂|廠)(端|區|区)$/],['mach',/^(机|機)台/],['sn',/^序(号|號)$/],['calNo',/(仪器|儀器)管理(号|號)|列管/],['ser',/^系列$/],['brand',/(马达|馬達)系列|(廠|厂)商|品牌/],['wd',/^WD/i],['pulse',/^(对焦|對焦)?\s*(Pulse|脉冲|脈衝)/i],['gain',/^Gain/i],['st',/(状态|狀態)/]];
+const CIMP_COLS=[['no',/^NO\.?$/i],['site',/^(厂|廠)(端|區|区)$/],['mach',/^(机|機)台/],['sn',/^序(号|號)$/],['calNo',/(仪器|儀器)管理(号|號)|列管/],['ser',/^系列$/],['brand',/(马达|馬達)系列|(廠|厂)商|品牌/],['wd',/^WD/i],['pulse',/^(对焦|對焦)?\s*(Focus(?!\s*(极|極)限)|Pulse|脉冲|脈衝)/i],['gain',/^Gain/i],['st',/(状态|狀態)/]];
 const CIMP_BRAND={'艾里':'Airy','长步道':'CHIOPT','長步道':'CHIOPT','長步到':'CHIOPT','顺全达':'GD','順全達':'GD'};   // 管控表的廠商寫法 → 硬體清單的品牌（Johnny 2026-12-22）
 const cimpN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9一-鿿]/g,'');
 const cimpV=v=>{ v=String(v==null?'':v).trim(); return /^[-–—\/／]*$/.test(v)?'':v; };   // 「-」「—」當空白
@@ -2588,7 +2588,7 @@ function calImpRender(){
   if(!CIMP.rows){
     h=`<div class="md-h"><b>匯入校正管控表</b>${X}</div>
   <div class="md-d">在 Excel 選取整張表（含標題列）→ 複製 → 貼在下面 → 預覽，確認後才會存。<br>
-  認得的欄：NO、厂端、机台、序号、仪器管理号、马达系列（廠商）、WD、Pulse、Gain、第 N 次校正时间、年校正周期状态（繁簡都可以）。<br>
+  認得的欄：NO、厂端、机台、序号、仪器管理号、马达系列（廠商）、WD、Focus（或 Pulse）、Gain、第 N 次校正时间、年校正周期状态（繁簡都可以）。<br>
   機台名稱結尾的 L／R 記成左／右相機；合併儲存格的第二列（序号空白）記成同一台相機的另一個產品；狀態有「停機」記成停機中。<br>
   已經有的設備（同序號）只補缺少的校正日期、光學參數和空白的欄位，不會覆蓋。</div>
   <textarea class="in" id="cal-imp-t" spellcheck="false" placeholder="NO&#9;厂端&#9;机台&#9;序号&#9;仪器管理号&#9;…" style="width:100%;height:220px;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto">${esc(CIMP.raw||'')}</textarea>
@@ -2612,7 +2612,7 @@ function calImpRender(){
         <td class="dsc">${esc(p.txt)}${p.warn.map(w=>`<div class="cal-imp-wn">⚠ ${esc(w)}</div>`).join('')}</td></tr>`; }).join('');
     h=`<div class="md-h"><b>匯入校正管控表：預覽</b>${X}</div>
   <div class="md-d">讀到 ${P.length} 台：新增 ${nNew}、補資料 ${nUp}${nSame?`、已有不用動 ${nSame}`:''}${CIMP.skip.length?`；略過 NO ${esc(CIMP.skip.join('、'))}（沒有序號）`:''}。型號、廠區、產線可以在這裡改；校正紀錄都記成「合格」，匯入後每台都能再點開修改。</div>
-  <div class="cal-imp-sc"><table class="cr-vf cal-imp"><thead><tr><th></th><th>NO</th><th>序號</th><th>管控表機台</th><th>型號</th><th>廠區</th><th>產線</th><th>列管編號</th><th>校正日</th><th>產品 · WD／Pulse／Gain</th><th>位置</th><th>說明</th></tr></thead><tbody>${tr}</tbody></table></div>
+  <div class="cal-imp-sc"><table class="cr-vf cal-imp"><thead><tr><th></th><th>NO</th><th>序號</th><th>管控表機台</th><th>型號</th><th>廠區</th><th>產線</th><th>列管編號</th><th>校正日</th><th>產品 · WD／Focus／Gain</th><th>位置</th><th>說明</th></tr></thead><tbody>${tr}</tbody></table></div>
   <div class="md-b"><label class="cal-imp-sub"><input type="checkbox"${CIMP.sub?' checked':''} onchange="CIMP.sub=this.checked"> 有列管編號的設備，校正報告都已交儀校室（交件日先記成校正日）</label>
   <span class="r"><button class="btn" onclick="calImpBack()">返回修改</button><button class="btn pri" onclick="calImpDo()"${go.length?'':' disabled'}>匯入 ${go.length} 台</button></span></div>`;
   }
@@ -4039,8 +4039,9 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.0.1',d:'2026-12-22',t:['校正管控的「光學參數」：原本的 Pulse **統一改叫 Focus**，已填的數值不變','可以放相機**出廠校正**的整組工作距離與 Focus；沒有對應產品的，產品欄留空即可','小視窗打開時，**有對應產品的排最前面**，其餘依工作距離由小到大']},
   {v:'5.0',d:'2026-12-22',t:['**變更管制**和**校正管控**這兩個新分頁歸到新的大版本 **v5 Gaia**；原本的 v4.20～v4.31 都算在 v5.0 裡，資料和操作不變','能力矩陣和校正管控的**相機篩選**，遇到同名型號會在後面括號加上**品牌**，例：AIL151-55（品牌）；還沒填的寫「未填品牌」，到「主檔設定 → 硬體管理」補上','能力矩陣選了篩選後，工具列放不下時會自動換行，右邊的按鈕不會被切掉']},
-  {v:'5.0',r:'校正管控｜原 v4.30～4.31',d:'2026-12-22',t:['新分頁「📏 **校正管控**」：AIC／AIL 相機一台一筆，記錄每次校正的日期、結果、報告編號，**自動算出到期日**','**60 天內到期**、逾期、不合格、校正後 **14 天**報告還沒交儀校室，都會出現在總覽「需要注意」；產線面板也看得到這條線相機的校正狀態','「**匯入管控表**」：把部門的 Excel 管控表整張複製貼上，預覽確認後一次建好；可以標**停機中**、**左／右相機**、**未列管**','點「**光學參數**」的「N 組」，在小視窗裡查看和編輯**產品－工作距離－Pulse**']},
+  {v:'5.0',r:'校正管控｜原 v4.30～4.31',d:'2026-12-22',t:['新分頁「📏 **校正管控**」：AIC／AIL 相機一台一筆，記錄每次校正的日期、結果、報告編號，**自動算出到期日**','**60 天內到期**、逾期、不合格、校正後 **14 天**報告還沒交儀校室，都會出現在總覽「需要注意」；產線面板也看得到這條線相機的校正狀態','「**匯入管控表**」：把部門的 Excel 管控表整張複製貼上，預覽確認後一次建好；可以標**停機中**、**左／右相機**、**未列管**','點「**光學參數**」的「N 組」，在小視窗裡查看和編輯**產品－工作距離－Focus**']},
   {v:'5.0',r:'變更管制｜原 v4.20～4.26',d:'2026-12-16',t:['新分頁「**變更管制**」：追蹤 AOI 功能修改與測試驗證（取代 Excel Control Table）；**結案、取消**限管理員','項目依目的分 5 類排列：版本整併、功能移植／平展、檢出與判定改善、檢測品質監控、工具與系統；按住 ⠿ 可以在同一分類內調整順序','表格模式有**分類分隔標題**；點**欄位標題**可以改排序，只有你自己看得到','平台有新版本時左下角會出現**提示**，按「重新整理」就換成新版；**導入指引**改從右下角 **i** 選單打開']},
 ];
 /** 大版本代號：太空望遠鏡，依發射年份排（AOI Calculator 用地面天文台）。資料架構或使用方式整個改變才升大版本、往下接一個代號
@@ -4303,7 +4304,7 @@ const GUIDES={
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
     {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
     {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
-    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Pulse。'},
+    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；出廠校正的工作距離沒有對應產品時，產品留空就好。'},
     {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
     GD_END],
   line:[

@@ -1149,7 +1149,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.4', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.4.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -3911,7 +3911,11 @@ function withLock(fn){ const p=LOCK.then(fn,fn); LOCK=p.catch(()=>{}); return p;
 
 async function ghGet(){
   const r=await fetch(ghUrl()+'?ref='+encodeURIComponent(GH.branch||'main'),{headers:ghHeaders(),cache:'no-store'});
-  if(r.status===404) return {sha:null,doc:null,missing:true};
+  if(r.status===404){ // GitHub 對「檔案不存在」和「權杖沒開這個 repo」都回 404 → 先確認看得到 repo，才當成還沒有資料檔
+    const rr=await fetch(`${apiBase()}/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}`,{headers:ghHeaders(),cache:'no-store'});
+    if(rr.ok) return {sha:null,doc:null,missing:true};
+    if(rr.status!==404) throw new Error('HTTP '+rr.status);
+    const e=new Error(`這把權杖讀不到資料 repo「${GH.owner}/${GH.repo}」。請檢查名稱，或請發權杖的人到 GitHub 把這個 repo 加進權杖的 Repository access`); e.noAccess=true; throw e; }
   if(!r.ok) throw new Error(r.status===401?'401 權杖無效或過期':r.status===403?'403 權限不足或達到 API 上限':'HTTP '+r.status);
   const j=await r.json(); let b64=j.content;
   if(!b64&&j.sha){ // 超過 1MB 時 Contents API 不回傳內容，改走 blob API
@@ -4014,7 +4018,7 @@ function pullNow(opts){
       setSync('ok',`已同步（雲端最後更新：${doc.meta&&doc.meta.updated?new Date(doc.meta.updated).toLocaleString('zh-TW',{hour12:false}):'—'} ${doc.meta&&doc.meta.updatedBy||''}）`);
       reportConflicts(cf); syncRender(); if(ED) renderDrawerNotice();
       if(dirtyCount()) schedulePush();
-    }catch(e){ setSync('err','讀取失敗：'+e.message); if(opts.loud) toast('⚠ 雲端讀取失敗：'+e.message,'err'); }
+    }catch(e){ setSync('err','讀取失敗：'+e.message); if(opts.loud||(opts.init&&e.noAccess)) toast('⚠ 雲端讀取失敗：'+e.message,'err',e.noAccess?12000:undefined); }
   });
 }
 function pushNow(opts){
@@ -4156,6 +4160,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.4.1',d:'2026-12-22',t:['權杖**沒有開資料 repo** 時會直接說明原因和處理方式，不再誤跳「建立雲端資料檔」']},
   {v:'5.4',d:'2026-12-22',t:['變更管制的項目可以選「**對應技術能力**」，和版本一起對到主檔的「軟體版本 × 技術能力」；清單沒有的，管理員可以直接新增','項目**狀態往前推**時，會問你主檔要不要一起改（提出＝規劃中，開發／驗證／待上線＝開發中，上線推廣／結案＝已釋出）；主檔不會自動退回','主檔的格子有進行中的項目時會出現 **🔧**，點一下就開啟那個項目；**橘色**表示項目的進度比主檔前面']},
   {v:'5.3',d:'2026-12-22',t:['變更管制的**表格**精簡成常用的 10 欄，版本和 Line 併到項目名稱下面，長文字最多顯示兩行；要看完整內容按「**全部欄位**」','**清單**依分類分組，每項縮成兩行，狀態移到標題前面','拿掉重複的「逾期」按鈕（用上面「需要注意」的逾期）；操作說明移到右下角 **i** 的本頁導覽']},
   {v:'5.2',d:'2026-12-22',t:['總覽多一張「**變更管制**」卡片：進行中幾項、各狀態數量、Serious 幾項；有項目**逾期**時，最上面的「需要注意」也會出現，點一下直接看是哪幾項','變更管制的「需要注意」多了 4 種提醒：**驗證不通過**、**沒有負責人**、**沒填 Due**、**太久沒更新**（14 天以上沒有新的進度或驗證紀錄），點一下只看那些項目','新增變更項目時，**分類先空白**，由你自己選']},

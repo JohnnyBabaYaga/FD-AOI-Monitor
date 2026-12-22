@@ -13,4 +13,4 @@
 - 蘇州線體（2026-12-11）：雲端 SZ 線體 5 → 223 條，主檔加 NB·PBI、DT·PBI 產品與 3 種相機；13 條待蘇州確認，見 `notes/2026-12-11_FD-蘇州線體匯入.md`
 - 推上線：權杖存 Mac 鑰匙圈，`GIT_ASKPASS=~/.config/fd-aoi-monitor/askpass.sh git -c credential.helper= push`（腳本不在 repo）
 - 變更管制（v4.20 第一期，已上線 12/14；v4.21 頁首改成總覽同款摘要列，已上線；v4.22.1 顏色只留狀態與 Serious／逾期紅；v4.24 類別改依目的分 5 類、表格第一欄「分類」；v4.25 依分類排列、拖拉只在同分類內；v4.26 表格分類分隔標題、點欄位標題個人排序）：新分頁 `#pg-changes`、集合 `changes`、SCHEMA 6、編號 CR-YYMMDD-NN、⠿ 拖拉排序大家共用、結案／取消限管理員；Excel 22 項已匯入私有資料 repo（12/14）；見 `notes/2026-12-14_FD-v4.20變更管制第一期.md`（規格 `notes/2026-12-12_FD-變更管制表規格草稿.md`）
-- 校正管控（v4.30 第一期已上線 12/22）：AIC／AIL 年度校正，以實體設備（序號）為單位；集合 `insts`、`hws.cal`／`hws.cyc`、分頁 `#pg-cal`、抽屜 `#caldw`、狀態 `calInfo`、SCHEMA 7；第二期 v4.31 已做完未推（停機中、未列管、左右相機、產品光學參數 `opt`、匯入管控表 `calImpOpen`）；變更管制後續改用 v4.32 起；見 `notes/2026-12-22_FD-校正管控規格草稿.md`
+- 校正管控（v4.30 第一期已上線 12/22）：AIC／AIL 年度校正，以實體設備（序號）為單位；集合 `insts`、`hws.cal`／`hws.cyc`、分頁 `#pg-cal`、抽屜 `#caldw`、狀態 `calInfo`、SCHEMA 7；第二期 v4.31 已上線 12/22（停機中、未列管、左右相機、產品光學參數 `opt`、匯入管控表 `calImpOpen`）；變更管制後續改用 v4.32 起；見 `notes/2026-12-22_FD-校正管控規格草稿.md`

@@ -369,9 +369,14 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cr-lk{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:#fff;margin-top:6px;}
 .cr-lk .sg{font-size:10px;font-weight:800;color:var(--sub);margin:6px 0 3px;} .cr-lk .sg:first-child{margin-top:0;}
 .cr-lk label{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin:0 10px 3px 0;cursor:pointer;}
+.cr-tc>div{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #edf1f6;font-size:12px;}
+.cr-tc>div>b{flex:1;min-width:0;overflow-wrap:anywhere;} .cr-tc>div>span{color:var(--sub);font-size:11px;} .cr-tc .pst{display:inline-block;width:26px;text-align:center;padding:1px 0;cursor:default;}
+.cr-tch{font-size:11px;color:#854F0B;margin-top:6px;}
+.cr-tcd{margin-top:6px;} .cr-tcd summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);padding:3px 0;}
+.cr-pk{display:flex;flex-direction:column;gap:6px;margin-top:8px;} .cr-pk button{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:8px 10px;font-size:13px;text-align:left;cursor:pointer;color:var(--text);} .cr-pk button:hover{border-color:var(--accent);} .cr-pk button>span:nth-child(2){flex:1;min-width:0;} .cr-pk small{color:var(--sub);white-space:nowrap;}
 .cr-lg{display:grid;grid-template-columns:92px minmax(0,1fr) 26px;gap:6px;align-items:start;padding:5px 0;border-bottom:1px dashed #edf1f6;font-size:12px;}
 .cr-lg:last-child{border-bottom:none;} .cr-lg .d{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;} .cr-lg .t{white-space:pre-wrap;} .cr-lg .t small{color:var(--sub);margin-left:6px;}
-.cr-add{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px;margin-top:8px;}
+.cr-add{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px;margin-top:8px;} .cr-tca{grid-template-columns:minmax(0,1fr) 116px auto;}
 .cr-vf{width:100%;border-collapse:collapse;font-size:12px;}
 .cr-vf th{font-size:10px;color:var(--sub);text-align:left;padding:3px 4px;border-bottom:1px solid var(--border);white-space:nowrap;}
 .cr-vf td{padding:4px;border-bottom:1px solid #f0f3f7;vertical-align:top;}
@@ -573,6 +578,7 @@ details.adv summary{font-size:11px;color:var(--sub);cursor:pointer;margin:2px 0 
 .mt tr.gh th.pc{white-space:normal;}
 .pcell{display:flex;flex-direction:column;align-items:center;gap:3px;}
 .pst{border:1px solid var(--border2);border-radius:6px;font-size:13px;line-height:16px;font-weight:700;padding:3px 0;width:56px;cursor:pointer;background:#fff;color:#a0aab9;}
+.cr-mk{border:0;background:none;padding:1px 0;width:70px;font-size:10px;line-height:14px;font-weight:700;color:var(--accent);cursor:pointer;white-space:nowrap;} .cr-mk:hover{text-decoration:underline;} .cr-mk.lag{background:#FAEEDA;color:#854F0B;border-radius:5px;}
 .pst:hover{filter:brightness(.97);border-color:var(--accent);}
 .pst-ok{background:#E1F5EE;border-color:#9ed9c2;color:#0F6E56;} .pst-dev{background:#FAEEDA;border-color:#ecc98b;color:#854F0B;} .pst-plan{background:#eef2f7;border-color:#cbd5e3;color:#3d4d66;}
 .mt td .in.pv{width:88px;height:22px;font-size:11px;padding:0 6px;text-align:center;}
@@ -1143,7 +1149,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.3', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.4', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2010,6 +2016,31 @@ function crNewNo(d){ const s=(d||todayStr()).replace(/-/g,'').slice(2), pre=`CR-
   const n=Math.max(0,...DB.changes.map(x=>String(x.no||'')).filter(x=>x.startsWith(pre)).map(x=>+x.slice(pre.length)||0));
   return pre+pad(n+1); }
 const crPlatLabel=x=>[x.plat==='all1'?'畫檢1.0共用':x.plat?(platName(x.plat)||'(已刪除的版本)'):'',CR_MOD[x.mod]||''].filter(Boolean).join(' · ');
+/** 和主檔「軟體版本 × 技術能力」連動（v5.4）：項目的 techs（技術能力 id）＋ plat（版本）對到主檔的那一格。
+ *  狀態換算：提出→規劃中；開發、驗證、待上線→開發中；上線推廣、結案→已釋出。只往前推、不退回；取消不改主檔 */
+const CR2P={new:'plan',dev:'dev',test:'dev',ready:'dev',roll:'ok',done:'ok'}, PST_RK={'':0,plan:1,dev:2,ok:3}, pstT=k=>(PST.find(x=>x.k===k)||PST[0]).t;
+const crTechs=x=>(x.techs||[]).map(id=>byId('techs',id)).filter(t=>t&&!t.deleted);
+const crPid=x=>{ const p=x.plat&&x.plat!=='all1'?byId('plats',x.plat):null; return p&&!p.deleted?p.id:''; };
+/** 這個項目的進度比主檔前面的技術能力 → [{t,from,to}]；沒選單一版本或已取消就沒有 */
+function crAhead(x){ const pid=crPid(x), to=CR2P[crSt(x.st).k]; if(!pid||!to) return []; return crTechs(x).map(t=>({t,from:techPlat(t,pid),to})).filter(a=>PST_RK[a.to]>(PST_RK[a.from]||0)); }
+const crOfCell=(tid,pid)=>crList().filter(x=>x.plat===pid&&!CR_END.includes(x.st)&&(x.techs||[]).includes(tid));
+/** 主檔格子下面的標記：這一格有哪些進行中的變更項目 */
+function crMark(t,pid){ const a=crOfCell(t.id,pid); if(!a.length) return ''; const lag=a.some(x=>crAhead(x).some(h=>h.t.id===t.id));
+  return `<button class="cr-mk${lag?' lag':''}" title="${esc(a.map(x=>`${x.no} ${x.title}（${crSt(x.st).t}）`).join('\n')+(lag?'\n項目的進度比這一格前面，請確認要不要更新':'')+'\n（點一下開啟變更項目）')}" onclick="crCellOpen('${t.id}','${pid}')">🔧 ${a.length>1?a.length+' 項':crSt(a[0].st).t}</button>`; }
+function crCellOpen(tid,pid){ const a=crOfCell(tid,pid), t=byId('techs',tid); if(!a.length) return; if(a.length===1) return openCR(a[0].id);
+  openModal(`<div class="md-h"><b>變更項目</b><button class="x" onclick="closeModal()" aria-label="關閉">✕</button></div><div class="md-d">${esc(t.name)} · ${esc(platName(pid))}</div>
+  <div class="cr-pk">${a.map(x=>`<button onclick="closeModal();openCR('${x.id}')"><span class="cr-st" style="--c:${crSt(x.st).c}">${crSt(x.st).t}</span><span>${esc(x.title||'(未命名)')}</span><small>${esc(x.no||'')}</small></button>`).join('')}</div>`); }
+/** 儲存項目後：進度比主檔前面就問要不要一起改；一般使用者不能改主檔，只提醒 */
+async function crSyncMaster(x){
+  const pid=crPid(x), pn=platName(pid);
+  if(x.st==='cancel'){ const a=pid?crTechs(x).filter(t=>['plan','dev'].includes(techPlat(t,pid))):[]; if(a.length) toast(`項目已取消，主檔沒有自動更改；請確認「${a.map(t=>t.name).join('、')}」在「${pn}」的狀態`,'',7000); return; }
+  const a=crAhead(x); if(!a.length) return; const nt=pstT(a[0].to);
+  if(!isAdmin()){ toast(`主檔還沒更新到「${nt}」，請管理員到「主檔設定」確認`,'',6000); return; }
+  if(!(await confirmBox(`項目已儲存。主檔要一起改成「${nt}」嗎？\n\n${a.map(h=>`${h.t.name}（${pn}）：${pstT(h.from)} → ${nt}`).join('\n')}${a[0].to==='ok'?'\n\n改成「已釋出」後，會影響能力矩陣和建議版本。':''}`,'一起改'))) return;
+  let n=0; a.forEach(h=>{ const t=byId('techs',h.t.id); if(!t||t.deleted||PST_RK[h.to]<=(PST_RK[techPlat(t,pid)]||0)) return; const c=clone(t); c.plat={...(c.plat||{}),[pid]:h.to}; n++;
+    commit('techs',c,`技術能力「${t.name}」在「${pn}」→ ${nt}（${x.no}）`); });
+  if(n) toast('✅ 主檔已更新'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+}
 const crEnt=o=>Object.entries(o||{}).filter(([,v])=>isObj(v)&&!v.deleted).map(([id,v])=>({id,...v})).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||String(b.at||'').localeCompare(String(a.at||'')));
 const crLogs=x=>crEnt(x.log), crVfs=x=>crEnt(x.vf);
 /** 清單和表格顯示的「最新進度」：只算人寫的內容。匯入、建立、改狀態自動產生的字不顯示（狀態標籤已經看得到），取消原因保留 */
@@ -2056,7 +2087,7 @@ function crRows(){
     if(u.plat&&(u.plat.startsWith('m:')?x.mod!==u.plat.slice(2):x.plat!==u.plat)) return false;
     if(u.mine&&!(me&&String(x.owner||'').includes(me))) return false;
     if(u.att&&!crAtt(x,u.att)) return false;
-    if(q&&![x.no,x.title,crType(x.type),x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
+    if(q&&![x.no,x.title,crType(x.type),x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crTechs(x).map(t=>t.name),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
     return true; });
 }
 /** 表格欄位：k＝排序代號（空的不能排序；ty 點了回到預設的依分類排列），v＝排序取值（空值一律排最後） */
@@ -2101,7 +2132,7 @@ function crBody(rows){
         <td>${cl(x.reason)}</td><td>${cl(x.action)}</td><td>${stH(x,'cl')}</td><td>${esc(x.owner||'')}</td><td>${cl((x.ben||{}).t)}${okH(x)}</td>
         <td>${x.due?(crOver(x)?dueTag(x.due):md(x.due)):CR_END.includes(x.st)?'':'<span class="muted">未填</span>'}</td>`; };
     const tdF=x=>`<td>${x.type?`<span class="cr-ty">${esc(crType(x.type))}</span>`:''}</td><td><b>${pos[x.id]}</b><div class="muted" style="font-size:10px;white-space:nowrap">${esc(x.no||'')}</div></td><td>${pr(x)}</td><td>${esc(x.req||'')}</td>
-        <td class="w1"><b>${esc(x.title||'')}</b></td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}</td>
+        <td class="w1"><b>${esc(x.title||'')}</b></td><td>${esc(crPlatLabel(x))}${x.toVer?`<div class="muted">→ ${esc(x.toVer)}</div>`:''}${crTechs(x).length?`<div class="muted" title="對應技術能力">${esc(crTechs(x).map(t=>t.name).join('、'))}</div>`:''}</td>
         <td class="w2 pre">${esc(x.reason||'')}</td><td class="w2 pre">${esc(x.action||'')}</td><td class="pre">${esc(crLnTxt(x))}</td>
         <td class="w1">${stH(x,'pre')}</td><td>${esc(x.owner||'')}</td>
         <td class="pre">${esc((x.ben||{}).t||'')}${okH(x)}</td><td>${crOver(x)?dueTag(x.due):md(x.due)}</td><td>${md(x.fin)}</td><td class="w1 pre">${esc(x.remark||'')}</td>`;
@@ -2232,6 +2263,10 @@ function renderCR(){
   const sites=Object.keys(bySite).sort(siteCmp);
   const pick=sites.map(s=>`<div class="sg">${esc(s)}</div>${bySite[s].sort((a,c)=>lineLabel(a).localeCompare(lineLabel(c))).map(l=>`<label><input type="checkbox" data-ln="${l.id}" ${(w.lines||[]).includes(l.id)?'checked':''}>${esc(lineLabel(l))}</label>`).join('')}`).join('');
   const lnName=id=>{ const l=byId('lines',id); return l?`${l.site} ${lineLabel(l)}`:'(已刪除的產線)'; };
+  // 對應技術能力：nt＝這次要新增、儲存時才寫進主檔的
+  const pid=crPid(w), nt=CE.nt||[], tcs=[...crTechs(w),...nt.filter(t=>(w.techs||[]).includes(t.id))], to=CR2P[crSt(w.st).k];
+  const tpick=TCATS.map(g=>{ const a=[...techsSorted(),...nt].filter(t=>tcat(t)===g.k); return a.length?`<div class="sg">${g.t}</div>${a.map(t=>`<label><input type="checkbox" data-tc="${t.id}" ${(w.techs||[]).includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}`:''; }).join('');
+  const tnow=t=>{ if(nt.includes(t)) return `儲存時新增到主檔${pid&&to?`，狀態為${pstT(to)}`:''}`; if(!pid) return ''; const s=techPlat(t,pid), up=to&&PST_RK[to]>(PST_RK[s]||0); return `主檔 <span class="pst pst-${s||'no'}">${PSYM[s]}</span> ${pstT(s)}${up?` <b>→ ${pstT(to)}</b>`:''}`; };
   const pair=(a,c)=>a||c?`${esc(a||'—')} → ${esc(c||'—')}`:'';
   dw.innerHTML=`
   <div class="dw-h"><div><div class="t1">${CE.isNew?'新增變更項目':esc((w.no||'')+' · '+(w.title||'(未命名)'))}</div>
@@ -2248,6 +2283,11 @@ function renderCR(){
         ${sel('版本','plat',plats)}${sel('模組','mod',[['','(未指定)'],...Object.entries(CR_MOD)])}${inp('負責人（Owner）','owner','')}
         ${inp('原版本號','fromVer','例：2.0.3')}${inp('新版本號','toVer','例：2.0.4')}<div></div>
         ${inp('預計完成（Due）','due','','date')}${inp('實際完成（Finish）','fin','','date')}</div></div>
+    <div class="ds"><h4>對應技術能力 <small>連到主檔「軟體版本 × 技術能力」；和軟體功能無關的項目留空</small></h4>
+      ${tcs.length?`<div class="cr-tc">${tcs.map(t=>`<div><b>${esc(t.name)}</b><span>${tnow(t)}</span><button class="x" data-deltc="${t.id}" title="移除" aria-label="移除 ${esc(t.name)}">✕</button></div>`).join('')}</div>`:''}
+      ${tcs.length&&!pid?`<div class="cr-tch">${w.plat==='all1'?'「畫檢1.0共用」對不到主檔的單一版本，要連動請在上面改選一個版本':'還沒選版本，在上面選好才能對到主檔'}</div>`:''}
+      <details class="cr-tcd" ${CE.tcOpen?'open':''} ontoggle="if(CE) CE.tcOpen=this.open"><summary>${tcs.length?'修改':'選擇技術能力'}</summary><div class="cr-lk">${tpick||'<div class="empty">主檔還沒有技術能力</div>'}</div>
+      ${adm?`<div class="cr-add cr-tca"><input class="in" id="cr-tn" placeholder="清單沒有的話，輸入名稱新增" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();crAddTech()}"><select class="in" id="cr-tcat" aria-label="分類">${TCATS.map(g=>`<option value="${g.k}" ${g.k==='det'?'selected':''}>${g.t}</option>`).join('')}</select><button class="btn sm" data-addtc="1">＋ 新增</button></div>`:'<div class="muted" style="font-size:11px;margin-top:6px">清單沒有的話，請管理員新增</div>'}</details></div>
     <div class="ds"><h4>原因與對策</h4>${ta('Reason（為什麼要改）','reason','例：現行做法造成過檢偏高')}<div style="height:8px"></div>${ta('Action（怎麼改）','action','例：調整演算法流程')}</div>
     <div class="ds"><h4>效益 <small>${br?esc(br.txt):''}</small>${br&&br.ok!=null?`<span class="r cr-ben ${br.ok?'ok':'no'}">${br.ok?'✓ 達標':'未達標'}</span>`:''}</h4>
       ${inp('效益指標（說明）','ben.t','例：過檢率降 2 個百分點')}
@@ -2279,6 +2319,7 @@ function renderCR(){
 function onCRInput(e){
   if(!CE) return; const el=e.target;
   if(el.dataset.ln&&e.type==='change'){ const a=(CE.w.lines||[]).slice(), i=a.indexOf(el.dataset.ln); if(el.checked&&i<0) a.push(el.dataset.ln); if(!el.checked&&i>=0) a.splice(i,1); CE.w.lines=a; renderCR(); return; }
+  if(el.dataset.tc&&e.type==='change'){ crTogTech(el.dataset.tc,el.checked); return; }
   const k=el.dataset.k; if(!k) return;
   ceSet(k,el.type==='checkbox'?el.checked:el.value);
   if(e.type==='change'&&(el.tagName==='SELECT'||el.type==='checkbox')) renderCR();
@@ -2288,12 +2329,27 @@ async function onCRClick(e){
   if(d.act==='close') return closeCR(); if(d.act==='save') return saveCR(); if(d.act==='del') return delCR();
   if(d.stv) return crSetSt(d.stv);
   if(d.addlog) return crAddLog();
+  if(d.addtc) return crAddTech();
+  if(d.deltc) return crTogTech(d.deltc,false);
   if(d.dellog){ if(!(await confirmBox('刪除這筆進度紀錄？（儲存後生效）','刪除'))) return; delete w.log[d.dellog]; renderCR(); return; }
   if(d.delvf){ if(!(await confirmBox('刪除這筆驗證紀錄？（儲存後生效）','刪除'))) return; delete w.vf[d.delvf]; renderCR(); return; }
   if(d.addvf){ const g=id=>($('#cr-v-'+id)||{}).value||'', f={line:g('line'),d:g('d')||todayStr(),res:g('res'),at:new Date().toISOString(),by:USER.name||'未具名'};
     ['model','n','ok0','ok1','uk0','uk1','note'].forEach(k=>{ const v=g(k).trim(); if(v) f[k]=v; });
     if(!f.line){ toast('請選擇產線','err'); return; }
     w.vf=isObj(w.vf)?w.vf:{}; w.vf[uid('v')]=f; renderCR(); toast('已加入驗證紀錄，記得按「儲存」','ok'); }
+}
+function crTogTech(id,on){
+  const w=CE.w, a=(w.techs||[]).filter(t=>t!==id), l=$('#crdw .cr-tcd .cr-lk'), sc=l?l.scrollTop:0; if(on) a.push(id);
+  if(a.length||CE.orig.techs) w.techs=a; else delete w.techs;
+  if(!on) CE.nt=(CE.nt||[]).filter(t=>t.id!==id);
+  renderCR(); const n=$('#crdw .cr-tcd .cr-lk'); if(n) n.scrollTop=sc;
+}
+/** 新增主檔沒有的技術能力：先記在編輯中的項目，按「儲存」才寫進主檔（放棄修改就不會留下沒用的能力） */
+function crAddTech(){
+  const name=(($('#cr-tn')||{}).value||'').trim(), cat=($('#cr-tcat')||{}).value||'det'; if(!name){ toast('請輸入技術能力名稱','err'); return; }
+  const same=[...live('techs'),...(CE.nt||[])].find(t=>String(t.name||'').trim().toLowerCase()===name.toLowerCase());
+  if(same){ if(!(CE.w.techs||[]).includes(same.id)) crTogTech(same.id,true); toast(`「${same.name}」已經在清單裡，已幫你勾選`,'ok'); return; }
+  const t={id:uid('t'),name,note:'',cat,plat:{}}; CE.nt=[...(CE.nt||[]),t]; crTogTech(t.id,true);
 }
 function crAddLog(){
   const t=($('#cr-lt')||{}).value||''; if(!t.trim()){ toast('請輸入進度內容','err'); return; }
@@ -2324,9 +2380,13 @@ async function saveCR(){
   const nVf=Object.keys(w.vf||{}).filter(id=>!(o.vf||{})[id]).length;
   const name=`${next.no} ${next.title}`;
   const msg=CE.isNew?`變更管制：新增 ${name}`:`變更管制：${name}`+[w.st!==o.st?`狀態改為「${crSt(next.st).t}」`:'',nVf?`新增 ${nVf} 筆驗證紀錄`:''].filter(Boolean).map(s=>'，'+s).join('').replace(/^，/,'：')+(w.st===o.st&&!nVf?'：更新內容':'');
+  const nt=(CE.nt||[]).filter(t=>(next.techs||[]).includes(t.id)), sync=CE.isNew||w.st!==o.st||w.plat!==o.plat||!eq(w.techs||[],o.techs||[]);
   CE=null; $('#crdw').classList.remove('on'); $('#cr-ov').classList.remove('on');
+  const pid=crPid(next), to=CR2P[crSt(next.st).k];
+  nt.forEach(t=>commit('techs',{...t,order:nextOrder('techs'),plat:pid&&to?{[pid]:to}:{}},`新增技術能力「${t.name}」${pid&&to?`，在「${platName(pid)}」為${pstT(to)}`:''}（${next.no}）`));
   commit('changes',next,msg);
   toast('✅ 已儲存'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+  if(sync) await crSyncMaster(next);
 }
 async function delCR(){
   const o=CE.orig; if(!isAdmin()&&o.createdBy&&o.createdBy!==USER.name){ toast('只有建立者或管理員可以刪除','err'); return; }
@@ -3454,7 +3514,7 @@ function mPlatSave(pid){ const p=byId('plats',pid), n=clone(p), v=id=>$('#'+id).
 function masterRO(el){ const ro=!isAdmin(); el.classList.toggle('m-ro',ro); const old=el.querySelector('.ro-banner'); if(old) old.remove(); if(!ro) return;
   el.querySelector('.sec-t').insertAdjacentHTML('afterend','<div class="banner ro-banner"><span>👁 你目前是<b>一般使用者</b>：主檔設定只能查看，修改請找管理員（管理員用管理員權杖連線，見 ☁ 雲端設定）。</span></div>');
   el.querySelectorAll('input,select,textarea').forEach(x=>{ x.disabled=true; });
-  el.querySelectorAll('button').forEach(b=>{ if(b.closest('.ro-banner')||/\b(pb-tg|lkb|mc-tg)\b/.test(b.className)||/allbtn$/.test(b.id)||/收合|展開/.test(b.textContent)) return;
+  el.querySelectorAll('button').forEach(b=>{ if(b.closest('.ro-banner')||/\b(pb-tg|lkb|mc-tg|cr-mk)\b/.test(b.className)||/allbtn$/.test(b.id)||/收合|展開/.test(b.textContent)) return;
     if(b.classList.contains('x')||/^\s*[＋+✎↑↓]/.test(b.textContent)||b.closest('.pg-mv')) b.style.display='none'; else b.disabled=true; }); }
 function renderMaster(){
   const el=$('#pg-master'), items=liveSorted('items'), plats=liveSorted('plats'), techs=techsSorted(), forms=liveSorted('forms'), prods=prodsSorted();
@@ -3480,7 +3540,7 @@ function renderMaster(){
       ${prods.length?prodMatrix(prods,items,forms,plats,L):'<div class="empty">尚無產品別</div>'}
     </div>
 
-    <div class="card mcard full" id="m-techs"><h3>🧩 軟體版本 × 技術能力${GI('pst')}<small>每欄一個版本，點版本名稱可編輯；點格子切換 — 不支援 → ○ 規劃中 → ◐ 開發中 → ● 已釋出</small><span class="h3r"><button class="btn sm" onclick="mAdd('plats',{name:'新版本',forms:['f01'],note:''})">＋ 新增版本</button><button class="btn sm" onclick="mAdd('techs',{name:'新技術',note:'',cat:'det',plat:{}})">＋ 新增技術能力</button></span></h3>
+    <div class="card mcard full" id="m-techs"><h3>🧩 軟體版本 × 技術能力${GI('pst')}<small>每欄一個版本，點版本名稱可編輯；點格子切換 — 不支援 → ○ 規劃中 → ◐ 開發中 → ● 已釋出；🔧 是變更管制進行中的項目，點了可開啟</small><span class="h3r"><button class="btn sm" onclick="mAdd('plats',{name:'新版本',forms:['f01'],note:''})">＋ 新增版本</button><button class="btn sm" onclick="mAdd('techs',{name:'新技術',note:'',cat:'det',plat:{}})">＋ 新增技術能力</button></span></h3>
       <div class="mt-scroll"><table class="mt tp" style="width:${180+116+80*pcols.length+240+58+92}px;min-width:0;margin:0 auto"><colgroup><col style="width:180px"><col style="width:116px">${pcols.map(()=>'<col style="width:80px">').join('')}<col style="width:240px"><col style="width:58px"><col style="width:92px"></colgroup>
       <thead><tr><th>技術能力</th><th>分類${GI('tcat')}</th>${pcols.map(p=>`<th class="pc ${isPO(p)?'po':''}"><button class="ph-b" onclick="mPlatEdit('${p.id}')" title="${esc(p.name)}${isPO(p)?'（已 Phase out）':''}${p.note?'\n'+esc(p.note):''}\n（點一下編輯名稱、簡稱、說明、排序）">${platHeadShort(p)}</button></th>`).join('')}<th>說明</th><th class="pc">開啟中</th><th></th></tr></thead>
       <tbody class="pv-b">
@@ -3493,7 +3553,7 @@ function renderMaster(){
         return `${ti===0||tcat(techs[ti-1])!==g?`<tr class="cat-r"><td colspan="${pcols.length+5}"><span class="tcat-h tc-${g}">${g==='meas'||g==='det'?'演算法・':''}${(TCATS.find(x=>x.k===g)||{}).t}</span><span class="cat-n">${techs.filter(x=>tcat(x)===g).length} 項</span></td></tr>`:''}
         <tr class="tr-t" id="tr-${t.id}" title="${esc([its.length?'可檢：'+its.map(i=>i.name).join('、'):'',fs.length?'型態需要：'+fs.map(f=>f.name).join('、'):''].filter(Boolean).join('\n'))}"><td>${inp('techs',t.id,'name',t.name)}</td>
         <td><select class="in" onchange="mSet('techs','${t.id}','cat',this.value)">${TCATS.map(x=>`<option value="${x.k}" ${g===x.k?'selected':''}>${x.k==='meas'||x.k==='det'?'演算法・':''}${x.t}</option>`).join('')}</select></td>
-        ${pcols.map(p=>{ const s=techPlat(t,p.id); return `<td class="pc ${isPO(p)?'po':''}" data-pid="${p.id}"><div class="pcell"><button class="pst pst-${s||'no'}" title="${esc(p.name)}：${PST.find(x=>x.k===s).t}（點一下切換）" onclick="mCyclePlat('${t.id}','${p.id}')">${PSYM[s]}</button></div></td>`; }).join('')}
+        ${pcols.map(p=>{ const s=techPlat(t,p.id); return `<td class="pc ${isPO(p)?'po':''}" data-pid="${p.id}"><div class="pcell"><button class="pst pst-${s||'no'}" title="${esc(p.name)}：${PST.find(x=>x.k===s).t}（點一下切換）" onclick="mCyclePlat('${t.id}','${p.id}')">${PSYM[s]}</button>${crMark(t,p.id)}</div></td>`; }).join('')}
         <td><input class="in soft tn-in" value="${esc(t.note||'')}" placeholder="＋ 說明（用途、限制…）" onchange="mSet('techs','${t.id}','note',this.value)"></td>
         <td class="pc muted" style="font-size:11px">${L.filter(l=>lineTech(l,t.id)==='on').length} 條</td><td class="ac">${mv('techs',t.id)}</td></tr>`; }).join('')}</tbody></table></div></div>
 
@@ -4096,6 +4156,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.4',d:'2026-12-22',t:['變更管制的項目可以選「**對應技術能力**」，和版本一起對到主檔的「軟體版本 × 技術能力」；清單沒有的，管理員可以直接新增','項目**狀態往前推**時，會問你主檔要不要一起改（提出＝規劃中，開發／驗證／待上線＝開發中，上線推廣／結案＝已釋出）；主檔不會自動退回','主檔的格子有進行中的項目時會出現 **🔧**，點一下就開啟那個項目；**橘色**表示項目的進度比主檔前面']},
   {v:'5.3',d:'2026-12-22',t:['變更管制的**表格**精簡成常用的 10 欄，版本和 Line 併到項目名稱下面，長文字最多顯示兩行；要看完整內容按「**全部欄位**」','**清單**依分類分組，每項縮成兩行，狀態移到標題前面','拿掉重複的「逾期」按鈕（用上面「需要注意」的逾期）；操作說明移到右下角 **i** 的本頁導覽']},
   {v:'5.2',d:'2026-12-22',t:['總覽多一張「**變更管制**」卡片：進行中幾項、各狀態數量、Serious 幾項；有項目**逾期**時，最上面的「需要注意」也會出現，點一下直接看是哪幾項','變更管制的「需要注意」多了 4 種提醒：**驗證不通過**、**沒有負責人**、**沒填 Due**、**太久沒更新**（14 天以上沒有新的進度或驗證紀錄），點一下只看那些項目','新增變更項目時，**分類先空白**，由你自己選']},
   {v:'5.1',d:'2026-12-22',t:['校正管控的「光學參數」：**AIC 系列**多一欄 **Aperture**（電動光圈的 Pulse 量）；AIL 是手動光圈，不會出現這一欄','原本寫在備註裡的 Aperture 已經搬到新的欄位','「匯入管控表」也認得 **Aperture**（或光圈）這一欄']},
@@ -4357,7 +4418,7 @@ const GUIDES={
   changes:[
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
     {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>逾期</b>、<b>驗證不通過</b>、<b>沒有負責人</b>、<b>沒填 Due</b>、<b>太久沒更新</b>（14 天以上沒有新的進度或驗證紀錄）；點一下只看那些項目，再點一次取消。'},
-    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或<b>表格</b>；表格先顯示常用的欄位，按「<b>全部欄位</b>」就和 Excel 一樣完整。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
+    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或<b>表格</b>；表格先顯示常用的欄位，按「<b>全部欄位</b>」就和 Excel 一樣完整。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。<br>跟軟體功能有關的項目，打開後選「<b>對應技術能力</b>」，就會和主檔的「軟體版本 × 技術能力」連在一起。'},
     {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到；排序時不能拖拉，按「<b>回到依分類排列</b>」就恢復。'},
     {el:gq('#pg-changes .cr-row, #pg-changes .cr-xl tr[data-id]'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],

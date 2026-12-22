@@ -733,6 +733,7 @@ button.oa:hover{filter:brightness(.96);}
 .mx-top .mbar{padding:0 0 8px;flex-wrap:nowrap;gap:6px;}
 .mx-top .mbar>*{flex-shrink:0;} .mx-top .mbar>select.in{flex-shrink:1;min-width:76px;} .mx-top .mbar #mq{flex:0 1 136px;min-width:84px;}
 @media (max-width:1200px){ .mx-top .mbar{flex-wrap:wrap;} }
+@media (min-width:1201px){ .mx-top .mbar:has(.fchip){flex-wrap:wrap;} .mx-top .mbar:has(.fchip) #mq{flex:1 1 84px;max-width:136px;} }
 .mx-top .mbar .in{height:30px;font-size:12px;max-width:118px;}
 .mx-top .mbar #mq{max-width:none;}
 .mx-top .mbar label.ck{gap:4px;}
@@ -1136,7 +1137,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.31.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.31.3', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -1324,6 +1325,9 @@ function addLog(msg,extra){
 // 衍生計算
 // ═══════════════════════════════════════════
 const hwName=id=>{ const h=byId('hws',id); return h&&!h.deleted?h.name:''; };
+/** 篩選用的型號名稱：有另一筆同名型號時，後面括號加品牌，例：AIL151-55（Airy）；沒有同名就只寫型號 */
+const hwLabel=id=>{ const h=byId('hws',id); if(!h||h.deleted) return ''; const k=x=>String(x.name||'').trim().toLowerCase(), b=String(h.brand||'').trim();
+  return live('hws').some(x=>x.id!==h.id&&k(x)===k(h))?`${h.name}（${b||'未填品牌'}）`:h.name; };
 /** 產品設定每一筆＝產品別（name）＋段別（seg，v3.15）；顯示名稱「產品別-段別」，例：FIDM + CT → FIDM-CT（沒填段別就只有產品別） */
 const prodFull=p=>{ const s=(p.seg||'').trim(); return (p.name||'')+(s?'-'+s:''); };
 const prodName=id=>{ const p=byId('products',id); return p?prodFull(p):'(未指定產品)'; };
@@ -1838,7 +1842,7 @@ function renderMatrix(){
   const box=bg=>`<b style="display:inline-block;width:12px;height:12px;${bg};border:1px solid #cddcf3;border-radius:3px;vertical-align:-1px"></b>`;
   const opt=(k,label,arr)=>`<select class="in" onchange="setMF({${k}:this.value})"><option value="">${label}</option>${arr.map(x=>`<option value="${esc(x.id)}" ${f[k]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
   const STG=v=>v==='blocked'?'⚠ 卡關中':(STAGES.find(s=>s.k===v)?v+' '+STAGES.find(s=>s.k===v).name:v);
-  const act=[['product','產品別',v=>byId('products',v)?prodName(v):''],['form','型態',v=>(byId('forms',v)||{}).name],['stage','階段',STG],['plat','軟體版本',v=>platName(v)],['hw','相機',v=>hwName(v)],['floor','樓層 / 區域',v=>v===NOFL?'（未填樓層）':v],['src','設備來源',v=>v==='ext'?'外購設備':'本廠軟體'],['cust','客戶 commit',v=>v==='y'?'客戶已 commit':'客戶未 commit']].filter(([k])=>f[k]);
+  const act=[['product','產品別',v=>byId('products',v)?prodName(v):''],['form','型態',v=>(byId('forms',v)||{}).name],['stage','階段',STG],['plat','軟體版本',v=>platName(v)],['hw','相機',v=>hwLabel(v)],['floor','樓層 / 區域',v=>v===NOFL?'（未填樓層）':v],['src','設備來源',v=>v==='ext'?'外購設備':'本廠軟體'],['cust','客戶 commit',v=>v==='y'?'客戶已 commit':'客戶未 commit']].filter(([k])=>f[k]);
   const view=f.watchOnly?'watch':f.gapOnly?'gap':'all';
   el.innerHTML=`
   <div class="mx-top"><div class="mbar">
@@ -1852,7 +1856,7 @@ function renderMatrix(){
         <label class="fd-r"><span>型態</span>${opt('form','全部',liveSorted('forms'))}</label>
         <label class="fd-r"><span>階段</span><select class="in" onchange="setMF({stage:this.value})"><option value="">全部</option>${STAGES.map(s=>`<option value="${s.k}" ${f.stage===s.k?'selected':''}>${s.k} ${s.name}</option>`).join('')}<option value="blocked" ${f.stage==='blocked'?'selected':''}>⚠ 卡關中</option></select></label>
         <label class="fd-r"><span>軟體版本</span>${opt('plat','全部',liveSorted('plats').map(p=>({id:p.id,name:platShort(p)})))}</label>
-        <label class="fd-r"><span>相機</span>${opt('hw','全部',liveSorted('hws'))}</label>
+        <label class="fd-r"><span>相機</span>${opt('hw','全部',liveSorted('hws').map(h=>({id:h.id,name:hwLabel(h.id)})))}</label>
         <label class="fd-r"><span>樓層 / 區域</span>${opt('floor','全部',[...new Set(liveLines().filter(l=>!f.sites.length||f.sites.includes(l.site)).map(l=>lineFloor(l)||NOFL))].sort((a,b)=>(a===NOFL)-(b===NOFL)||a.localeCompare(b,'zh-Hant',{numeric:true})).map(x=>({id:x,name:x===NOFL?'（未填）':x})))}</label>
         <label class="fd-r"><span>設備來源</span>${opt('src','全部',[{id:'own',name:'本廠軟體'},{id:'ext',name:'外購設備'}])}</label>
         <label class="fd-r"><span>客戶 commit</span>${opt('cust','全部',[{id:'y',name:'✓ 已 commit'},{id:'n',name:'未 commit'}])}</label>
@@ -2441,7 +2445,7 @@ function renderCal(bodyOnly){
   </div></div>
   <div class="cr-bar cal-bar">
     <select class="in" data-f="site"><option value="">全部廠區</option>${sites.map(s=>opt(s,s,u.site)).join('')}</select>
-    <select class="in" data-f="hw"><option value="">全部型號</option>${hws.map(h=>opt(h.id,h.name,u.hw)).join('')}</select>
+    <select class="in" data-f="hw"><option value="">全部型號</option>${hws.map(h=>opt(h.id,hwLabel(h.id),u.hw)).join('')}</select>
     <select class="in" data-f="st"><option value="">全部狀態</option>${CAL_STS.map(s=>opt(s.k,s.t,u.st)).join('')}</select>
     <select class="in" data-f="loc"><option value="">全部位置</option>${Object.entries(CAL_LOC).map(([k,t])=>opt(k,t,u.loc)).join('')}</select>
     <select class="in" data-f="reg" title="儀校室列管"><option value="">列管：全部</option>${[['y','已列管'],['n','未列管'],['e','列管編號未填']].map(([k,t])=>opt(k,t,u.reg)).join('')}</select>
@@ -4035,6 +4039,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.31.3',d:'2026-12-22',t:['能力矩陣和校正管控的**相機篩選**，遇到同名型號會在後面括號加上**品牌**，例：AIL151-55（品牌）','同名但還沒填品牌的會寫「未填品牌」，到「主檔設定 → 硬體管理」補上就會顯示','能力矩陣選了篩選後，工具列放不下時會自動換行，右邊的按鈕不會被切掉']},
   {v:'4.31.2',d:'2026-12-22',t:['點「**光學參數**」的「N 組」，可以直接在小視窗裡**新增、修改、刪除**產品－工作距離－Pulse','還沒有資料的設備顯示「**＋ 新增**」，點了就能填','設備面板不再重複顯示光學參數']},
   {v:'4.31.1',d:'2026-12-22',t:['校正管控清單拿掉**財產編號**','「**光學參數**」欄改成只顯示有幾組，點一下彈出小視窗，馬上看到**產品－工作距離－Pulse** 對照','每組光學參數多了 **Pulse** 欄位（對焦的 Pulse 量），點開設備就能填']},
   {v:'4.31',d:'2026-12-22',t:['**校正管控**多了「**匯入管控表**」：把部門自己的 Excel 管控表整張複製貼上，預覽確認後一次建好設備和校正紀錄','設備可以標**停機中**、**左／右相機**、**未列管**；同一條線可以掛好幾台','每台相機可以記**用在哪些產品**，各自的最佳工作距離（WD）和 Gain，自己增減']},

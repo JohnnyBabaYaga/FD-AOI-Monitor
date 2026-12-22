@@ -2,7 +2,7 @@
 
 一行一個現況＋路徑（細節看 notes/）
 
-- 主程式：`index.html`（單檔，CRLF 換行；改檔要保留 CRLF）；版本 `APP_VER` 目前 v5.5.1 Gaia（篩選列按鈕統一大小，12/22 已上線）；v5.5 變更管制和校正管控下載 Excel；v5.2 總覽變更管制卡片與提醒；v5.1 AIC 系列加 Aperture 欄；原 v4.20～v4.31.3 都算 v5.0
+- 主程式：`index.html`（單檔，CRLF 換行；改檔要保留 CRLF）；版本 `APP_VER` 目前 v5.6 Gaia（校正報告 PDF 上傳、下載、保留舊版，檔案在私有資料 repo 的 `reports/`，12/22 做好還沒推；見 `notes/2026-12-22_FD-校正管控規格草稿.md` 文末）；線上是 v5.5.1（篩選列按鈕統一大小）；v5.5 變更管制和校正管控下載 Excel；v5.2 總覽變更管制卡片與提醒；v5.1 AIC 系列加 Aperture 欄；原 v4.20～v4.31.3 都算 v5.0
 - 新版提示（v4.23，已上線 12/16）：線上 `APP_VER` 比較新時左下角提示重新整理（`verCheck`／`verReload`），見 `notes/2026-12-16_FD-新版提示.md`
 - 導入指引（v4.22 起）：不在分頁列，從右下角 i 選單打開（`fab-menu`），見 `notes/2026-12-14_FD-v4.20變更管制第一期.md`
 - Beta 轉址：`beta/index.html` → 導回正式版

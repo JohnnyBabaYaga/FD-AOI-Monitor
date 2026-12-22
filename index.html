@@ -409,8 +409,12 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cal-cd .a{display:flex;justify-content:space-between;gap:8px;align-items:center;} .cal-cd .a b{font-size:13px;} .cal-cd .b,.cal-cd .c{color:var(--sub);}
 .cal-sum{font-size:12px;line-height:1.7;}
 .cal-nt{font-size:11px;padding:7px 10px;border-radius:8px;background:#fff4dc;color:#8a5d00;margin-top:8px;}
-.cal-rec-w{overflow-x:auto;} .cal-rec td{white-space:nowrap;} .cal-rec td.nt{white-space:normal;min-width:90px;}
-.cal-rec .chip{font-size:11px;padding:1px 8px;}
+.cal-rec-w{overflow-x:auto;container-type:inline-size;} .cal-rec td{white-space:nowrap;} .cal-rec td.nt{white-space:normal;min-width:90px;}
+.cal-rec .chip{font-size:11px;padding:1px 8px;} .cal-rec .chip.up{margin-left:4px;color:var(--sub);}
+.cal-rec tr.fl td{padding-top:0;border-top:0;white-space:normal;} .cal-rec tr.hf td{border-bottom:0;}
+.cal-fl{position:sticky;left:4px;max-width:calc(100cqw - 8px);display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 8px;font-size:11px;line-height:1.6;background:#f5f8fc;border-radius:6px;margin-bottom:4px;}
+.cal-fl .fn{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;} .cal-fl .nw{color:#1f7a50;font-weight:700;} .cal-fl .pd{color:#a86f00;font-weight:700;}
+.cal-dl{font-size:11px;padding:1px 8px;white-space:nowrap;cursor:pointer;} .cal-dl:disabled{opacity:.5;cursor:wait;}
 .cal-mis{font-size:11px;color:#a86f00;margin-top:6px;}
 .cal-unreg{color:#c4452f;font-weight:700;}
 .cal-cno{display:flex;gap:8px;align-items:center;} .cal-cno .in{flex:1;min-width:0;}
@@ -1149,7 +1153,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.5.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.6', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2567,11 +2571,11 @@ function calBody(rows){
     <td><span class="cr-st" style="--c:${s.c}">${s.t}</span></td><td class="mono"><b>${esc(calName(x))}</b></td><td>${calUnreg(x)?'<span class="cal-unreg">未列管</span>':esc(x.calNo||'')}</td>
     <td class="c-brand">${esc(calBrand(x))}</td><td>${esc(hwName(x.hw)||'')}${calHwMis(x)?` <span class="cal-mis" title="產線登記的相機是「${esc(hwName(calLine(x).hw)||'')}」，和這台設備的型號不同">⚠</span>`:''}</td><td>${esc(calSite(x))}</td><td>${lineTd(x)}</td>
     <td>${la?esc(la.d)+(la.res==='fail'?' <span class="cr-res fail">不合格</span>':''):'—'}</td><td>${ci.due||'—'}</td><td class="num ${calLeftCls(ci)}">${calLeftTxt(ci)}</td>
-    <td>${esc(ci.lp&&ci.lp.rpt||'')}</td><td>${sub(ci)}</td><td>${calOptBtn(x)}</td><td class="c-note pre">${esc(x.note||'')}</td></tr>`; }).join('');
+    <td>${esc(ci.lp&&ci.lp.rpt||'')} ${calDlBtn(x,ci.lp)}</td><td>${sub(ci)}</td><td>${calOptBtn(x)}</td><td class="c-note pre">${esc(x.note||'')}</td></tr>`; }).join('');
   const cards=rows.map(({x,ci})=>{ const s=calSt(ci.st); return `<div class="cal-cd" data-id="${x.id}" style="--c:${s.c}">
     <div class="a"><b class="mono">${esc(calName(x))}</b><span class="cr-st" style="--c:${s.c}">${s.t}</span></div>
     <div class="b">${esc([hwName(x.hw),calSite(x)+' '+calLineTxt(x)].filter(v=>String(v).trim()).join(' · '))}${x.loc&&x.loc!=='line'?` · ${CAL_LOC[x.loc]||''}`:''}</div>
-    <div class="c">${ci.due?`到期 ${ci.due} · <span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>`:'還沒有合格的校正紀錄'}${ci.unsub?' · <span class="tag amb">報告未交</span>':''}</div><div class="c">光學參數 ${calOptBtn(x)}</div></div>`; }).join('');
+    <div class="c">${ci.due?`到期 ${ci.due} · <span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>`:'還沒有合格的校正紀錄'}${ci.unsub?' · <span class="tag amb">報告未交</span>':''}</div><div class="c">光學參數 ${calOptBtn(x)}${calFiles(ci.lp)[0]?` · 校正報告 ${calDlBtn(x,ci.lp)}`:''}</div></div>`; }).join('');
   return `<div class="cr-xl-wrap cal-xl-wrap"><table class="cr-xl cal-xl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div><div class="cal-cards">${cards}</div>`;
 }
 function renderCal(bodyOnly){
@@ -2614,6 +2618,7 @@ async function onCalClick(e){
   const th=t.closest('th[data-sort]'); if(th){ const k=th.dataset.sort; if(u.sort!==k){u.sort=k;u.dir=1}else if(u.dir>0)u.dir=-1;else{u.sort='';u.dir=1} saveUI(); renderCal(); return; }
   const b=t.closest('button');
   if(b){ const d=b.dataset;
+    if(d.rpt){ const [id,rid,fid]=d.rpt.split('|'), x=byId('insts',id), r=x&&(x.cal||{})[rid]; return calDownload(r&&(r.files||{})[fid],b); }
     if(d.att){ if(d.att==='unf') u.unf=!u.unf; else if(d.att==='unsub'){ u.att=u.att==='unsub'?'':'unsub'; u.st=''; } else { u.st=u.st===d.att?'':d.att; u.att=''; } saveUI(); renderCal(); return; }
     if(d.a==='new') return newCal();
     if(d.a==='imp') return calImpOpen();
@@ -2797,17 +2802,92 @@ function calImpDo(){
   closeModal(); CIMP=null; renderCal();
   toast(`已匯入：新增 ${nN} 台、補資料 ${nU} 台（${nC} 筆校正紀錄）`+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
 }
+// ── 校正報告檔案（PDF）：放在私有的資料 repo，每上傳一次是這筆校正紀錄的一個版本，舊版都留著 ──
+// 紀錄裡只存檔名、大小、上傳的人和時間：cal[rid].files={fid:{n,s,by,t,p:路徑,sha}}；還沒有 p＝選好了、還沒上傳（檔案在 CA.up）
+const RPT_MAX=20*1048576;
+/** 這筆校正的報告，新的在前。版本號依上傳時間排，刪掉的也佔號，刪除後其他版本的號碼不會變 */
+function calFiles(r){
+  const a=Object.entries(r&&isObj(r.files)?r.files:{}).filter(([,f])=>isObj(f)).map(([id,f])=>({...f,id})).sort((a,b)=>(a.p?0:1)-(b.p?0:1)||String(a.t||'').localeCompare(String(b.t||''))||a.id.localeCompare(b.id));
+  a.forEach((f,i)=>f.v=i+1); const o=a.filter(f=>!f.deleted).reverse(), nw=o.find(f=>f.p); if(nw) nw.nw=true; return o;
+}
+const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round((n||0)/1024))+' KB';
+const calDlBtn=(x,r)=>{ const f=calFiles(r).find(f=>f.nw); return f?`<button class="chip cal-dl" data-rpt="${esc(x.id+'|'+r.id+'|'+f.id)}" title="${esc(`下載 ${r.d} 的校正報告 v${f.v}（最新）\n${f.n}`)}">⬇ v${f.v}</button>`:''; };
+const rptRepo=()=>`${apiBase()}/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}`;
+const rptPath=p=>`${rptRepo()}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
+/** 連線加上時間上限，避免網路卡住時面板一直鎖著 */
+async function rptFetch(url,opt){ const c=new AbortController(), t=setTimeout(()=>c.abort(),300000);
+  try{ const r=await fetch(url,{cache:'no-store',...opt,signal:c.signal}); let j=null; try{ j=await r.json(); }catch(e){ if(r.ok) throw e; } return {ok:r.ok,status:r.status,j}; }
+  catch(e){ throw new Error(e.name==='AbortError'?'連線逾時':'連線中斷，請檢查網路'); } finally{ clearTimeout(t); } }
+function rptB64(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(new Error('讀不到檔案，請重新選擇')); r.readAsDataURL(file); }); }
+async function rptPut(path,file,msg){
+  const body=JSON.stringify({message:msg,content:await rptB64(file),branch:GH.branch||'main'});
+  for(let i=0;;i++){
+    const r=await rptFetch(rptPath(path),{method:'PUT',headers:ghHeaders(true),body});
+    if(r.ok&&r.j&&r.j.content) return r.j.content.sha;
+    if(r.status===409&&i<4){ await new Promise(z=>setTimeout(z,600*(i+1))); continue; }   // 同時有人在存檔 → 等一下再送
+    if(r.status===422){ const g=await rptFetch(rptPath(path)+'?ref='+encodeURIComponent(GH.branch||'main'),{headers:ghHeaders()}); if(g.ok&&g.j&&g.j.size===file.size) return g.j.sha; }   // 上次其實已經傳上去，只是沒收到回應
+    throw new Error(r.status===401?'權杖無效或過期':r.status===403||r.status===404?'這把權杖沒有寫入權限，不能上傳':r.status===413||r.status===422?'GitHub 不接受這個檔案':'HTTP '+r.status);
+  }
+}
+async function calDownload(f,btn){
+  if(!f||!f.p||f.deleted){ toast('這份報告已經不在了，請重新整理','err'); return; }
+  if(!ghReady()){ toast('報告放在雲端，要先連接雲端同步才能下載','err'); return; }
+  if(btn){ if(btn.disabled) return; btn.disabled=true; }
+  toast(`下載中…（${fmtSize(f.s)}）`);
+  try{
+    let sha=f.sha; if(!sha){ const g=await rptFetch(rptPath(f.p)+'?ref='+encodeURIComponent(GH.branch||'main'),{headers:ghHeaders()}); sha=g.ok&&g.j&&g.j.sha; }
+    const r=await rptFetch(`${rptRepo()}/git/blobs/${sha||'0'}`,{headers:ghHeaders()});
+    if(!r.ok) throw new Error(r.status===401?'權杖無效或過期':r.status===403?'權限不足或達到 GitHub 使用上限':r.status===404?'雲端找不到這個檔案':'HTTP '+r.status);
+    const s=atob(String(r.j.content||'').replace(/\s/g,'')), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+    if(f.s&&u.length!==f.s) throw new Error('檔案不完整，請再試一次');
+    download(f.n||'校正報告.pdf',u,'application/pdf'); toast('✅ 已下載 '+(f.n||''),'ok');
+  }catch(e){ toast('下載失敗：'+e.message,'err',6000); }
+  if(btn) btn.disabled=false;
+}
+function calPickFile(rid){ if(!ghReady()){ toast('報告放在雲端，要先連接雲端同步才能上傳','err'); return; }
+  const i=document.createElement('input'); i.type='file'; i.accept='.pdf,application/pdf'; i.onchange=()=>{ if(i.files[0]) calAddFile(rid,i.files[0]); }; i.click(); }
+/** 選好檔案：先檢查，加進面板（待上傳），按「儲存」才真的上傳 */
+async function calAddFile(rid,file){
+  const S=CA; if(!S) return;
+  if(!/\.pdf$/i.test(file.name)){ toast('只能上傳 PDF 檔','err'); return; }
+  if(file.size>RPT_MAX){ toast(`檔案 ${fmtSize(file.size)}，超過 20 MB 上限`,'err'); return; }
+  let hd=''; try{ hd=String.fromCharCode(...new Uint8Array(await file.slice(0,1024).arrayBuffer())); }catch(e){ toast('讀不到檔案，請重新選擇','err'); return; }
+  if(!hd.includes('%PDF')){ toast('這個檔案的內容不是 PDF','err'); return; }
+  const r=CA===S&&!S.busy&&(S.w.cal||{})[rid]; if(!r||r.deleted) return;
+  const fid=uid('f'); r.files=isObj(r.files)?r.files:{}; r.files[fid]={n:file.name,s:file.size,by:USER.name||'未具名',t:new Date().toISOString()};
+  (S.up=S.up||{})[fid]=file; renderCalDw(); toast('已選好報告，按「儲存」才會上傳','ok');
+}
+/** 儲存前先把選好的報告傳上雲端；有一份失敗就停下來（已傳好的留著，再按儲存只補沒傳的） */
+async function calUpload(S){
+  const L=[];
+  for(const r of Object.values(isObj(S.w.cal)?S.w.cal:{})) for(const [fid,f] of Object.entries(isObj(r.files)?r.files:{})) if(!f.p){
+    if(!r.deleted&&S.up&&S.up[fid]){ L.push([r,fid,f]); continue; }
+    delete r.files[fid]; if(!Object.keys(r.files).length) delete r.files; }
+  if(!L.length) return true;
+  if(!ghReady()){ toast('報告放在雲端，要先連接雲端同步才能上傳','err'); return false; }
+  try{ for(let i=0;i<L.length;i++){ const [r,fid,f]=L[i]; S.busy=`上傳中…${i+1}/${L.length}`; renderCalDw();
+      const p=`reports/${S.w.id}/${String(r.d).replace(/\D/g,'')}-${fid}.pdf`;
+      const sha=await withLock(()=>rptPut(p,S.up[fid],`校正報告 ${calName(S.w)} ${r.d}（${f.by}）`));
+      f.p=p; if(sha) f.sha=sha; f.t=new Date().toISOString(); }
+    return true;
+  }catch(e){ toast('報告上傳失敗：'+e.message+'。資料還沒儲存，可以再按一次「儲存」','err',8000); return false; }
+  finally{ S.busy=''; if(CA===S) renderCalDw(); }
+}
+
 // ── 校正設備編輯面板 ──
 let CA=null;
 const caGet=k=>k.split('.').reduce((o,p)=>o==null?undefined:o[p],CA.w);
 function caSet(k,v){ const ks=k.split('.'); let o=CA.w; for(let i=0;i<ks.length-1;i++){ if(!isObj(o[ks[i]])) o[ks[i]]={}; o=o[ks[i]]; } const l=ks[ks.length-1]; if(v===''||v==null||v===false) delete o[l]; else o[l]=v; }
-function newCal(pre){ const x={id:uid('d'),loc:'line',...(pre||{})}; if(!x.hw){ const h=live('hws').find(h=>h.cal); if(h) x.hw=h.id; } CA={orig:clone(x),w:x,isNew:true}; calOpenDw(); }
-function openCal(id){ const x=byId('insts',id); if(!x||x.deleted) return; CA={orig:clone(x),w:clone(x),isNew:false}; calOpenDw(); }
+function newCal(pre){ if(CA&&CA.busy) return; const x={id:uid('d'),loc:'line',...(pre||{})}; if(!x.hw){ const h=live('hws').find(h=>h.cal); if(h) x.hw=h.id; } CA={orig:clone(x),w:x,isNew:true}; calOpenDw(); }
+function openCal(id){ const x=byId('insts',id); if(!x||x.deleted||(CA&&CA.busy)) return; CA={orig:clone(x),w:clone(x),isNew:false}; calOpenDw(); }
 function calOpenDw(){ $('#caldw').classList.add('on'); $('#cal-ov').classList.add('on'); renderCalDw(); const b=$('#caldw .dw-b'); if(b) b.scrollTop=0; }   // 換一台設備要從最上面看起
 async function closeCal(force){
-  if(!CA) return; if(!force&&!eq(CA.orig,CA.w)&&!(await confirmBox('有尚未儲存的修改，確定要放棄嗎？','放棄修改'))) return;
+  if(!CA) return; if(CA.busy){ toast('報告上傳中，請等它完成'); return; }
+  if(!force&&!eq(CA.orig,CA.w)&&!(await confirmBox('有尚未儲存的修改，確定要放棄嗎？','放棄修改'))) return;
   CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
 }
+function calFileRow(r,f,adm){ const own=!((((CA.orig.cal||{})[r.id]||{}).files||{})[f.id]);   // 還沒儲存的，誰都可以拿掉
+  return `<div class="cal-fl"><b>v${f.v}</b>${f.nw?'<span class="nw">最新</span>':f.p?'':'<span class="pd">待上傳</span>'}<span class="fn">${esc(f.n||'')}</span><span class="muted">${fmtSize(f.s)} · ${esc(f.by||'')} · ${f.p?esc(ymd(new Date(f.t))):'按「儲存」上傳'}</span>${f.p?`<button class="chip cal-dl" data-dlf="${r.id}|${f.id}" title="下載 v${f.v}">⬇ 下載</button>`:''}${own||adm?`<button class="x" data-delf="${r.id}|${f.id}" title="${own?'拿掉':'刪除這一版（限管理員）'}">✕</button>`:''}</div>`; }
 function renderCalDw(){
   if(!CA) return; const w=CA.w, o=CA.orig, dw=$('#caldw'), body=$('.dw-b',dw), sc=body?body.scrollTop:0, adm=isAdmin(), cur=byId('insts',w.id), ci=calInfo(w), s=calSt(ci.st), h=calHw(w), ln=calLine(w);
   const v=k=>esc(caGet(k)??'');
@@ -2822,6 +2902,10 @@ function renderCalDw(){
   const logs=CA.isNew?[]:DB.log.filter(e=>e.ref===w.id), hb=h&&h.brand||'';
   const brandF=w.brand&&w.brand!==hb?`<div class="f"><label>廠商／品牌</label><input class="in" data-k="brand" value="${v('brand')}" placeholder="${esc(hb)}"><div class="cal-mis">⚠ 型號的品牌是「${esc(hb||'未設定')}」；清空就改跟型號</div></div>`
     :`<div class="f"><label>廠商／品牌（跟著型號）</label><input class="in" value="${esc(hb)}" disabled placeholder="${h?'型號沒有設定品牌':'先選型號'}" title="在「主檔 → 硬體」設定型號的品牌"></div>`;
+  const recTr=r=>{ const fs=calFiles(r); return `<tr${fs.length?' class="hf"':''}><td>${esc(r.d)}</td><td><span class="cr-res ${r.res==='fail'?'fail':'pass'}">${CAL_RES[r.res]||'合格'}</span></td><td>${esc(r.rpt||'')}<button class="chip up" data-upf="${r.id}" title="${fs.length?'上傳新版報告；舊版會保留':'上傳這次校正的報告'}（PDF，20 MB 以內）">⬆ ${fs.length?'新版':'上傳報告'}</button></td><td>${esc(r.org||'')}</td>
+        <td><button class="chip${r.sub?' on':''}" data-sub="${r.id}" title="${r.sub?`已交（${esc(r.subD||'')}）；點一下改回未交`:'點一下標記「報告已交儀校室」（日期＝今天）'}">${r.sub?'✓ '+esc(md(r.subD)||'已交'):'未交'}</button></td>
+        <td class="nt">${esc(r.note||'')} <small class="muted">${esc(r.by||'')}</small></td><td><button class="x" data-delrec="${r.id}" title="刪除這筆">✕</button></td></tr>${fs.length?`<tr class="fl"><td colspan="7">${fs.map(f=>calFileRow(r,f,adm)).join('')}</td></tr>`:''}`; };
+  dw.inert=!!CA.busy;
   dw.innerHTML=`
   <div class="dw-h"><div><div class="t1">${CA.isNew?'新增校正設備':esc(calName(w)+(h?' · '+h.name:''))}</div>
     <div class="t2">${CA.isNew?'序號、型號必填；校正紀錄可以之後再補':`${w.createdBy?`${esc(w.createdBy)} 建立 · `:''}最後更新 ${relTime(cur&&cur.updatedAt)} · ${esc((cur&&cur.updatedBy)||'')}`}</div></div>
@@ -2841,9 +2925,7 @@ function renderCalDw(){
       ${lineSel}${ln?`<div class="f"><label>廠區</label><input class="in" value="${esc(ln.site)}" disabled title="跟著產線"></div>`:sel('廠區','site',siteOpts)}
       ${ln?'':inp('線別（文字）','lineTxt','平台上沒有這條線時填','','')}${sel('左／右相機','side',[['','(不分)'],['L','左相機'],['R','右相機']])}</div>${mis}</div>
     <div class="ds"><h4>校正紀錄 <small>最新的在上面；到期日用最近一筆「合格」計算</small></h4>
-      ${ci.rs.length?`<div class="cal-rec-w"><table class="cr-vf cal-rec"><thead><tr><th>校正日</th><th>結果</th><th>報告編號</th><th>校正單位</th><th>交儀校室</th><th>備註／記錄人</th><th></th></tr></thead><tbody>${ci.rs.map(r=>`<tr><td>${esc(r.d)}</td><td><span class="cr-res ${r.res==='fail'?'fail':'pass'}">${CAL_RES[r.res]||'合格'}</span></td><td>${esc(r.rpt||'')}</td><td>${esc(r.org||'')}</td>
-        <td><button class="chip${r.sub?' on':''}" data-sub="${r.id}" title="${r.sub?`已交（${esc(r.subD||'')}）；點一下改回未交`:'點一下標記「報告已交儀校室」（日期＝今天）'}">${r.sub?'✓ '+esc(md(r.subD)||'已交'):'未交'}</button></td>
-        <td class="nt">${esc(r.note||'')} <small class="muted">${esc(r.by||'')}</small></td><td><button class="x" data-delrec="${r.id}" title="刪除這筆">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有校正紀錄</div>'}
+      ${ci.rs.length?`<div class="cal-rec-w"><table class="cr-vf cal-rec"><thead><tr><th>校正日</th><th>結果</th><th>報告編號</th><th>校正單位</th><th>交儀校室</th><th>備註／記錄人</th><th></th></tr></thead><tbody>${ci.rs.map(recTr).join('')}</tbody></table></div>`:'<div class="empty">還沒有校正紀錄</div>'}
       <div class="fg c3" style="margin-top:10px">
         <div class="f"><label>校正日</label><input class="in" type="date" id="cal-r-d" value="${todayStr()}"></div>
         <div class="f"><label>結果</label><select class="in" id="cal-r-res">${Object.entries(CAL_RES).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
@@ -2855,7 +2937,7 @@ function renderCalDw(){
     ${CA.isNew?'':`<div class="ds"><h4>變更紀錄 <small>${logs.length} 筆</small></h4><div class="logl">${logs.length?logs.slice(-20).reverse().map(e=>`<div class="le">${esc(e.msg)}<div class="m">${esc(e.by)} · ${new Date(e.t).toLocaleString('zh-TW',{hour12:false})}</div></div>`).join(''):'<div class="empty">還沒有紀錄</div>'}</div></div>`}
   </div>
   <div class="dw-f">${CA.isNew?'':`<button class="btn danger" data-act="del" ${adm?'':'disabled title="刪除設備限管理員；不用的設備請把位置改成「報廢」"'}>🗑 刪除</button>`}
-    <div class="r"><button class="btn" data-act="close">關閉</button><button class="btn pri" data-act="save">💾 儲存</button></div></div>`;
+    <div class="r"><button class="btn" data-act="close">關閉</button><button class="btn pri" data-act="save">${CA.busy||'💾 儲存'}</button></div></div>`;
   $('.dw-b',dw).scrollTop=sc;
 }
 function onCalDwInput(e){
@@ -2867,11 +2949,19 @@ function onCalDwInput(e){
   if(e.type==='change'&&(el.tagName==='SELECT'||el.type==='checkbox')) renderCalDw();
 }
 async function onCalDwClick(e){
-  if(!CA) return; const b=e.target.closest('button'); if(!b) return; const d=b.dataset, w=CA.w;
+  if(!CA||CA.busy) return; const b=e.target.closest('button'); if(!b) return; const d=b.dataset, w=CA.w;
+  if(d.upf) return calPickFile(d.upf);
+  if(d.dlf){ const [rid,fid]=d.dlf.split('|'); return calDownload((((w.cal||{})[rid]||{}).files||{})[fid],b); }
+  if(d.delf){ const [rid,fid]=d.delf.split('|'), fs=((w.cal||{})[rid]||{}).files, f=fs&&fs[fid]; if(!f) return;
+    if((((CA.orig.cal||{})[rid]||{}).files||{})[fid]){ if(!isAdmin()){ toast('刪除報告限管理員','err'); return; }
+      if(!(await confirmBox(`刪除這一版報告？（儲存後生效）\n${f.n}\n大家會看不到也下載不到；檔案本身還留在資料 repo 裡。`,'刪除'))) return; f.deleted=true; }
+    else { delete fs[fid]; if(CA.up) delete CA.up[fid]; if(!Object.keys(fs).length) delete w.cal[rid].files; }
+    renderCalDw(); return; }
   if(d.act==='close') return closeCal(); if(d.act==='save') return saveCal(); if(d.act==='del') return delCal();
   if(d.loc){ w.loc=d.loc; renderCalDw(); return; }
   if(d.sub){ const r=(w.cal||{})[d.sub]; if(!r) return; if(r.sub){ delete r.sub; delete r.subD; } else { r.sub=true; r.subD=todayStr(); } renderCalDw(); return; }
-  if(d.delrec){ if(!(await confirmBox('刪除這筆校正紀錄？（儲存後生效）','刪除'))) return; if((CA.orig.cal||{})[d.delrec]) w.cal[d.delrec].deleted=true; else delete w.cal[d.delrec]; renderCalDw(); return; }   // 已上傳的紀錄用標記刪除，多人合併時才不會被別人的版本補回來
+  if(d.delrec){ const nf=calFiles((CA.orig.cal||{})[d.delrec]).length; if(nf&&!isAdmin()){ toast('這筆紀錄有校正報告，刪除限管理員','err'); return; }
+    if(!(await confirmBox(`刪除這筆校正紀錄${nf?`和 ${nf} 份報告`:''}？（儲存後生效）`,'刪除'))) return; if((CA.orig.cal||{})[d.delrec]) w.cal[d.delrec].deleted=true; else delete w.cal[d.delrec]; renderCalDw(); return; }   // 已上傳的紀錄用標記刪除，多人合併時才不會被別人的版本補回來
   if(d.addrec){ const g=id=>(($('#cal-r-'+id)||{}).value||'').trim(), r={d:g('d')||todayStr(),res:g('res')||'pass',by:USER.name||'未具名',t:new Date().toISOString()};
     ['rpt','org','note'].forEach(k=>{ const v=g(k); if(v) r[k]=v; });
     if(!parseD(r.d)){ toast('請填寫校正日','err'); return; } if(daysFromToday(r.d)>0){ toast('校正日不能晚於今天','err'); return; }
@@ -2880,13 +2970,14 @@ async function onCalDwClick(e){
     renderCalDw(); toast('已加入校正紀錄，記得按「儲存」','ok'); }
 }
 async function saveCal(){
-  const w=CA.w, o=CA.orig, sn=String(w.sn||'').trim();
+  const S=CA; if(!S||S.busy) return; const w=CA.w, o=CA.orig, sn=String(w.sn||'').trim();
   if(sn!==(w.sn||'')) caSet('sn',sn);
   if(CA.isNew&&!sn){ toast('請填寫序號','err'); return; }
   if(!w.hw){ toast('請選擇型號','err'); return; }
   if(!CA.isNew&&eq(o,w)){ closeCal(true); return; }
   if(sn&&sn!==(o.sn||'')&&live('insts').some(x=>x.id!==w.id&&String(x.sn||'').trim().toLowerCase()===sn.toLowerCase())&&!(await confirmBox(`已經有序號「${sn}」的設備，確定還要儲存嗎？`,'仍要儲存'))) return;
-  const cur=byId('insts',w.id);
+  if(!(await calUpload(S))||CA!==S) return;
+  const cur=byId('insts',w.id);   // 上傳報告要一點時間，這時候才讀最新的資料
   if(cur&&cur.deleted&&!CA.isNew){ if(!(await confirmBox(`這台設備已被 ${cur.updatedBy||'其他同仁'} 刪除。\n要還原並套用你的修改嗎？`,'還原並儲存'))) return; }
   const next=cur&&!CA.isNew?merge3(o,w,cur,'',[]):clone(w); if(cur&&cur.deleted) delete next.deleted;
   const ln=calLine(next); if(ln) next.site=ln.site;
@@ -2894,9 +2985,10 @@ async function saveCal(){
   const by=USER.name||'未具名'; if(CA.isNew){ next.createdBy=by; next.createdAt=new Date().toISOString(); }
   const oc=isObj(o.cal)?o.cal:{}, wc=isObj(w.cal)?w.cal:{};
   const nRec=Object.keys(wc).filter(id=>!oc[id]&&!wc[id].deleted).length, nSub=Object.keys(wc).filter(id=>oc[id]&&wc[id].sub&&!oc[id].sub).length;
-
-  const parts=[(w.loc||'line')!==(o.loc||'line')?`位置改為「${CAL_LOC[w.loc||'line']}」`:'',nRec?`新增 ${nRec} 筆校正紀錄`:'',nSub?'報告已交儀校室':''].filter(Boolean);
-  const msg=CA.isNew?`校正管控：新增設備 ${calName(next)}`+(nRec?`（含 ${nRec} 筆校正紀錄）`:''):`校正管控：${calName(next)}：`+(parts.length?parts.join('，'):'更新內容');
+  const fNew=[], fDel=[]; Object.keys(wc).forEach(id=>{ if(wc[id].deleted) return; const nc=(next.cal||{})[id]||wc[id], of=(oc[id]||{}).files||{}, vs=Object.fromEntries(calFiles({files:Object.fromEntries(Object.entries(nc.files||{}).map(([k,f])=>[k,{...f,deleted:false}]))}).map(f=>[f.id,f.v]));
+    Object.entries(wc[id].files||{}).forEach(([k,f])=>{ const t=`${wc[id].d} v${vs[k]||'?'}（${f.n}）`; if(!of[k]) fNew.push(t); else if(f.deleted&&!of[k].deleted) fDel.push(t); }); });
+  const parts=[(w.loc||'line')!==(o.loc||'line')?`位置改為「${CAL_LOC[w.loc||'line']}」`:'',nRec?`新增 ${nRec} 筆校正紀錄`:'',nSub?'報告已交儀校室':'',fNew.length?'上傳校正報告 '+fNew.join('、'):'',fDel.length?'刪除校正報告 '+fDel.join('、'):''].filter(Boolean);
+  const msg=CA.isNew?`校正管控：新增設備 ${calName(next)}`+(nRec?`（含 ${nRec} 筆校正紀錄${fNew.length?`、${fNew.length} 份報告`:''}）`:''):`校正管控：${calName(next)}：`+(parts.length?parts.join('，'):'更新內容');
   CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
   commit('insts',next,msg); if(ED&&$('#drawer').classList.contains('on')) renderDrawer();   // 從產線面板開的：更新面板上的校正狀態
   toast('✅ 已儲存'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
@@ -4233,6 +4325,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.6',d:'2026-12-22',t:['校正管控可以**上傳校正報告**（PDF，20 MB 以內）：開啟設備，在那筆校正紀錄按「⬆ 上傳報告」，再按儲存','重新出的報告傳到同一筆紀錄，成為 **v2、v3…**，舊版都留著、都能下載；新一年的校正另外新增一筆紀錄','清單的報告編號旁邊有「**⬇ v1**」，點一下就下載最近一次合格校正的最新版報告','看得到平台資料的人都能下載；刪除報告限管理員']},
   {v:'5.5.1',d:'2026-12-22',t:['變更管制和校正管控篩選列的切換鈕、Excel、新增等按鈕統一成**一樣高、一樣大的字**，和旁邊的下拉選單對齊']},
   {v:'5.5',d:'2026-12-22',t:['變更管制和校正管控都可以**下載 Excel**：按篩選列右邊的「⬇ Excel」','下載的是**目前篩選的結果**，順序和畫面相同；變更管制要全部項目，先切到「全部」再下載','變更管制的欄位和 Control Table 一樣，最前面多一欄分類；校正管控另外附一張**光學參數**工作表，一組一列']},
   {v:'5.4.2',d:'2026-12-22',t:['變更管制和校正管控的**表格格線加深**，每一行、每一欄更容易分辨；變更管制的精簡表格也補上直線']},
@@ -4386,9 +4479,9 @@ function verNote(v){
 }
 /** 換新版：編輯視窗開著先請他存檔；還沒上傳的先送出（最多等 8 秒，沒送完的已存在本機，換版後會自動再傳） */
 async function verReload(b){
-  if(ED||CE||$('#modal').classList.contains('on')){ toast('請先儲存或關閉編輯視窗，再重新整理','err'); return; }
+  if(ED||CE||CA||$('#modal').classList.contains('on')){ toast('請先儲存或關閉編輯視窗，再重新整理','err'); return; }
   if(ghReady()&&dirtyCount()){ b.disabled=true; b.textContent='上傳中…'; await Promise.race([pushNow(),new Promise(r=>setTimeout(r,8000))]);
-    if(ED||CE||$('#modal').classList.contains('on')){ b.disabled=false; b.textContent='重新整理'; return; } }   // 等上傳時又打開編輯：不硬換
+    if(ED||CE||CA||$('#modal').classList.contains('on')){ b.disabled=false; b.textContent='重新整理'; return; } }   // 等上傳時又打開編輯：不硬換
   _verGo=true; location.reload();
 }
 
@@ -4431,7 +4524,7 @@ const GL={
   quick:['例行更新（PDCA）','右上角「<b>PDCA 關卡 ▾</b>」勾選這條線要追蹤哪些時間點；沒勾的不顯示，也不算進完成度與時程。<br>每週例行只要做三件事：<b>完成的關卡打勾</b>、<b>更新預計日</b>、<b>有沒有卡關</b>。<br>狀態沒有變化時，按面板最下面的「<b>✓ 無變動</b>」，會重設「待更新」提醒。'],
   batch:['批次升版','勾選多條線，一次套用同一個版本類別與版本號，不用一條一條改。'],
   ms:['里程碑','PDCA 中標「里程碑」的關卡：<b>機台進廠、SAT 驗收、量產上線</b>。勾選完成就是實際日，不用另外填；總覽的「量產上線時程」用的是量產上線這一關。'],
-  cal:['校正管控','AIC／AIL 相機每年要送校，校正報告交<b>儀校室</b>列管。<br><b>到期日＝最近一次「合格」的校正日＋週期</b>（預設 12 個月，在「主檔設定 → 硬體管理」按型號設定，單台也可以另外設定）；那個月沒有這一天就用月底。<br>狀態：<b>有效</b>、<b>即將到期</b>（60 天內）、<b>逾期</b>、<b>不合格</b>（最近一次結果不合格）、<b>無紀錄</b>（還沒有合格紀錄）、<b>送校中</b>、<b>報廢</b>。合格超過 14 天報告還沒交儀校室，會提醒「報告未交」。'],
+  cal:['校正管控','AIC／AIL 相機每年要送校，校正報告交<b>儀校室</b>列管。<br><b>到期日＝最近一次「合格」的校正日＋週期</b>（預設 12 個月，在「主檔設定 → 硬體管理」按型號設定，單台也可以另外設定）；那個月沒有這一天就用月底。<br>狀態：<b>有效</b>、<b>即將到期</b>（60 天內）、<b>逾期</b>、<b>不合格</b>（最近一次結果不合格）、<b>無紀錄</b>（還沒有合格紀錄）、<b>送校中</b>、<b>報廢</b>。合格超過 14 天報告還沒交儀校室，會提醒「報告未交」。<br>每筆校正紀錄可以上傳<b>校正報告</b>（PDF）；重新出的報告是同一筆紀錄的新版本，舊版都保留。'],
   hw:['硬體（相機）','這條線畫檢設備用的<b>相機型號</b>（例如 151MP、AIL151-55）。清單在「主檔設定 → 硬體管理」維護（品牌、型號、備註）；矩陣可以用「全部硬體」篩選，快速找出用同一款相機的線。'],
   sw:['軟體版本','這條線使用的<b>版本類別</b>與<b>版本號</b>（版本號本身就看得出日期）。版本類別不在這條線（產品別 + 型態）的建議版本內時會標<b style="color:#d99400">黃色</b>，滑鼠移上去可以看缺哪些功能。'],
   kpi:['上線後 KPI','量產後定期記錄過檢率、漏檢率和當時生產的 Model，看趨勢有沒有變好。<b style="color:#e0563f">紅色</b>＝沒達到目標（目標每條線可以自己設）。'],
@@ -4507,7 +4600,7 @@ const GUIDES={
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
     {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
     {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。「<b>⬇ Excel</b>」把目前篩選的設備下載成 Excel 檔，光學參數在第二張工作表。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
-    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；<b>AIC 系列</b>有電動光圈，多一欄 <b>Aperture</b>（光圈的 Pulse 量）。出廠校正的工作距離沒有對應產品時，產品留空就好。'},
+    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br><b>校正報告</b>（PDF）在校正紀錄上按「⬆ 上傳報告」；清單的「<b>⬇ v1</b>」直接下載最近一次合格校正的最新版。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；<b>AIC 系列</b>有電動光圈，多一欄 <b>Aperture</b>（光圈的 Pulse 量）。出廠校正的工作距離沒有對應產品時，產品留空就好。'},
     {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
     GD_END],
   line:[
@@ -4652,7 +4745,7 @@ function init(){
   document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#modal').classList.contains('on')) closeModal(MD_RES?false:undefined); else if(CA) closeCal(); else if(ED) closeDrawer(); else if(CE) closeCR(); });   // 校正設備面板會疊在產線面板上，先關最上層
   window.addEventListener('scroll',stickySoon,{passive:true}); window.addEventListener('resize',stickySoon);
   let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(UI.page==='overview'){ drawRoadmap(); ovFit(); segPtr(); } if(UI.page==='matrix') mxFit(); if(UI.page==='guide') drawGantt(guideCalc()); },120); });
-  window.addEventListener('beforeunload',e=>{ if(!_verGo&&ghReady()&&dirtyCount()){ e.preventDefault(); e.returnValue=''; } });
+  window.addEventListener('beforeunload',e=>{ if((CA&&CA.busy)||(!_verGo&&ghReady()&&dirtyCount())){ e.preventDefault(); e.returnValue=''; } });
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&ghReady()&&Date.now()-LAST_PULL>SYNC_MS) (dirtyCount()?pushNow():pullNow()); });
   // 切到別的分頁、最小化或關閉頁面時，還沒上傳的修改先送出
   document.addEventListener('focusout',()=>{ if(RENDER_PENDING) setTimeout(()=>{ if(RENDER_PENDING) syncRender(); },80); });

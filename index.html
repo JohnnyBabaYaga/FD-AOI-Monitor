@@ -407,10 +407,8 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 .cal-ln{font-size:12px;line-height:1.6;} .cal-ln .btn{margin-left:6px;}
 .cal-op{font-size:11px;color:var(--sub);margin:0 0 4px 8px;}
 .cal-on{font-size:11px;padding:1px 8px;white-space:nowrap;cursor:pointer;}
-.cal-opt{min-width:480px;} .cal-opt td{vertical-align:middle;} .cal-opt .in{width:100%;height:28px;}
-.cal-opt td:nth-child(2),.cal-opt td:nth-child(4){width:68px;} .cal-opt td:nth-child(3){width:84px;} .cal-opt td:nth-child(5){width:20%;} .cal-opt td:last-child{width:24px;}
-.cal-ov td,.cal-ov th{font-size:13px;padding:8px 10px;} .cal-ov td{overflow-wrap:anywhere;} .cal-ov td:first-child{font-weight:700;}
-.cal-ov th:nth-child(n+2),.cal-ov td:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.cal-opt{min-width:470px;} .cal-opt th{white-space:nowrap;} .cal-opt td{vertical-align:middle;padding:4px;} .cal-opt .in{width:100%;height:30px;font-variant-numeric:tabular-nums;}
+.cal-opt td:nth-child(2){width:98px;} .cal-opt td:nth-child(3){width:88px;} .cal-opt td:nth-child(4){width:64px;} .cal-opt td:nth-child(5){width:20%;} .cal-opt td:last-child{width:24px;}
 .cal-imp-sc{overflow-x:auto;} .cal-imp td{white-space:nowrap;vertical-align:middle;} .cal-imp td.sm{font-size:11px;line-height:1.5;}
 .cal-imp td.dsc{white-space:normal;min-width:200px;font-size:11px;line-height:1.5;} .cal-imp tr.off{opacity:.45;} .cal-imp-wn{color:#a86f00;}
 .cal-imp select.in{height:26px;font-size:11px;max-width:190px;padding:0 4px;}
@@ -1138,7 +1136,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='4.31.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='4.31.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2301,18 +2299,60 @@ const calName=x=>x.sn||'(未填序號)';
 const calOpts=x=>Object.entries(isObj(x.opt)?x.opt:{}).filter(([,r])=>r&&!r.deleted).map(([id,r])=>({...r,id})).sort((a,b)=>String(a.t||'').localeCompare(String(b.t||'')));
 const calHas=v=>v!=null&&String(v).trim()!=='';
 const calOptTxt=r=>[r.prod||'(未填產品)',calHas(r.wd)?'WD '+r.wd+(typeof r.wd==='number'?' mm':''):'',calHas(r.pulse)?'Pulse '+r.pulse:'',calHas(r.gain)?'Gain '+r.gain:''].filter(Boolean).join(' · ');
-/** 清單只顯示有幾組（一台可能很多組）；滑過看全部，點了彈出「產品－工作距離－Pulse」對照（v4.31.1） */
-const calOptBtn=x=>{ const o=calOpts(x); return o.length?`<span class="chip cal-on" data-optgo="1" title="${esc(o.map(calOptTxt).join('\n'))}">${o.length} 組</span>`:''; };
+/** 清單只顯示有幾組（一台可能很多組）；滑過看全部，點了彈出「產品－工作距離－Pulse」小視窗，直接在裡面編輯（v4.31.2；設備面板不再放這塊） */
+const calOptBtn=x=>{ const o=calOpts(x); return o.length?`<span class="chip cal-on" data-optgo="1" title="${esc(o.map(calOptTxt).join('\n'))}">${o.length} 組</span>`:'<span class="chip cal-on muted" data-optgo="1" title="新增產品、工作距離、Pulse">＋ 新增</span>'; };
+const CAL_OPT_F=['prod','wd','pulse','gain','note'];
+let CO=null;   // 小視窗編輯中：{orig,w,ids}；ids 是列的順序，開啟時依產品排，編輯中不重排
 function calOptOpen(id){
-  const x=byId('insts',id); if(!x) return;
-  const c=v=>calHas(v)?esc(v):'<span class="muted">—</span>', h=byId('hws',x.hw);
-  const o=calOpts(x).sort((a,b)=>siteCmp(a.prod||'',b.prod||''));   // 查對照用：同產品排在一起
-  openModal(`<div class="md-h"><b>產品對照</b><button class="x" onclick="closeModal()">✕</button></div>
-  <div class="md-d">${esc([calName(x),h?h.name:'',calLineTxt(x)].filter(Boolean).join(' · '))}</div>
-  <table class="cr-vf cal-ov"><thead><tr><th>產品</th><th>工作距離（mm）</th><th>Pulse</th></tr></thead><tbody>${o.map(r=>`<tr><td>${c(r.prod)}</td><td>${c(r.wd)}</td><td>${c(r.pulse)}</td></tr>`).join('')}</tbody></table>
-  <div class="md-b"><span class="r"><button class="btn" onclick="closeModal();calOptEdit('${esc(x.id)}')">編輯</button><button class="btn pri" onclick="closeModal()">關閉</button></span></div>`);
+  const x=byId('insts',id); if(!x||x.deleted) return;
+  CO={orig:clone(x),w:clone(x),ids:calOpts(x).sort((a,b)=>siteCmp(a.prod||'',b.prod||'')).map(r=>r.id)};
+  if(!CO.ids.length) calOptNew(); calOptRender();
 }
-function calOptEdit(id){ openCal(id); const s=$('#caldw .cal-optsec'); if(s) s.scrollIntoView({block:'start'}); }
+function calOptNew(){ const w=CO.w, id=uid('o'); if(!isObj(w.opt)) w.opt={}; w.opt[id]={by:USER.name||'未具名',t:new Date().toISOString()}; CO.ids.push(id); }
+function calOptRender(){
+  const x=CO.w, h=byId('hws',x.hw), m=$('#modal'), sc=m.scrollTop;
+  const inp=(id,k,ph)=>`<input class="in" data-o="${id}" data-k="${k}" value="${esc(x.opt[id][k]??'')}" ${k==='prod'||k==='note'?'':'inputmode="decimal"'} placeholder="${ph||''}" oninput="calOptInput(this)">`;
+  const rows=CO.ids.map(id=>`<tr><td>${inp(id,'prod','產品名稱')}</td><td>${inp(id,'wd')}</td><td>${inp(id,'pulse')}</td><td>${inp(id,'gain')}</td><td>${inp(id,'note')}</td><td><button class="x" onclick="calOptDel('${id}')" title="刪除這組" aria-label="刪除這組">✕</button></td></tr>`).join('');
+  openModal(`<div class="md-h"><b>產品對照</b><button class="x" onclick="closeModal()" aria-label="關閉">✕</button></div>
+  <div class="md-d">${esc([calName(x),h?h.name:'',calLineTxt(x)].filter(Boolean).join(' · '))}</div>
+  <div class="cal-rec-w" id="co-tb">${rows?`<table class="cr-vf cal-opt"><thead><tr><th>產品</th><th>工作距離（mm）</th><th>Pulse</th><th>Gain</th><th>備註</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">還沒有資料</div>'}</div>
+  <div class="md-b"><button class="btn" onclick="calOptAdd()">＋ 新增一組</button><span class="r"><button class="btn" onclick="closeModal()">關閉</button><button class="btn pri" onclick="calOptSave()">💾 儲存</button></span></div>`,'wide',true);
+  m.scrollTop=sc;
+}
+function calOptInput(el){
+  const r=CO&&CO.w.opt[el.dataset.o], k=el.dataset.k; if(!r) return; let v=String(el.value).trim();
+  if(k==='wd'||k==='gain'){ const m=v.match(/^(-?\d+(?:\.\d+)?)\s*(?:mm)?$/i); if(m) v=+m[1]; }
+  if(k==='pulse'){ const n=v.replace(/,/g,''); if(/^-?\d+(\.\d+)?$/.test(n)) v=+n; }   // 12,500 → 12500
+  if(v==='') delete r[k]; else r[k]=v;
+}
+function calOptAdd(){ calOptNew(); calOptRender(); const a=$$('#co-tb [data-k="prod"]'), el=a[a.length-1]; if(el){ el.focus(); el.scrollIntoView({block:'nearest'}); } }
+async function calOptDel(id){
+  const r=CO.w.opt[id]; if(!r) return;
+  if(CAL_OPT_F.some(k=>calHas(r[k]))&&!(await confirmBox(`刪除「${calOptTxt(r)}」？（儲存後生效）`,'刪除'))){ calOptRender(); return; }
+  if((CO.orig.opt||{})[id]) r.deleted=true; else delete CO.w.opt[id];   // 已上傳的用標記刪除，多人合併時才不會被別人的版本補回來
+  CO.ids=CO.ids.filter(i=>i!==id); calOptRender();
+}
+/** 要儲存的內容：按了新增但沒填的不算 */
+function calOptClean(){
+  const w=clone(CO.w), oo=isObj(CO.orig.opt)?CO.orig.opt:{};
+  if(isObj(w.opt)){ for(const id of Object.keys(w.opt)) if(!oo[id]&&!CAL_OPT_F.some(k=>calHas(w.opt[id][k]))) delete w.opt[id]; if(!Object.keys(w.opt).length&&!isObj(CO.orig.opt)) delete w.opt; }
+  return w;
+}
+/** 關閉（✕、關閉、點外面、Esc 都經過 closeModal 到這裡）：有改過先問 */
+async function calOptClose(){
+  if(!eq(CO.orig,calOptClean())&&!(await confirmBox('有尚未儲存的修改，確定要放棄嗎？','放棄修改'))){ calOptRender(); return; }
+  CO=null; closeModal();
+}
+function calOptSave(){
+  const o=CO.orig, w=calOptClean(), cur=byId('insts',o.id); if(eq(o,w)){ CO=null; closeModal(); return; }
+  if(!cur||cur.deleted){ toast(`這台設備已被 ${cur&&cur.updatedBy||'其他同仁'} 刪除，無法儲存`,'err'); return; }
+  const oo=isObj(o.opt)?o.opt:{}, ks=Object.keys(w.opt), n=f=>ks.filter(f).length;
+  const nA=n(k=>!oo[k]), nD=n(k=>oo[k]&&w.opt[k].deleted&&!oo[k].deleted), nE=n(k=>oo[k]&&!w.opt[k].deleted&&!eq(oo[k],w.opt[k]));
+  CO=null; closeModal();
+  commit('insts',merge3(o,w,cur,'',[]),`校正管控：${calName(cur)}：光學參數`+[nA?`新增 ${nA} 組`:'',nE?`修改 ${nE} 組`:'',nD?`刪除 ${nD} 組`:''].filter(Boolean).join('、'));
+  toast('✅ 已儲存'+(ghReady()?'，幾秒後自動上傳':'（本機）'),'ok');
+}
+
 const calHwMis=x=>{ const l=calLine(x); return !!(l&&l.hw&&x.hw&&l.hw!==x.hw); };   // 設備型號和產線登記的相機不同
 function calRecs(x){ return Object.entries(isObj(x.cal)?x.cal:{}).filter(([,r])=>r&&!r.deleted&&r.d).map(([id,r])=>({...r,id})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.t||'').localeCompare(String(a.t||''))); }
 /** 狀態（優先順序）：報廢 > 不合格（最近一筆不合格）> 無紀錄（沒有合格紀錄）> 送校中／停機中 > 逾期 > 即將到期 > 有效；到期日＝最近一筆合格的校正日 + 週期（月）
@@ -2375,7 +2415,7 @@ function calBody(rows){
   const cards=rows.map(({x,ci})=>{ const s=calSt(ci.st); return `<div class="cal-cd" data-id="${x.id}" style="--c:${s.c}">
     <div class="a"><b class="mono">${esc(calName(x))}</b><span class="cr-st" style="--c:${s.c}">${s.t}</span></div>
     <div class="b">${esc([hwName(x.hw),calSite(x)+' '+calLineTxt(x)].filter(v=>String(v).trim()).join(' · '))}${x.loc&&x.loc!=='line'?` · ${CAL_LOC[x.loc]||''}`:''}</div>
-    <div class="c">${ci.due?`到期 ${ci.due} · <span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>`:'還沒有合格的校正紀錄'}${ci.unsub?' · <span class="tag amb">報告未交</span>':''}</div>${calOpts(x).length?`<div class="c">光學參數 ${calOptBtn(x)}</div>`:''}</div>`; }).join('');
+    <div class="c">${ci.due?`到期 ${ci.due} · <span class="${calLeftCls(ci)}">${calLeftTxt(ci)}</span>`:'還沒有合格的校正紀錄'}${ci.unsub?' · <span class="tag amb">報告未交</span>':''}</div><div class="c">光學參數 ${calOptBtn(x)}</div></div>`; }).join('');
   return `<div class="cr-xl-wrap cal-xl-wrap"><table class="cr-xl cal-xl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div><div class="cal-cards">${cards}</div>`;
 }
 function renderCal(bodyOnly){
@@ -2622,12 +2662,9 @@ function renderCalDw(){
   const lineSel=`<div class="f" style="grid-column:span 2"><label>產線（平台上的線）</label><select class="in" data-k="line"><option value="">(不掛產線／平台上沒有這條線)</option>${sites.map(st=>`<optgroup label="${esc(st)}">${bySite[st].sort((a,c)=>lineLabel(a).localeCompare(lineLabel(c))).map(l=>`<option value="${l.id}" ${w.line===l.id?'selected':''}>${esc(st+' '+lineLabel(l))}${l.hw?' · '+esc(hwName(l.hw)):''}</option>`).join('')}</optgroup>`).join('')}${w.line&&!ln?`<option value="${esc(w.line)}" selected>(已刪除的產線)</option>`:''}</select></div>`;
   const siteOpts=[['','(未指定)'],...sites.map(x=>[x,x])]; if(w.site&&!sites.includes(w.site)) siteOpts.push([w.site,w.site]);
   const mis=ln&&ln.hw&&w.hw&&ln.hw!==w.hw?`<div class="cal-mis">⚠ 這條線在平台登記的相機是「${esc(hwName(ln.hw)||'(已刪除的型號)')}」，和這台設備的型號不同；請確認哪一邊要更新。</div>`:'';
-  const logs=CA.isNew?[]:DB.log.filter(e=>e.ref===w.id), hb=h&&h.brand||'', ops=calOpts(w);
+  const logs=CA.isNew?[]:DB.log.filter(e=>e.ref===w.id), hb=h&&h.brand||'';
   const brandF=w.brand&&w.brand!==hb?`<div class="f"><label>廠商／品牌</label><input class="in" data-k="brand" value="${v('brand')}" placeholder="${esc(hb)}"><div class="cal-mis">⚠ 型號的品牌是「${esc(hb||'未設定')}」；清空就改跟型號</div></div>`
     :`<div class="f"><label>廠商／品牌（跟著型號）</label><input class="in" value="${esc(hb)}" disabled placeholder="${h?'型號沒有設定品牌':'先選型號'}" title="在「主檔 → 硬體」設定型號的品牌"></div>`;
-  const optSec=`<div class="ds cal-optsec"><h4>產品光學參數 <small>這台相機用在哪些產品，各自的最佳工作距離（WD）、對焦 Pulse 與 Gain</small></h4>
-      ${ops.length?`<div class="cal-rec-w"><table class="cr-vf cal-opt"><thead><tr><th>產品</th><th>WD（mm）</th><th>Pulse</th><th>Gain</th><th>備註</th><th></th></tr></thead><tbody>${ops.map(r=>`<tr><td><input class="in" data-k="opt.${r.id}.prod" value="${esc(r.prod||'')}" placeholder="產品名稱"></td><td><input class="in" data-k="opt.${r.id}.wd" value="${esc(r.wd??'')}" inputmode="decimal"></td><td><input class="in" data-k="opt.${r.id}.pulse" value="${esc(r.pulse??'')}" inputmode="decimal"></td><td><input class="in" data-k="opt.${r.id}.gain" value="${esc(r.gain??'')}" inputmode="decimal"></td><td><input class="in" data-k="opt.${r.id}.note" value="${esc(r.note||'')}"></td><td><button class="x" data-delopt="${r.id}" title="刪除這筆">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有光學參數</div>'}
-      <div style="text-align:right;margin-top:8px"><button class="btn sm" data-addopt="1">＋ 新增一筆</button></div></div>`;
   dw.innerHTML=`
   <div class="dw-h"><div><div class="t1">${CA.isNew?'新增校正設備':esc(calName(w)+(h?' · '+h.name:''))}</div>
     <div class="t2">${CA.isNew?'序號、型號必填；校正紀錄可以之後再補':`${w.createdBy?`${esc(w.createdBy)} 建立 · `:''}最後更新 ${relTime(cur&&cur.updatedAt)} · ${esc((cur&&cur.updatedBy)||'')}`}</div></div>
@@ -2657,7 +2694,6 @@ function renderCalDw(){
         <div class="f"><label>校正單位</label><input class="in" id="cal-r-org" placeholder="例：原廠"></div>
         <div class="f" style="grid-column:span 2"><label>備註（選填）</label><input class="in" id="cal-r-note"></div></div>
       <div style="text-align:right;margin-top:8px"><button class="btn sm" data-addrec="1">新增校正紀錄</button></div></div>
-    ${optSec}
     <div class="ds"><h4>備註</h4><textarea class="in" rows="2" style="width:100%" data-k="note">${v('note')}</textarea></div>
     ${CA.isNew?'':`<div class="ds"><h4>變更紀錄 <small>${logs.length} 筆</small></h4><div class="logl">${logs.length?logs.slice(-20).reverse().map(e=>`<div class="le">${esc(e.msg)}<div class="m">${esc(e.by)} · ${new Date(e.t).toLocaleString('zh-TW',{hour12:false})}</div></div>`).join(''):'<div class="empty">還沒有紀錄</div>'}</div></div>`}
   </div>
@@ -2668,8 +2704,6 @@ function renderCalDw(){
 function onCalDwInput(e){
   if(!CA) return; const el=e.target, k=el.dataset.k; if(!k) return;
   let val=el.type==='checkbox'?el.checked:el.value;
-  if(/^opt\.[^.]+\.(wd|gain)$/.test(k)){ const m=String(val).trim().match(/^(-?\d+(?:\.\d+)?)\s*(?:mm)?$/i); val=m?+m[1]:String(val).trim(); }
-  if(/^opt\.[^.]+\.pulse$/.test(k)){ const v=String(val).trim(), n=v.replace(/,/g,''); val=/^-?\d+(\.\d+)?$/.test(n)?+n:v; }   // 12,500 → 12500
   caSet(k,val);
   if(k==='line'&&e.type==='change'){ const l=byId('lines',el.value); if(l) CA.w.site=l.site; }
   if(k==='unreg'&&el.checked) delete CA.w.calNo;   // 勾未列管 → 清掉列管編號（編號欄鎖住）
@@ -2680,9 +2714,6 @@ async function onCalDwClick(e){
   if(d.act==='close') return closeCal(); if(d.act==='save') return saveCal(); if(d.act==='del') return delCal();
   if(d.loc){ w.loc=d.loc; renderCalDw(); return; }
   if(d.sub){ const r=(w.cal||{})[d.sub]; if(!r) return; if(r.sub){ delete r.sub; delete r.subD; } else { r.sub=true; r.subD=todayStr(); } renderCalDw(); return; }
-  if(d.addopt){ w.opt=isObj(w.opt)?w.opt:{}; w.opt[uid('o')]={by:USER.name||'未具名',t:new Date().toISOString()}; renderCalDw(); const ins=$$('#caldw [data-k$=".prod"]'); if(ins.length) ins[ins.length-1].focus(); return; }
-  if(d.delopt){ const r=(w.opt||{})[d.delopt]; if(!r) return; if(['prod','wd','pulse','gain'].some(k=>calHas(r[k]))&&!(await confirmBox(`刪除「${calOptTxt(r)}」？（儲存後生效）`,'刪除'))) return;
-    if((CA.orig.opt||{})[d.delopt]) r.deleted=true; else delete w.opt[d.delopt]; renderCalDw(); return; }   // 已上傳的用標記刪除
   if(d.delrec){ if(!(await confirmBox('刪除這筆校正紀錄？（儲存後生效）','刪除'))) return; if((CA.orig.cal||{})[d.delrec]) w.cal[d.delrec].deleted=true; else delete w.cal[d.delrec]; renderCalDw(); return; }   // 已上傳的紀錄用標記刪除，多人合併時才不會被別人的版本補回來
   if(d.addrec){ const g=id=>(($('#cal-r-'+id)||{}).value||'').trim(), r={d:g('d')||todayStr(),res:g('res')||'pass',by:USER.name||'未具名',t:new Date().toISOString()};
     ['rpt','org','note'].forEach(k=>{ const v=g(k); if(v) r[k]=v; });
@@ -2696,8 +2727,6 @@ async function saveCal(){
   if(sn!==(w.sn||'')) caSet('sn',sn);
   if(CA.isNew&&!sn){ toast('請填寫序號','err'); return; }
   if(!w.hw){ toast('請選擇型號','err'); return; }
-  const oo=isObj(o.opt)?o.opt:{};
-  if(isObj(w.opt)){ for(const id of Object.keys(w.opt)) if(!oo[id]&&!['prod','wd','pulse','gain','note'].some(k=>calHas(w.opt[id][k]))) delete w.opt[id]; if(!Object.keys(w.opt).length&&!isObj(o.opt)) delete w.opt; }   // 按了新增但沒填的不存
   if(!CA.isNew&&eq(o,w)){ closeCal(true); return; }
   if(sn&&sn!==(o.sn||'')&&live('insts').some(x=>x.id!==w.id&&String(x.sn||'').trim().toLowerCase()===sn.toLowerCase())&&!(await confirmBox(`已經有序號「${sn}」的設備，確定還要儲存嗎？`,'仍要儲存'))) return;
   const cur=byId('insts',w.id);
@@ -2708,8 +2737,8 @@ async function saveCal(){
   const by=USER.name||'未具名'; if(CA.isNew){ next.createdBy=by; next.createdAt=new Date().toISOString(); }
   const oc=isObj(o.cal)?o.cal:{}, wc=isObj(w.cal)?w.cal:{};
   const nRec=Object.keys(wc).filter(id=>!oc[id]&&!wc[id].deleted).length, nSub=Object.keys(wc).filter(id=>oc[id]&&wc[id].sub&&!oc[id].sub).length;
-  const nOpt=Object.keys(isObj(w.opt)?w.opt:{}).filter(id=>!oo[id]&&!w.opt[id].deleted).length;
-  const parts=[(w.loc||'line')!==(o.loc||'line')?`位置改為「${CAL_LOC[w.loc||'line']}」`:'',nRec?`新增 ${nRec} 筆校正紀錄`:'',nSub?'報告已交儀校室':'',nOpt?`新增 ${nOpt} 筆光學參數`:''].filter(Boolean);
+
+  const parts=[(w.loc||'line')!==(o.loc||'line')?`位置改為「${CAL_LOC[w.loc||'line']}」`:'',nRec?`新增 ${nRec} 筆校正紀錄`:'',nSub?'報告已交儀校室':''].filter(Boolean);
   const msg=CA.isNew?`校正管控：新增設備 ${calName(next)}`+(nRec?`（含 ${nRec} 筆校正紀錄）`:''):`校正管控：${calName(next)}：`+(parts.length?parts.join('，'):'更新內容');
   CA=null; $('#caldw').classList.remove('on'); $('#cal-ov').classList.remove('on');
   commit('insts',next,msg); if(ED&&$('#drawer').classList.contains('on')) renderDrawer();   // 從產線面板開的：更新面板上的校正狀態
@@ -3918,8 +3947,9 @@ async function offerInit(){
 // 視窗：使用者 / 雲端 / 廠區重點 / 確認 / 關於
 // ═══════════════════════════════════════════
 let MD_RES=null;
-function openModal(html,wide){ const m=$('#modal'); m.className=(wide?(typeof wide==='string'?wide:'wide')+' ':'')+'on'; m.innerHTML=html; $('#md-ov').classList.add('on'); setTimeout(()=>{ const f=$('#modal input:not([type=checkbox]),#modal textarea'); if(f) f.focus(); },30); }
-function closeModal(v){ $('#modal').className=''; $('#md-ov').classList.remove('on'); if(MD_RES){ const r=MD_RES; MD_RES=null; r(v); } guideHintSoon(); }
+function openModal(html,wide,noFocus){ const m=$('#modal'); m.className=(wide?(typeof wide==='string'?wide:'wide')+' ':'')+'on'; m.innerHTML=html; $('#md-ov').classList.add('on'); if(!noFocus) setTimeout(()=>{ const f=$('#modal input:not([type=checkbox]),#modal textarea'); if(f) f.focus(); },30); }
+function closeModal(v){ if(CO&&!MD_RES&&$('#co-tb')){ calOptClose(); return; }   // 光學參數小視窗：有改過先問
+  $('#modal').className=''; $('#md-ov').classList.remove('on'); if(MD_RES){ const r=MD_RES; MD_RES=null; r(v); } guideHintSoon(); }
 function confirmBox(msg,okText){ return new Promise(res=>{ MD_RES=res; openModal(`<div class="md-h"><b>確認</b><button class="x" onclick="closeModal(false)">✕</button></div>
   <div style="font-size:13px;line-height:1.7;white-space:pre-line;margin:6px 0 4px">${esc(msg)}</div>
   <div class="md-b"><span class="r"><button class="btn" onclick="closeModal(false)">取消</button><button class="btn pri" onclick="closeModal(true)">${esc(okText||'確定')}</button></span></div>`); }); }
@@ -4005,6 +4035,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v4.0～4.8 依主題整理成三段）
+  {v:'4.31.2',d:'2026-12-22',t:['點「**光學參數**」的「N 組」，可以直接在小視窗裡**新增、修改、刪除**產品－工作距離－Pulse','還沒有資料的設備顯示「**＋ 新增**」，點了就能填','設備面板不再重複顯示光學參數']},
   {v:'4.31.1',d:'2026-12-22',t:['校正管控清單拿掉**財產編號**','「**光學參數**」欄改成只顯示有幾組，點一下彈出小視窗，馬上看到**產品－工作距離－Pulse** 對照','每組光學參數多了 **Pulse** 欄位（對焦的 Pulse 量），點開設備就能填']},
   {v:'4.31',d:'2026-12-22',t:['**校正管控**多了「**匯入管控表**」：把部門自己的 Excel 管控表整張複製貼上，預覽確認後一次建好設備和校正紀錄','設備可以標**停機中**、**左／右相機**、**未列管**；同一條線可以掛好幾台','每台相機可以記**用在哪些產品**，各自的最佳工作距離（WD）和 Gain，自己增減']},
   {v:'4.30',d:'2026-12-22',t:['新分頁「📏 **校正管控**」：AIC／AIL 相機一台一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，**自動算出到期日**','**60 天內到期**、逾期、不合格、校正後 **14 天**報告還沒交儀校室，都會出現在總覽「需要注意」','產線面板顯示這條線相機的校正狀態；線上用了需校正的相機卻還沒建設備資料，也會提醒','主檔「硬體管理」可設定哪些型號要校正、週期幾個月（AIC／AIL 已自動勾好，預設 12 個月）']},
@@ -4275,7 +4306,7 @@ const GUIDES={
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
     {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
     {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
-    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出「產品－工作距離－Pulse」對照。'},
+    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Pulse。'},
     {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
     GD_END],
   line:[

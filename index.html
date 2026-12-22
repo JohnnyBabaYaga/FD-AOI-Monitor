@@ -1149,7 +1149,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.4.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.5', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2111,6 +2111,22 @@ function crSortRows(rows,k,dir,pos){
   const v=x=>{ const a=crSortVal(x,k,pos); return a==null||a===''||a<0?null:a; };
   return rows.map(x=>[x,v(x)]).sort(([,a],[,b])=>a===null?(b===null?0:1):b===null?-1:dir*(typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'zh-Hant'))).map(p=>p[0]);
 }
+/** 下載 Excel（v5.5）：內容和順序照目前的篩選與排序；欄位照 Control Table，最前面加分類、最後加對應技術能力和 CR 編號 */
+function crXlsx(){
+  const u=crUI(), pos={}, all=crList(); all.forEach((x,k)=>pos[x.id]=k+1);
+  const sk=crSk(u), rs=crRows(), rows=sk?crSortRows(rs,sk,u.dir<0?-1:1,pos):rs;
+  if(!rows.length){ toast('目前的篩選沒有項目可以下載','err'); return; }
+  const line=x=>[x.lnTxt,...crLines(x).map(id=>{ const l=byId('lines',id), v=crVfLatest(x,id); return `${l.site} ${lineLabel(l)}${v&&CR_RES[v.res]?`：${CR_RES[v.res]}`:''}`; })].filter(Boolean).join('\n');
+  const C=[
+    ['分類',14,x=>({v:crType(x.type)})],['Item',7,x=>({v:pos[x.id],s:'c'})],['Priority',10,x=>({v:CR_PRIO[x.prio]||'',s:x.prio==='S'?'r':'c'})],['需求者',12,x=>({v:x.req})],
+    ['Follow item',32,x=>({v:x.title,s:'b'})],['版本',18,x=>({v:crPlatLabel(x)+(x.toVer?` → ${x.toVer}`:'')})],['Reason',36,x=>({v:x.reason})],['Action',44,x=>({v:x.action})],['Line',20,x=>({v:line(x)})],
+    ['Status',30,x=>{ const g=crLast(x); return {v:crSt(x.st).t+(g?`\n${md(g.d)} ${g.t}`:'')}; }],['Owner',12,x=>({v:x.owner})],
+    ['效益指標',24,x=>{ const b=crBen(x); return {v:[(x.ben||{}).t,b&&b.ok!=null?`${b.ok?'✓ 達標':'未達標'}：${b.txt}`:''].filter(Boolean).join('\n')}; }],
+    ['Due Date',12,x=>({v:x.due,s:crOver(x)?'x':'d'})],['Finish Date',12,x=>({v:x.fin,s:'d'})],['Remark',26,x=>({v:x.remark})],
+    ['對應技術能力',22,x=>({v:crTechs(x).map(t=>t.name).join('\n')})],['CR 編號',16,x=>({v:x.no,s:'c'})]];
+  download(`Control-Table-${todayStr()}.xlsx`,makeXlsx('Control Table',C.map(([t,w])=>({t,w})),rows.map(x=>C.map(c=>c[2](x)))),XL_MIME);
+  toast(rows.length<all.length?`已下載 ${rows.length} 項（目前篩選的結果，全部共 ${all.length} 項）`:`已下載全部 ${rows.length} 項`,'',4000);
+}
 function crBody(rows){
   const u=crUI(), pos={}; crList().forEach((x,k)=>pos[x.id]=k+1);
   if(!rows.length) return `<div class="card empty" style="padding:18px">${live('changes').length?'沒有符合篩選條件的項目':'還沒有任何項目。按篩選列右邊的「＋ 新增項目」開始追蹤第一個功能修改。'}</div>`;
@@ -2168,7 +2184,7 @@ function renderChanges(bodyOnly){
     <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
     <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
-    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span>${u.view==='xl'?`<button class="chip ${u.full?'on':''}" data-tg="full" title="打開：多顯示分類、CR 編號、需求者、版本、Line、Finish、Remark，文字不縮短（只有你看得到）">全部欄位</button>`:''}<span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
+    <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span>${u.view==='xl'?`<button class="chip ${u.full?'on':''}" data-tg="full" title="打開：多顯示分類、CR 編號、需求者、版本、Line、Finish、Remark，文字不縮短（只有你看得到）">全部欄位</button>`:''}<span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn sm" data-a="xlsx" title="把目前篩選的項目下載成 Excel，欄位和 Control Table 一樣；要全部項目請先切到「全部」">⬇ Excel</button><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
   ${crHint(u)}
   <div id="cr-body">${crBody(rows)}</div>`;
   crFixDupNo();
@@ -2192,6 +2208,7 @@ function onChangesClick(e){
   const b=t.closest('[data-a],[data-st],[data-scope],[data-tg],[data-att],[data-view],[data-sort]');
   if(b){ const d=b.dataset;
     if(d.a==='new'){ newCR(); return; }
+    if(d.a==='xlsx'){ crXlsx(); return; }
     if(d.sort!=null){ const k=d.sort==='ty'?'':d.sort;   // 同一欄：由小到大 → 由大到小 → 回到依分類
       if(!k||u.sort!==k){ u.sort=k; u.dir=1; } else if(u.dir>0) u.dir=-1; else { u.sort=''; u.dir=1; } }
     if(d.st) u.st=u.st===d.st?'':d.st;
@@ -3812,6 +3829,41 @@ function exportCSV(all){
   const csv=[head,...rows].map(r=>r.map(v=>{ v=v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n');
   download(`aoi-monitor-${todayStr()}.csv`,'﻿'+csv,'text/csv');
 }
+/** 產生 .xlsx（v5.5）：不用外部套件，公司網路擋 CDN 也能用。
+ *  cols＝[{t:標題,w:欄寬}]；rows＝每列一個陣列，格子是 {v:值,s:樣式}；樣式：t 文字、b 粗體、c 置中、r 紅字置中、d 日期、x 紅字日期（d、x 的 v 給 YYYY-MM-DD） */
+const XL_S={t:2,b:3,c:4,r:5,d:6,x:7}, XL_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const xlCol=n=>{ let s=''; for(n++;n;n=Math.floor((n-1)/26)) s=String.fromCharCode(65+(n-1)%26)+s; return s; };
+/** 去掉 XML 不能放的控制字元；Excel 一格最多 32767 字 */
+const xlTxt=v=>esc(String(v??'').replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').slice(0,32767));
+const xlDate=v=>{ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||''); return m?Math.round((Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):null; };
+function makeXlsx(sheet,cols,rows){
+  const cell=(c,i,n)=>{ const ref=xlCol(i)+n, s=XL_S[c.s]||XL_S.t, dt=c.s==='d'||c.s==='x'?xlDate(c.v):null, num=dt??(typeof c.v==='number'&&isFinite(c.v)?c.v:null);
+    if(num!==null) return `<c r="${ref}" s="${s}"><v>${num}</v></c>`;
+    return c.v==null||c.v===''?`<c r="${ref}" s="${s}"/>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xlTxt(c.v)}</t></is></c>`; };
+  const last=xlCol(cols.length-1), H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M='http://schemas.openxmlformats.org/spreadsheetml/2006/main', O='http://schemas.openxmlformats.org/officeDocument/2006/relationships', P='http://schemas.openxmlformats.org/package/2006/', CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const font=(x,c)=>`<font>${x}<sz val="11"/><color rgb="FF${c}"/><name val="Microsoft JhengHei"/><family val="2"/></font>`, side=k=>`<${k} style="thin"><color rgb="FFBFC9D8"/></${k}>`;
+  const xf=(f,h,nf,fill)=>`<xf numFmtId="${nf||0}" fontId="${f}" fillId="${fill||0}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${h?'horizontal="center" ':''}vertical="${fill?'center':'top'}" wrapText="1"/></xf>`;
+  return zipStore([
+    ['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/></Types>`],
+    ['_rels/.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="${esc(sheet)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${esc(sheet)}'!$A$1:$${last}$${rows.length+1}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'${esc(sheet)}'!$1:$1</definedName></definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${H}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy/m/d"/></numFmts><fonts count="4">${font('','1B2A41')}${font('<b/>','FFFFFF')}${font('<b/>','1B2A41')}${font('<b/>','C0392B')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF24406E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(side).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1,1,0,2)}${xf(0)}${xf(2)}${xf(0,1)}${xf(3,1)}${xf(0,1,164)}${xf(3,1,164)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${last}${rows.length+1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="24" customHeight="1">${cols.map((c,i)=>`<c r="${xlCol(i)}1" s="1" t="inlineStr"><is><t>${xlTxt(c.t)}</t></is></c>`).join('')}</row>${rows.map((r,k)=>`<row r="${k+2}">${r.map((c,i)=>cell(c,i,k+2)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}${rows.length+1}"/><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]]);
+}
+/** 不壓縮的 ZIP（xlsx 就是一包 XML）：files＝[[路徑,文字]]，回傳 Uint8Array */
+function zipStore(files){
+  const T=Array.from({length:256},(_,n)=>{ for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1; return n>>>0; });
+  const crc=b=>{ let c=0xFFFFFFFF; for(const x of b) c=T[(c^x)&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  const le=a=>Uint8Array.from(a.flatMap(([v,n])=>Array.from({length:n},(_,i)=>Math.floor(v/2**(8*i))&255)));
+  const d=new Date(), tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1, dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(), en=new TextEncoder(), out=[], dir=[]; let pos=0, dirLen=0;
+  files.forEach(([name,text])=>{ const n=en.encode(name), b=en.encode(text), h=[[20,2],[0x800,2],[0,2],[tm,2],[dt,2],[crc(b),4],[b.length,4],[b.length,4],[n.length,2],[0,2]];
+    out.push(le([[0x04034b50,4],...h]),n,b);
+    dir.push(le([[0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[pos,4]]),n);
+    pos+=30+n.length+b.length; dirLen+=46+n.length; });
+  const all=[...out,...dir,le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[dirLen,4],[pos,4],[0,2]])], z=new Uint8Array(pos+dirLen+22);
+  let i=0; all.forEach(b=>{ z.set(b,i); i+=b.length; }); return z;
+}
 async function importJSON(file){
   let d; try{ d=JSON.parse(await file.text()); }catch(e){ toast('檔案不是有效的 JSON','err'); return; }
   if(!d||!d.meta||d.meta.app!=='aoi-monitor'){ toast('這不是本平台匯出的資料檔','err'); return; }
@@ -4160,6 +4212,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.5',d:'2026-12-22',t:['變更管制可以**下載 Excel**：按篩選列右邊的「⬇ Excel」，欄位和 Control Table 一樣，最前面多一欄分類','下載的是**目前篩選的項目**，順序和畫面相同；要全部項目，先切到「全部」再下載']},
   {v:'5.4.2',d:'2026-12-22',t:['變更管制和校正管控的**表格格線加深**，每一行、每一欄更容易分辨；變更管制的精簡表格也補上直線']},
   {v:'5.4.1',d:'2026-12-22',t:['權杖**沒有開資料 repo** 時會直接說明原因和處理方式，不再誤跳「建立雲端資料檔」']},
   {v:'5.4',d:'2026-12-22',t:['變更管制的項目可以選「**對應技術能力**」，和版本一起對到主檔的「軟體版本 × 技術能力」；清單沒有的，管理員可以直接新增','項目**狀態往前推**時，會問你主檔要不要一起改（提出＝規劃中，開發／驗證／待上線＝開發中，上線推廣／結案＝已釋出）；主檔不會自動退回','主檔的格子有進行中的項目時會出現 **🔧**，點一下就開啟那個項目；**橘色**表示項目的進度比主檔前面']},
@@ -4424,7 +4477,7 @@ const GUIDES={
   changes:[
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
     {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>逾期</b>、<b>驗證不通過</b>、<b>沒有負責人</b>、<b>沒填 Due</b>、<b>太久沒更新</b>（14 天以上沒有新的進度或驗證紀錄）；點一下只看那些項目，再點一次取消。'},
-    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或<b>表格</b>；表格先顯示常用的欄位，按「<b>全部欄位</b>」就和 Excel 一樣完整。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。<br>跟軟體功能有關的項目，打開後選「<b>對應技術能力</b>」，就會和主檔的「軟體版本 × 技術能力」連在一起。'},
+    {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或<b>表格</b>；表格先顯示常用的欄位，按「<b>全部欄位</b>」就和 Excel 一樣完整。「<b>⬇ Excel</b>」把目前篩選的項目下載成 Excel 檔。按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。<br>跟軟體功能有關的項目，打開後選「<b>對應技術能力</b>」，就會和主檔的「軟體版本 × 技術能力」連在一起。'},
     {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到；排序時不能拖拉，按「<b>回到依分類排列</b>」就恢復。'},
     {el:gq('#pg-changes .cr-row, #pg-changes .cr-xl tr[data-id]'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},
     GD_END],

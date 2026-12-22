@@ -319,7 +319,7 @@ table.mx.edit td.s:hover{outline:2px solid var(--accent);outline-offset:-2px;}
 /* ── 變更管制（功能修改＆測試驗證追蹤；v4.20 起） ── */
 /* 頁首沿用總覽的摘要列（.ov-top .ov-strip .os-*，v4.21 起）；這裡只放變更管制自己多的部分 */
 .cr-top .os-bar{max-width:520px;}
-.cr-sleg{flex-wrap:wrap;gap:2px 10px;}
+.cr-sleg,.cr-oleg{flex-wrap:wrap;gap:2px 10px;}
 .cr-sleg span{cursor:pointer;white-space:nowrap;} .cr-sleg span.on{color:var(--text);font-weight:800;}
 .oa.on{box-shadow:0 0 0 2px currentColor inset;}
 .cr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px;}
@@ -1137,7 +1137,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.2', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -1565,7 +1565,7 @@ function renderOverview(){
       gapLines?`<button class="oa red" onclick="gotoMatrix({gapOnly:true})" title="${gapLines} 台有檢測能力缺口（共 ${gapCells} 項；點一下在能力矩陣查看）">✕ 缺口 ${gapLines} 台</button>`:'',   // 和段別卡片一樣用台數（Johnny 2026-10-31）
       blocked?`<button class="oa red" onclick="gotoMatrix({stage:'blocked'})" title="卡關中的產線（點一下在能力矩陣查看）">⚠ 卡關 ${blocked}</button>`:'',
       overdue?`<button class="oa amb" onclick="ovGoUp()" title="目前關卡已過預計日（點一下看「接下來 30 天 & 逾期」）">逾期 ${overdue}</button>`:'',
-      calOvChips(),
+      calOvChips(),crOvChips(),
       stale?`<span class="oa amb" title="超過 ${STALE_DAYS} 天沒有更新的產線">待更新 ${stale}</span>`:''].join('')||'<span class="oa ok">✓ 沒有</span>'}</div>
   </div></div>
   ${nameBanner}${dupBanner}${demoBanner}
@@ -1574,6 +1574,7 @@ function renderOverview(){
     return `<div class="region ${st.off?'rg-off':''}" data-rg="${esc(r.name)}"><div class="region-h" title="點一下收合 / 展開這個地區"><span class="rg-tg">▾</span>${esc(r.name)}<small>${r.sites.length} 個廠區 · ${n} 條線</small>
       <button class="btn sm rg-mode" title="切換這個地區的廠區卡顯示：完整 → 重點 → 收合">${OV_MODE[st.mode]}</button></div>
       <div class="sites m-${st.mode}">${r.sites.map(siteCard).join('')}</div></div>`; }).join('')}
+  ${crOvCard()}
   <div class="sec-t">量產上線時程${GI('ms')}<small>● 已上線　○ 計畫　<span style="color:var(--warn)">○ 已過計畫日未上線</span>　點選標記可開啟產線</small></div>
   <div class="card" id="roadmap"></div>
   <div class="two ov-two ${(UI.ov||{}).two?'tw-off':''}">
@@ -1995,7 +1996,7 @@ const CR_PRIO={S:'Serious',N:'Normal',L:'Slight'}, CR_TYPE={merge:'版本整併'
 /** 分類（v4.24 起依「要解決什麼問題」分 5 類）；舊的類別值（新功能、修正…）照舊顯示，選單不再提供 */
 const CR_TYPE_OLD={feat:'新功能',fix:'修正',param:'參數',optic:'光學',int:'整合'}, crType=k=>CR_TYPE[k]||CR_TYPE_OLD[k]||'';
 const CR_MOD={main:'主程式',ctrl:'Ctrl',judger:'Judger',tool:'離線工具'}, CR_BEN={ok:'過檢率',uk:'漏檢率',other:'其他'}, CR_RES={pass:'通過',cond:'條件通過',fail:'不通過'};
-function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,over:false,q:'',st:'',sort:'',dir:1}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
+function crUI(){ const d={view:'list',scope:'open',prio:'',plat:'',mine:false,att:'',q:'',st:'',sort:'',dir:1}; if(!UI.cr||typeof UI.cr!=='object') UI.cr={}; if('over' in UI.cr){ if(UI.cr.over) UI.cr.att='over'; delete UI.cr.over; } for(const k in d) if(!(k in UI.cr)) UI.cr[k]=d[k]; return UI.cr; }
 const CR_TYPE_IDX=Object.keys(CR_TYPE), crTypeIdx=k=>{ const i=CR_TYPE_IDX.indexOf(k); return i<0?99:i; };
 const crList=()=>live('changes').sort((a,b)=>crTypeIdx(a.type)-crTypeIdx(b.type)||(typeof a.ord==='number'?a.ord:1e9)-(typeof b.ord==='number'?b.ord:1e9)||String(a.no||'').localeCompare(String(b.no||'')));
 /** 編號＝CR-年月日-流水號（例：CR-261214-03）；已刪除的也算，號碼不重複使用 */
@@ -2008,6 +2009,16 @@ const crLogs=x=>crEnt(x.log), crVfs=x=>crEnt(x.vf);
 const crVfLatest=(x,lid)=>crVfs(x).find(v=>v.line===lid);
 const crLines=x=>(x.lines||[]).filter(id=>{ const l=byId('lines',id); return l&&!l.deleted; });
 const crOver=x=>!!x.due&&x.due<todayStr()&&!CR_END.includes(x.st);
+/** 最後一次更新進度的日期：進度紀錄（含狀態變更）和驗證紀錄裡最晚的一筆；只改分類、排序、欄位內容不算 */
+const crLastD=x=>[...crLogs(x),...crVfs(x)].reduce((m,g)=>{ const a=g.at?ymd(new Date(g.at)):'', d=String(g.d||'')>a?g.d:a; return d>m?d:m; },'')||String(x.createdAt||'').slice(0,10);
+/** 提醒規則（v5.2，只看還沒結束的項目）：變更管制頁首、篩選、總覽共用這一份 */
+const CR_ATT=[
+  {k:'over',t:'逾期',c:'red',tip:'已過預計完成日、還沒結案的項目',f:crOver},
+  {k:'fail',t:'驗證不通過',c:'amb',tip:'有產線最近一次的驗證結果是「不通過」',f:x=>!x.noLine&&crLines(x).some(id=>(crVfLatest(x,id)||{}).res==='fail')},
+  {k:'noown',t:'沒有負責人',c:'amb',tip:'還沒填負責人的項目',f:x=>!String(x.owner||'').trim()},
+  {k:'nodue',t:'沒填 Due',c:'amb',tip:'還沒填預計完成日的項目',f:x=>!x.due},
+  {k:'stale',t:'太久沒更新',c:'amb',tip:`${STALE_DAYS} 天以上沒有新的進度或驗證紀錄`,f:x=>{ const n=daysFromToday(crLastD(x)); return n!==null&&n<=-STALE_DAYS; }}];
+const crAtt=(x,k)=>{ const a=CR_ATT.find(a=>a.k===k); return !!a&&!CR_END.includes(x.st)&&a.f(x); };
 /** 完成度（規格 §4-1）：排定驗證線裡，最新一筆驗證結果是「通過」的線數 ÷ 排定線數（條件通過不算） */
 function crProg(x){
   if(x.noLine) return {txt:'不需上線驗證',pct:null};
@@ -2036,7 +2047,7 @@ function crRows(){
     if(u.prio&&x.prio!==u.prio) return false;
     if(u.plat&&(u.plat.startsWith('m:')?x.mod!==u.plat.slice(2):x.plat!==u.plat)) return false;
     if(u.mine&&!(me&&String(x.owner||'').includes(me))) return false;
-    if(u.over&&!crOver(x)) return false;
+    if(u.att&&!crAtt(x,u.att)) return false;
     if(q&&![x.no,x.title,crType(x.type),x.req,x.owner,x.reason,x.action,x.lnTxt,x.remark,(x.ben||{}).t,crPlatLabel(x),...crLogs(x).map(g=>g.t)].join(' ').toLowerCase().includes(q)) return false;
     return true; });
 }
@@ -2089,7 +2100,7 @@ function renderChanges(bodyOnly){
   const pg=$('#pg-changes'); if(!pg) return; const u=crUI(), rows=crRows();
   if(bodyOnly&&$('#cr-body',pg)){ $('#cr-body',pg).innerHTML=crBody(rows); $('#cr-n',pg).textContent=rows.length+' 項'; return; }
   const all=crList(), cnt={}; CR_ST.forEach(s=>cnt[s.k]=0); all.forEach(x=>cnt[crSt(x.st).k]++);
-  const open=all.filter(x=>!CR_END.includes(x.st)), over=open.filter(crOver), mon=todayStr().slice(0,7), doneM=all.filter(x=>x.st==='done'&&String(x.fin||'').startsWith(mon)).length;
+  const open=all.filter(x=>!CR_END.includes(x.st)), mon=todayStr().slice(0,7), doneM=all.filter(x=>x.st==='done'&&String(x.fin||'').startsWith(mon)).length;
   const usedP=[...new Set(all.map(x=>x.plat).filter(p=>p&&p!=='all1'))], usedM=[...new Set(all.map(x=>x.mod).filter(m=>CR_MOD[m]))];
   pg.innerHTML=`<div class="ov-top${window.scrollY>4?' stuck':''}"><div class="card ov-strip cr-top">
     <div class="os-t" title="功能修改＆測試驗證追蹤">變更管制</div>
@@ -2097,12 +2108,12 @@ function renderChanges(bodyOnly){
       <div class="os-leg cr-sleg">${CR_ST.map(s=>`<span class="${u.st===s.k?'on':''}" data-st="${s.k}" title="只看「${s.t}」（再點一次取消）"><b style="background:${s.c}"></b>${s.t}</span>`).join('')}</div></div>
     <div class="os-n"><b>${open.length}</b><span>項進行中</span></div>
     <div class="os-n"><b>${doneM}</b><span>本月結案</span></div>
-    <div class="os-a"><span class="os-at">需要注意</span>${over.length?`<button class="oa amb${u.over?' on':''}" data-tg="over" title="已過預計完成日、還沒結案的項目（點一下只看這些，再點一次取消）">逾期 ${over.length}</button>`:'<span class="oa ok">✓ 沒有</span>'}</div>
+    <div class="os-a"><span class="os-at">需要注意</span>${CR_ATT.map(a=>{ const n=open.filter(a.f).length, on=u.att===a.k; return n||on?`<button class="oa ${a.c}${on?' on':''}" data-att="${a.k}" title="${a.tip}（點一下只看這些，再點一次取消）">${a.t} ${n}</button>`:''; }).join('')||'<span class="oa ok">✓ 沒有</span>'}</div>
   </div></div>
   <div class="cr-bar"><span class="seg">${[['open','進行中'],['end','已結束'],['all','全部']].map(([k,t])=>`<button data-scope="${k}" class="${!u.st&&u.scope===k?'on':''}">${t}</button>`).join('')}</span>
     <select class="in" data-f="prio"><option value="">全部 Priority</option>${Object.entries(CR_PRIO).map(([k,t])=>`<option value="${k}" ${u.prio===k?'selected':''}>${t}</option>`).join('')}</select>
     <select class="in" data-f="plat"><option value="">全部版本／模組</option>${all.some(x=>x.plat==='all1')?`<option value="all1" ${u.plat==='all1'?'selected':''}>畫檢1.0共用</option>`:''}${usedP.map(p=>`<option value="${p}" ${u.plat===p?'selected':''}>${esc(platName(p)||'(已刪除的版本)')}</option>`).join('')}${usedM.map(m=>`<option value="m:${m}" ${u.plat==='m:'+m?'selected':''}>模組：${CR_MOD[m]}</option>`).join('')}</select>
-    <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.over?'on':''}" data-tg="over">逾期</button>
+    <button class="chip ${u.mine?'on':''}" data-tg="mine" title="負責人包含「${esc(USER.name||'')}」">我負責</button><button class="chip ${u.att==='over'?'on':''}" data-att="over">逾期</button>
     <input class="in cr-q" data-f="q" placeholder="搜尋項目、原因、負責人…" value="${esc(u.q)}">
     <span class="r"><span class="muted" id="cr-n" style="font-size:11px">${rows.length} 項</span><span class="seg"><button data-view="list" class="${u.view==='list'?'on':''}">清單</button><button data-view="xl" class="${u.view==='xl'?'on':''}">表格</button></span><button class="btn pri sm" data-a="new">＋ 新增項目</button></span></div>
   <div class="cr-hint">${crHint(u)}</div>
@@ -2125,7 +2136,7 @@ function crFixDupNo(){
 function onChangesClick(e){
   const t=e.target, u=crUI();
   if(t.closest('.dg-h')||Date.now()-DRAG_END<300) return;
-  const b=t.closest('[data-a],[data-st],[data-scope],[data-tg],[data-view],[data-sort]');
+  const b=t.closest('[data-a],[data-st],[data-scope],[data-tg],[data-att],[data-view],[data-sort]');
   if(b){ const d=b.dataset;
     if(d.a==='new'){ newCR(); return; }
     if(d.sort!=null){ const k=d.sort==='ty'?'':d.sort;   // 同一欄：由小到大 → 由大到小 → 回到依分類
@@ -2133,6 +2144,8 @@ function onChangesClick(e){
     if(d.st) u.st=u.st===d.st?'':d.st;
     if(d.scope){ u.scope=d.scope; u.st=''; }
     if(d.tg) u[d.tg]=!u[d.tg];
+    if(d.att){ u.att=u.att===d.att?'':d.att; if(u.att){ if(u.scope==='end') u.scope='open'; if(CR_END.includes(u.st)) u.st=''; } }   // 提醒只看還沒結束的項目
+    else if(CR_END.includes(u.st)||(!u.st&&u.scope==='end')) u.att='';
     if(d.view){ u.view=d.view; $('#main').classList.toggle('wide',u.view==='xl'); }
     saveUI(); renderChanges(); return; }
   const r=t.closest('[data-id]'); if(r) openCR(r.dataset.id);
@@ -2152,13 +2165,32 @@ function crMove(id,dir){
   if(i<0||j<0||j>=ids.length) return; [ids[i],ids[j]]=[ids[j],ids[i]]; crReorder(ids,id);
   setTimeout(()=>{ const h=$(`#pg-changes .dg-h[data-id="${id}"]`); if(h) h.focus(); },0);
 }
+/** 從總覽開啟變更管制：清掉原本的篩選，只看指定的提醒或 Priority */
+function crGo(att,prio){ Object.assign(crUI(),{scope:'open',st:'',prio:prio||'',plat:'',mine:false,q:'',att:att||''}); saveUI(); showPage('changes'); }
+/** 總覽「變更管制」卡片（還沒有任何項目時不顯示）。待驗證＝進行中項目排定的產線裡，最近一次結果還不是「通過」的（條件通過、不通過、還沒驗都算） */
+function crOvCard(){
+  const all=crList(); if(!all.length) return '';
+  const open=all.filter(x=>!CR_END.includes(x.st)), ser=open.filter(x=>x.prio==='S').length, n=k=>open.filter(x=>crSt(x.st).k===k).length;
+  const wait=open.reduce((s,x)=>s+(x.noLine?0:crLines(x).filter(id=>(crVfLatest(x,id)||{}).res!=='pass').length),0), sts=CR_ST.filter(s=>!CR_END.includes(s.k));
+  const att=CR_ATT.map(a=>{ const c=open.filter(a.f).length; return c?`<button class="oa ${a.c}" onclick="crGo('${a.k}')" title="${a.tip}（點一下到變更管制查看）">${a.t} ${c}</button>`:''; }).join('');
+  return `<div class="sec-t">變更管制<small>AOI 功能修改與測試驗證，只算進行中的項目</small><span class="r"><button class="btn sm" onclick="crGo()">查看全部</button></span></div>
+  <div class="card ov-strip" id="ov-cr">
+    <div class="os-bar"><div class="sbar">${sts.filter(s=>n(s.k)).map(s=>`<i style="flex:${n(s.k)};background:${s.c}" title="${s.t}：${n(s.k)} 項">${n(s.k)}</i>`).join('')}</div>
+      <div class="os-leg cr-oleg">${sts.map(s=>`<span><b style="background:${s.c}"></b>${s.t}</span>`).join('')}</div></div>
+    <div class="os-n"><b>${open.length}</b><span>項進行中</span></div>
+    ${wait?`<div class="os-n" title="排定驗證的產線裡，最近一次結果還不是「通過」的"><b>${wait}</b><span>條線待驗證</span></div>`:''}
+    <div class="os-a"><span class="os-at">需要注意</span>${ser?`<button class="oa red" onclick="crGo('','S')" title="Priority 是 Serious 的項目（點一下到變更管制查看）">Serious ${ser}</button>`:''}${att}${ser||att?'':'<span class="oa ok">✓ 沒有</span>'}</div>
+  </div>`;
+}
+/** 總覽「需要注意」：只放逾期，其他提醒看變更管制卡片 */
+function crOvChips(){ const n=live('changes').filter(x=>crAtt(x,'over')).length; return n?`<button class="oa red" onclick="crGo('over')" title="已過預計完成日、還沒結案的變更項目（點一下到變更管制查看）">🔧 變更逾期 ${n}</button>`:''; }
 // ── 編輯抽屜 ──
 let CE=null;
 const ceGet=k=>k.split('.').reduce((o,p)=>o==null?undefined:o[p],CE.w);
 function ceSet(k,v){ const ks=k.split('.'); let o=CE.w; for(let i=0;i<ks.length-1;i++){ if(!isObj(o[ks[i]])) o[ks[i]]={}; o=o[ks[i]]; }
   const l=ks[ks.length-1]; if(v===''||v==null||v===false) delete o[l]; else o[l]=v;
   if(ks.length>1&&isObj(CE.w[ks[0]])&&!Object.keys(CE.w[ks[0]]).length&&!isObj(CE.orig[ks[0]])) delete CE.w[ks[0]]; }
-function newCR(){ const x={id:uid('c'),title:'',prio:'N',type:'feat',st:'new',req:USER.name||'',lines:[],log:{},vf:{}}; CE={orig:clone(x),w:x,isNew:true}; crOpenDw(); setTimeout(()=>{ const i=$('#crdw [data-k="title"]'); if(i) i.focus(); },50); }
+function newCR(){ const x={id:uid('c'),title:'',prio:'N',st:'new',req:USER.name||'',lines:[],log:{},vf:{}}; CE={orig:clone(x),w:x,isNew:true}; crOpenDw(); setTimeout(()=>{ const i=$('#crdw [data-k="title"]'); if(i) i.focus(); },50); }
 function openCR(id){ const x=byId('changes',id); if(!x) return; CE={orig:clone(x),w:clone(x),isNew:false}; crOpenDw(); }
 function crOpenDw(){ $('#crdw').classList.add('on'); $('#cr-ov').classList.add('on'); renderCR(); }
 async function closeCR(force){
@@ -4042,6 +4074,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.2',d:'2026-12-22',t:['總覽多一張「**變更管制**」卡片：進行中幾項、各狀態數量、Serious 幾項；有項目**逾期**時，最上面的「需要注意」也會出現，點一下直接看是哪幾項','變更管制的「需要注意」多了 4 種提醒：**驗證不通過**、**沒有負責人**、**沒填 Due**、**太久沒更新**（14 天以上沒有新的進度或驗證紀錄），點一下只看那些項目','新增變更項目時，**分類先空白**，由你自己選']},
   {v:'5.1',d:'2026-12-22',t:['校正管控的「光學參數」：**AIC 系列**多一欄 **Aperture**（電動光圈的 Pulse 量）；AIL 是手動光圈，不會出現這一欄','原本寫在備註裡的 Aperture 已經搬到新的欄位','「匯入管控表」也認得 **Aperture**（或光圈）這一欄']},
   {v:'5.0.1',d:'2026-12-22',t:['校正管控的「光學參數」：原本的 Pulse **統一改叫 Focus**，已填的數值不變','可以放相機**出廠校正**的整組工作距離與 Focus；沒有對應產品的，產品欄留空即可','小視窗打開時，**有對應產品的排最前面**，其餘依工作距離由小到大']},
   {v:'5.0',d:'2026-12-22',t:['**變更管制**和**校正管控**這兩個新分頁歸到新的大版本 **v5 Gaia**；原本的 v4.20～v4.31 都算在 v5.0 裡，資料和操作不變','能力矩陣和校正管控的**相機篩選**，遇到同名型號會在後面括號加上**品牌**，例：AIL151-55（品牌）；還沒填的寫「未填品牌」，到「主檔設定 → 硬體管理」補上','能力矩陣選了篩選後，工具列放不下時會自動換行，右邊的按鈕不會被切掉']},
@@ -4255,9 +4288,10 @@ const GD_END={el:()=>$gd('about-fab'),t:'導覽結束 🎉',d:'隨時按右下�
 const GUIDES={
   overview:[
     {el:null,t:'總覽：這頁在看什麼？',d:'一眼看懂<b>各廠區畫檢 AOI 導入到哪、接下來要做什麼</b>。<br>資料由各廠區同仁在「能力矩陣」更新，這頁<b>自動彙整</b>，不用另外填。'},
-    {el:gq('.ov-strip'),t:'整體進度',d:'一條就看完：<b>PDCA 階段分佈</b>（P 規劃 → D 導入 → C 驗證 → A 量產，數字是幾條線）、產線數、平均完成度。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>缺口</b>、<b>卡關</b>點一下會到能力矩陣看是哪幾條；<b>逾期</b>點一下捲到「接下來 30 天 & 逾期」。都沒有就顯示「✓ 沒有」。'},
+    {el:gq('.ov-strip'),t:'整體進度',d:'一條就看完：<b>PDCA 階段分佈</b>（P 規劃 → D 導入 → C 驗證 → A 量產，數字是幾條線）、產線數、平均完成度。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>缺口</b>、<b>卡關</b>點一下會到能力矩陣看是哪幾條；<b>逾期</b>點一下捲到「接下來 30 天 & 逾期」；<b>校正</b>、<b>變更逾期</b>會到各自的分頁。都沒有就顯示「✓ 沒有」。'},
     {el:gq('.region-h'),t:'地區區塊',d:'點地區名稱可以<b>收合 / 展開</b>整個地區。<br>右邊的「<b>卡片：完整</b>」按鈕切換這個地區的廠區卡顯示：<b>完整 → 重點</b>（只留完成度與警示）<b>→ 收合</b>（只剩一行）。<br>收合狀態只記在你這台電腦。'},
     {el:gq('.site'),t:'廠區卡片',d:'每個廠區一張：<b>完成度</b>和各階段幾條線。<br><b>本期重點</b>：負責人寫的現況（右上 <b>✎ 重點</b> 編輯）。<br><b>現階段走到哪</b>：每條線目前的 PDCA 步驟，點一下打開那條線。<br><b>接下來要做</b>：依到期日排序，紅字是逾期。'},
+    {el:()=>$gd('ov-cr'),t:'變更管制',d:'AOI 功能修改與測試驗證的摘要：<b>各狀態幾項</b>、進行中幾項，以及要注意的項目。點標籤會到「變更管制」分頁，<b>只看那些項目</b>。'},
     {el:()=>$gd('roadmap'),t:'量產上線時程',d:'每一列是一個廠區，每個圈是一條線的量產上線日：<b style="color:#36b37e">● 已上線</b>、<b style="color:#2f6fd0">○ 計畫中</b>、<b style="color:#e0563f">○ 已過計畫日還沒上線</b>。<br>時間軸是<b>真實比例</b>，紅色虛線是今天。點圈可以打開那條線。'},
     {el:()=>$gd('ov-up'),t:'接下來 30 天 & 逾期',d:'從每條線的「下一步行動」和還沒完成的里程碑整理出來，<b>逾期的排最前面</b>。開週會可以直接看這張。<br>點標題可以和右邊的「最新動態」<b>一起收合</b>；最新動態只顯示最近 7 筆，往下捲看更早的。'},
     {el:()=>$gd('ov-feed'),t:'最新動態',d:'誰在什麼時候改了什麼，全部門共用。想知道其他廠區最近在忙什麼，看這裡。'},
@@ -4299,7 +4333,7 @@ const GUIDES={
     GD_END],
   changes:[
     {el:null,t:'變更管制：這頁在做什麼？',d:'追蹤 AOI <b>功能修改與測試驗證</b>：每個項目從<b>提出 → 開發 → 驗證 → 待上線 → 上線推廣 → 結案</b>，取代原本的 Excel Control Table。<br>編號用建立日期（CR-年月日-流水號），全部門共用。'},
-    {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」有<b>逾期</b>時才會出現，點一下只看逾期的項目。'},
+    {el:gq('#pg-changes .cr-top'),t:'整體狀況',d:'和總覽同一條：<b>各狀態項目數</b>、<b>進行中</b>、<b>本月結案</b>。點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>右邊「<b>需要注意</b>」只在有狀況時出現：<b>逾期</b>、<b>驗證不通過</b>、<b>沒有負責人</b>、<b>沒填 Due</b>、<b>太久沒更新</b>（14 天以上沒有新的進度或驗證紀錄）；點一下只看那些項目，再點一次取消。'},
     {el:gq('#pg-changes .cr-bar'),t:'篩選與檢視',d:'<b>進行中 / 已結束 / 全部</b>、Priority、版本／模組、<b>我負責</b>、<b>逾期</b>、關鍵字搜尋。<br>右邊切換<b>清單</b>或跟 Excel 一樣欄位的<b>表格</b>；按「<b>＋ 新增項目</b>」開始追蹤一個修改，只有標題是必填。'},
     {el:gq('#pg-changes .dg-h'),t:'⠿ 拖拉排序',d:'項目<b>依分類排列</b>；按住 ⠿ <b>上下拖拉</b>調整同一分類內的順序（選到後也可以用鍵盤 ↑ ↓），<b>大家看到的順序相同</b>。表格模式點<b>欄位標題</b>可以改用其他欄排序，只有自己看得到。'},
     {el:gq('#pg-changes .cr-row'),t:'點項目開啟編輯',d:'右側面板填原因、對策、效益、<b>進度紀錄</b>和<b>驗證線</b>的測試結果，改完按「💾 儲存」。<br><b>結案、取消</b>限管理員；進度與驗證紀錄多人同時新增不會互相蓋掉。'},

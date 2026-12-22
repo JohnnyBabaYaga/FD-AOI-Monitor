@@ -28,8 +28,8 @@
 - 新的計算定義（例：Pitch、完成度怎麼算）先寫「是什麼＋公式＋一個例子」給 Johnny 確認再寫程式
 
 ## 版本
-- `APP_VER` 常數：**資料架構或使用方式整個改變才升大版號，升之前先問 Johnny**；一般功能升小版號，修正用第三碼（10/27 曾升到 v4.0、v4.1 又改號回 v3.10、v3.11）
-- 大版代號用太空望遠鏡（v1 Hubble、v2 Chandra、v3 Spitzer；之後 Kepler、Gaia、TESS、Webb、Euclid、Roman），名字要對得上該版最大特點
+- `APP_VER` 常數：**資料架構或使用方式整個改變才升大版號，升之前先問 Johnny**；一般功能升小版號，修正用第三碼（10/27 曾升到 v4.0、v4.1 又改號回 v3.10、v3.11；12/22 把 v4.20～v4.31.3 併成 v5.0）
+- 大版代號用太空望遠鏡（v1 Hubble、v2 Chandra、v3 Spitzer、v4 Kepler、v5 Gaia＝變更管制與校正管控；之後 TESS、Webb、Euclid、Roman），名字要對得上該版最大特點
 - 每次發布在 `CHANGELOG` 最上面加一筆：給使用者看的 2～4 條白話，不寫實作細節；升大版時把 CHANGELOG 濃縮成一行一版搬進 `ERAS`
 - 載入畫面、雲朵同步圖示、關於本平台、更新提示是跟 AOI Calculator 共用的元件（AOI 是正本）；改到時在回報裡提一句，問要不要同步
 

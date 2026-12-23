@@ -1154,7 +1154,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[t
 // ═══════════════════════════════════════════
 // 常數 & 預設主檔
 // ═══════════════════════════════════════════
-const APP_VER='5.6.1', APP_BUILD='2026-12-22', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
+const APP_VER='5.6.2', APP_BUILD='2026-12-23', APP_BETA=false, SCHEMA=7, STALE_DAYS=14, LOG_CAP=1500, SYNC_MS=5*60*1000, PUSH_IDLE=3000, PUSH_MAX=15000;   // 自動讀取：每 5 分鐘；自動上傳：停止編輯 3 秒後（連續編輯時最多 15 秒也會先送一次），期間的修改合併成一次
 const LS={role:'aoim_role_v1',db:'aoim_db_v1',dirty:'aoim_dirty_v1',gh:'aoim_gh_v1',user:'aoim_user_v1',sha:'aoim_sha_v1',ui:'aoim_ui_v1',lastPush:'aoim_lastpush_v1'};
 const COLLS=['sites','products','forms','plats','techs','items','hws','steps','lines','changes','insts'];   // changes＝變更管制（v4.20 起）；insts＝校正管控的實體設備（v4.30 起）
 const STAGES=[
@@ -2520,6 +2520,13 @@ function calSortVal(r,k){ const {x,ci}=r;
   switch(k){ case 'st': return CAL_SEV.indexOf(ci.st); case 'calNo': return x.calNo||(calUnreg(x)?'未列管':''); case 'brand': return calBrand(x); case 'hw': return hwName(x.hw); case 'site': return calSite(x); case 'line': return calLineTxt(x);
     case 'last': return ci.last?ci.last.d:''; case 'due': return ci.due; case 'left': return ci.left; case 'rpt': return ci.lp?ci.lp.rpt:''; case 'sub': return ci.lp?(ci.lp.sub?1:0):null; case 'opt': return calOpts(x).length||null;
     default: return x[k]; } }
+/** 序號欄的排序（v5.6.2）：序號＝<相機種類>-<年月><流水號>，例 AIL15155-YYYYMMNNN。第一下只看後段日期；第二下（byTy）先依相機種類分組、同種類再依日期，都是由舊到新。
+ *  後段不是年月的排在後面，沒填序號的排最後 */
+const calSnKey=x=>{ const s=String(x.sn||'').trim(), m=s.match(/^(.*?)[-_\s]+(20\d{2}(?:0[1-9]|1[0-2]))(\d*)\D*$/); return m?{g:0,s,ty:m[1].toUpperCase(),ym:m[2],no:+m[3]||0}:{g:s?1:2,s,ty:'',ym:'',no:0}; };
+function calSnCmp(a,b,byTy){
+  const p=calSnKey(a), q=calSnKey(b), n=(x,y)=>x.localeCompare(y,'en',{numeric:true}), ty=n(p.ty,q.ty);
+  return p.g-q.g||(byTy?ty:0)||p.ym.localeCompare(q.ym)||p.no-q.no||ty||n(p.s,q.s);
+}
 function calRows(){
   const u=calUI(), q=String(u.q||'').trim().toLowerCase(), showScrap=u.st==='scrap'||u.loc==='scrap';
   const rows=live('insts').map(x=>({x,ci:calInfo(x)})).filter(({x,ci})=>{
@@ -2533,7 +2540,8 @@ function calRows(){
     if(q&&![x.sn,x.calNo,calUnreg(x)?'未列管':'',calBrand(x),hwName(x.hw),calSite(x),calLineTxt(x),x.note,...ci.rs.map(r=>r.rpt),...calOpts(x).map(r=>r.prod)].join(' ').toLowerCase().includes(q)) return false;
     return true; });
   const emp=v=>v==null||v===''||(typeof v==='number'&&isNaN(v));
-  if(u.sort) rows.sort((a,b)=>{ const va=calSortVal(a,u.sort), vb=calSortVal(b,u.sort); if(emp(va)||emp(vb)) return emp(va)-emp(vb);   // 空白的排最後（不分正反向）
+  if(u.sort==='sn') rows.sort((a,b)=>calSnCmp(a.x,b.x,u.dir<0));
+  else if(u.sort) rows.sort((a,b)=>{ const va=calSortVal(a,u.sort), vb=calSortVal(b,u.sort); if(emp(va)||emp(vb)) return emp(va)-emp(vb);   // 空白的排最後（不分正反向）
     return u.dir*(typeof va==='number'&&typeof vb==='number'?va-vb:String(va).localeCompare(String(vb),'zh-Hant',{numeric:true})); });
   else rows.sort((a,b)=>(a.ci.st==='scrap')-(b.ci.st==='scrap')||(!!a.ci.due)-(!!b.ci.due)||String(a.ci.due).localeCompare(String(b.ci.due))||String(a.x.sn||'').localeCompare(String(b.x.sn||''),'en',{numeric:true}));   // 預設：沒有到期日的在前，再依到期日由近到遠
   return rows;
@@ -2558,6 +2566,8 @@ function calXlsx(){
 }
 function calHint(u){
   const c=u.sort&&CAL_COLS.find(c=>c[0]===u.sort);
+  if(u.sort==='sn') return u.dir<0?'目前依「<b>相機種類＋序號日期</b>」排序：同一種相機排在一起，裡面由舊到新（只有你看得到）；再點一下「序號」回到依到期日'
+    :'目前依「<b>序號日期</b>」（序號後段的年月和流水號）由舊到新排序（只有你看得到）；再點一下「序號」改成同一種相機排在一起，第三次回到依到期日';
   if(c) return `目前依「<b>${c[1]}</b>」${u.dir<0?'反向 ▼':'正向 ▲'}排序（只有你看得到；空白的排最後）；再點同一欄反向，第三次回到依到期日`;
   return `依到期日排列（還沒有校正紀錄的在最前面）；點欄位標題可改用其他欄排序。<b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）；點設備開啟編輯`;
 }
@@ -2565,7 +2575,7 @@ function calBody(rows){
   const u=calUI();
   if(!live('insts').length) return `<div class="card" style="padding:28px;text-align:center;font-size:13px;line-height:1.8">還沒有校正設備。<br>按右上「<b>＋ 新增設備</b>」建立一台；或點「需要注意 → <b>未建檔</b>」，把使用 AIC／AIL 相機的產線一次建起來。</div>`;
   if(!rows.length) return '<div class="empty" style="padding:20px">沒有符合條件的設備</div>';
-  const th=CAL_COLS.map(([k,t,c])=>`<th class="srt${u.sort===k?' on':''}${c?' '+c:''}" data-sort="${k}" title="點一下依「${t}」排序">${t}<i>${u.sort===k?(u.dir<0?'▼':'▲'):''}</i></th>`).join('');
+  const th=CAL_COLS.map(([k,t,c])=>`<th class="srt${u.sort===k?' on':''}${c?' '+c:''}" data-sort="${k}" title="${k==='sn'?'點一下依序號後段的日期排序；點第二下同一種相機排在一起，再依日期':`點一下依「${t}」排序`}">${t}<i>${u.sort!==k?'':k==='sn'?(u.dir<0?'種類＋日期 ▲':'日期 ▲'):u.dir<0?'▼':'▲'}</i></th>`).join('');
   const sub=(ci)=>ci.lp?(ci.lp.sub?`✓ ${esc(ci.lp.subD||'')}`:ci.unsub?'<span class="tag amb">未交</span>':'<span class="muted">未交</span>'):'—';
   const lineTd=x=>esc(calLineTxt(x))+(x.loc&&x.loc!=='line'?` <span class="cr-ty">${CAL_LOC[x.loc]||''}</span>`:'');
   const tr=rows.map(({x,ci})=>{ const s=calSt(ci.st), la=ci.last; return `<tr data-id="${x.id}">
@@ -4326,6 +4336,7 @@ function copyShare(){
 /** 給使用者看的版本更新紀錄（目前這個大版本的每一版，新的在上面）。每次發布在最上面加一筆：v、日期、2～4 條白話重點（**粗體** 標重點詞）。
  *  升大版本時：把這裡整理成一行一版搬進 ERAS 上一代的 t，這裡清空重新開始 */
 const CHANGELOG=[   // v＝版本（更新提示用），r＝涵蓋的版本（v5.0 收進原本編成 v4.20～4.31.3 的內容，依主題整理；程式註解裡的 v4.2x、v4.3x 是當時的編號）
+  {v:'5.6.2',d:'2026-12-23',t:['校正管控點「**序號**」欄標題：第一下依序號後段的**日期**由舊到新，第二下**同一種相機排在一起**、再依日期，第三下回到依到期日','下載的 Excel 順序和畫面相同']},
   {v:'5.6.1',d:'2026-12-22',t:['主檔設定的**表格線加深**，和變更管制、校正管控一致；廠區、硬體管理和流程步驟原本沒有線，現在每列之間也有分隔線']},
   {v:'5.6',d:'2026-12-22',t:['校正管控可以**上傳校正報告**（PDF，20 MB 以內）：開啟設備，在那筆校正紀錄按「⬆ 上傳報告」，再按儲存','重新出的報告傳到同一筆紀錄，成為 **v2、v3…**，舊版都留著、都能下載；新一年的校正另外新增一筆紀錄','清單的報告編號旁邊有「**⬇ v1**」，點一下就下載最近一次合格校正的最新版報告','看得到平台資料的人都能下載；刪除報告限管理員']},
   {v:'5.5.1',d:'2026-12-22',t:['變更管制和校正管控篩選列的切換鈕、Excel、新增等按鈕統一成**一樣高、一樣大的字**，和旁邊的下拉選單對齊']},
@@ -4602,7 +4613,7 @@ const GUIDES={
     {el:null,t:'校正管控：這頁在做什麼？',d:'追蹤 <b>AIC／AIL 相機的年度校正</b>：每台相機一筆（序號、儀校室列管編號、使用的線），記錄每次校正的日期、結果、報告編號，以及<b>報告有沒有交給儀校室</b>。'},
     {el:gq('#pg-cal .cal-top'),t:'整體狀況',d:'各狀態台數；點色條下面的狀態<b>只看這個狀態</b>，再點一次取消。<br>「<b>需要注意</b>」：逾期、不合格、即將到期（60 天內）、無紀錄、<b>報告未交</b>（合格超過 14 天還沒交儀校室），以及<b>未建檔</b>（線上的相機需要校正、但還沒建設備資料）。'},
     {el:gq('#pg-cal .cal-bar'),t:'篩選與新增',d:'依廠區、型號、狀態、位置篩選，或搜尋序號、報告編號。按「<b>＋ 新增設備</b>」建立一台。「<b>⬇ Excel</b>」把目前篩選的設備下載成 Excel 檔，光學參數在第二張工作表。<br><b>報廢</b>的設備預設不顯示（狀態或位置選「報廢」才看得到）。'},
-    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br><b>校正報告</b>（PDF）在校正紀錄上按「⬆ 上傳報告」；清單的「<b>⬇ v1</b>」直接下載最近一次合格校正的最新版。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；<b>AIC 系列</b>有電動光圈，多一欄 <b>Aperture</b>（光圈的 Pulse 量）。出廠校正的工作距離沒有對應產品時，產品留空就好。'},
+    {el:gq('#pg-cal #cal-body'),t:'設備清單',d:'預設依<b>到期日</b>排列，點欄位標題改用其他欄排序（只有自己看得到）。「<b>序號</b>」點一下依後段的日期，點第二下同一種相機排在一起、再依日期。<br>點一台開啟編輯：切換位置（產線使用中／備品／送校中／報廢）、<b>新增校正紀錄</b>、把報告標成<b>已交儀校室</b>，改完按「💾 儲存」。<br><b>校正報告</b>（PDF）在校正紀錄上按「⬆ 上傳報告」；清單的「<b>⬇ v1</b>」直接下載最近一次合格校正的最新版。<br>「<b>光學參數</b>」欄只寫有幾組，點一下彈出小視窗，直接編輯產品、工作距離、Focus；<b>AIC 系列</b>有電動光圈，多一欄 <b>Aperture</b>（光圈的 Pulse 量）。出廠校正的工作距離沒有對應產品時，產品留空就好。'},
     {el:null,t:'哪些相機需要校正？',d:'在「⚙ 主檔設定 → 📷 硬體管理」勾<b>需校正</b>並設定週期（預設 12 個月）；型號名稱 AIC／AIL 開頭的已自動勾好。<br>產線面板也會顯示這條線相機的校正狀態；刪除設備限管理員，不用的設備請改成「報廢」。'},
     GD_END],
   line:[
